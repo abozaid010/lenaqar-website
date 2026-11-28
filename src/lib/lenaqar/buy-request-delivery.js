@@ -9,6 +9,10 @@ export const BUY_REQUEST_DELIVERY_VALUES = [
 ];
 
 const DELIVERY_SET = new Set(BUY_REQUEST_DELIVERY_VALUES);
+// Every shape the backend stores (LENAAI-Agent tool_collect_req._delivery_requirement and
+// requirement_match_eligibility): a window of any length, or a YYYY-MM-DD deadline from chat.
+const WINDOW = /^less_than_(\d+)_(year|month)s?$/;
+const DEADLINE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
  * @param {unknown} value
@@ -17,18 +21,41 @@ const DELIVERY_SET = new Set(BUY_REQUEST_DELIVERY_VALUES);
 export function normalizeBuyRequestDelivery(value) {
   const raw = String(value || "").trim().toLowerCase();
   if (!raw) return "";
-  if (DELIVERY_SET.has(raw)) return raw;
+  if (DELIVERY_SET.has(raw) || WINDOW.test(raw) || DEADLINE.test(raw)) return raw;
   // Legacy aliases seen in CRM / older forms.
   if (raw === "immediate" || raw === "delivered") return "ready";
   return "";
 }
 
 /**
+ * Label for any stored delivery value, or "" when it is not one the backend writes.
+ * @param {unknown} value
  * @param {(key: string, fallback?: string) => string} translate
  */
-export function getBuyRequestDeliveryOptions(translate) {
-  return BUY_REQUEST_DELIVERY_VALUES.map((value) => ({
+export function buyRequestDeliveryLabel(value, translate) {
+  const token = normalizeBuyRequestDelivery(value);
+  if (!token) return "";
+  if (DELIVERY_SET.has(token)) return translate(`lenaqar.buyRequest.deliveryOptions.${token}`, token);
+  const window = WINDOW.exec(token);
+  if (window) {
+    const key = window[2] === "year" ? "deliveryWithinYears" : "deliveryWithinMonths";
+    return translate(`lenaqar.buyRequest.${key}`, token).replace("{n}", window[1]);
+  }
+  return translate("lenaqar.buyRequest.deliveryBy", token).replace("{date}", token.slice(0, 7));
+}
+
+/**
+ * The form's options, plus the buyer's saved value when chat stored one the list does not have —
+ * so opening the form never drops it.
+ * @param {(key: string, fallback?: string) => string} translate
+ * @param {unknown} [current]
+ */
+export function getBuyRequestDeliveryOptions(translate, current) {
+  const options = BUY_REQUEST_DELIVERY_VALUES.map((value) => ({
     value,
-    label: translate(`lenaqar.buyRequest.deliveryOptions.${value}`, value),
+    label: buyRequestDeliveryLabel(value, translate),
   }));
+  const saved = normalizeBuyRequestDelivery(current);
+  if (saved && !DELIVERY_SET.has(saved)) options.push({ value: saved, label: buyRequestDeliveryLabel(saved, translate) });
+  return options;
 }

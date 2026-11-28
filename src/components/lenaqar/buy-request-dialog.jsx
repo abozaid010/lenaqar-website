@@ -313,8 +313,8 @@ export default function BuyRequestDialog({
   }, [locale, tr]);
 
   const deliveryOptions = useMemo(
-    () => getBuyRequestDeliveryOptions(tr),
-    [tr],
+    () => getBuyRequestDeliveryOptions(tr, form.deliveryDate),
+    [tr, form.deliveryDate],
   );
 
   const compactError = (key) =>

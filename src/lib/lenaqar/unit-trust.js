@@ -84,6 +84,12 @@ export function assessPublicMoney(unit, evidence = {}) {
         withinPct(down + yearly * years, total + over)) {
       return { showSplit: true, reason: "annual_identity" };
     }
+    // A cash sale as the backend stores it: downPayment = totalPrice (+ over), no remaining balance and no plan
+    // (LENAAI-Agent _apply_owner_cash_sale_defaults). Complete, not an incomplete claim.
+    if (remaining == null && total > 0 && down > 0 && yearly == null && unit?.installmentYears == null &&
+        withinPct(down, total + over)) {
+      return { showSplit: true, reason: "cash_identity" };
+    }
     const hasClaims = [unit?.downPayment, unit?.remainingAmount, unit?.overPrice,
       unit?.installmentAmountYearly, unit?.installmentYears, unit?.cashMultiple]
       .some(value => num(value) != null && num(value) !== 0);

@@ -1,6 +1,7 @@
 import { SITE } from "../../config/site.js";
 import { mayPublishImage } from "./public-media-review.js";
 import { parseUnitVideo } from "./parse-unit-video.js";
+import { isInferredRooms } from "../units/stated-rooms.js";
 import {
   applyPublicMoneyTrust,
   plausibleInstallmentYears,
@@ -67,7 +68,7 @@ export function toPublicOpportunity(raw) {
     district: pickString(raw.district),
     subDistrict: pickString(raw.sub_district, raw.subDistrict),
     buildingType: pickString(raw.buildingType, raw.building_type, raw.property_type),
-    roomsCount: pickNumber(raw.roomsCount, raw.rooms_count, raw.bedrooms),
+    roomsCount: isInferredRooms(raw) ? null : pickNumber(raw.roomsCount, raw.rooms_count, raw.bedrooms),
     bathroomCount: pickNumber(raw.bathroomCount, raw.bathroom_count),
     landArea: pickNumber(raw.landArea, raw.land_area, raw.area),
     floor: pickString(raw.floor) || pickNumber(raw.floor),

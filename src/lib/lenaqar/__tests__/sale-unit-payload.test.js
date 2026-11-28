@@ -37,6 +37,8 @@ test("never sends visibility, author, or presentValue — nothing for a forged c
 test("purpose is always sell, regardless of input", () => {
   const payload = buildSaleUnitPayload({ ...validForm, purpose: "rent" });
   assert.equal(payload.purpose, "sell");
+  assert.equal(payload.owner_type, "seller");
+  assert.equal(payload.country, "egypt");
 });
 
 test("paidAmount maps to both downPayment and paid_amount", () => {

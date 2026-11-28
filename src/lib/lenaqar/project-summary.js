@@ -12,6 +12,7 @@
  */
 
 import { formatEgpNumber } from "./metrics.js";
+import { isInferredRooms } from "../units/stated-rooms.js";
 
 /** A project gets a page only with at least this many usable units. */
 export const MIN_PROJECT_UNITS = 10;
@@ -88,7 +89,7 @@ export function toSummaryUnit(row, now = new Date()) {
   const downPayment = positive(row?.downPayment);
   return {
     type: token(row?.buildingType) || null,
-    rooms: Number.isInteger(Number(row?.roomsCount)) && Number(row.roomsCount) > 0
+    rooms: !isInferredRooms(row) && Number.isInteger(Number(row?.roomsCount)) && Number(row.roomsCount) > 0
       ? Number(row.roomsCount)
       : null,
     price,

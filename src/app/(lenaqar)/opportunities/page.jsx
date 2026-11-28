@@ -6,6 +6,7 @@ import {
   fetchOpportunities,
   parseOpportunitySearchParams,
 } from "@/lib/lenaqar/opportunities.server";
+import { READY_DELIVERY, deliveryDisplay } from "@/lib/lenaqar/delivery-display";
 import OpportunitiesPageContent from "./opportunities-page-content";
 
 export const revalidate = 900;
@@ -86,9 +87,15 @@ export default async function OpportunitiesPage({ searchParams }) {
   const hasActiveFilters = Object.values(filters).some(Boolean);
 
   const catalog = await fetchOpportunityCatalog(filters);
-  const years = uniqueSorted(
-    catalog.map((unit) => unit.deliveryYear).filter((year) => year != null)
-  ).map(String);
+  // A delivered unit's stored year is a past marker (the backend writes today − 2 years), never a
+  // handover year to pick: delivered units get the one "ready" option instead.
+  const upcoming = catalog.filter((unit) => !deliveryDisplay(unit).ready);
+  const years = [
+    ...(upcoming.length < catalog.length ? [READY_DELIVERY] : []),
+    ...uniqueSorted(
+      upcoming.map((unit) => unit.deliveryYear).filter((year) => year != null)
+    ).map(String),
+  ];
 
   // Paginate the rendered document only — the whole filtered set is already in
   // memory, and every unit stays reachable through a crawlable ?page= link.

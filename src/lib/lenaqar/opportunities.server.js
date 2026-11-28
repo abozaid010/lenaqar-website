@@ -9,6 +9,7 @@ import {
   getArabicLabelMaps,
 } from "./arabic-labels.server";
 import { applyArabicLabels } from "./arabic-labels";
+import { READY_DELIVERY, deliveryDisplay } from "./delivery-display.js";
 import { isListableOpportunity, validateUnit } from "./validate-unit";
 import { fetchCursorPages } from "./fetch-cursor-pages";
 import { sharedSwrMemo } from "./swr-memo.js";
@@ -208,6 +209,9 @@ function matchesMaxCash(unit, maxCash) {
 
 function matchesDeliveryYear(unit, deliveryYear) {
   if (deliveryYear == null || deliveryYear === "") return true;
+  const ready = deliveryDisplay(unit).ready;
+  if (deliveryYear === READY_DELIVERY) return ready;
+  if (ready) return false;
   const year = Number(deliveryYear);
   if (!Number.isFinite(year)) return true;
   const unitYear =
