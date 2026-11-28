@@ -10,8 +10,9 @@ import {
 } from "../whatsapp-intent.js";
 
 test("buyer footer message carries listing attribution on property detail routes", () => {
-  assert.match(buyerPageCtaMessage("/opportunities/MguPxCF0"), /OPP-MGUPXCF0$/);
-  assert.match(buyerPageCtaMessage("/opportunities/OPP-MguPxCF0"), /OPP-MGUPXCF0$/);
+  // Unit codes are case-sensitive: the code keeps its stored case.
+  assert.match(buyerPageCtaMessage("/opportunities/MguPxCF0"), /OPP-MguPxCF0$/);
+  assert.match(buyerPageCtaMessage("/opportunities/OPP-MguPxCF0"), /OPP-MguPxCF0$/);
 });
 
 test("buyer footer message carries a stable page code on guide routes without personal data", () => {
@@ -71,9 +72,11 @@ test("a reference is normalised to upper case", () => {
 
 test("a unit opener asks about the unit, then carries its code", () => {
   assert.equal(
-    unitInquiryMessage({ code: "rwl5wi1v", buildingType: "apartment" }),
-    "مرحبا\nعايز اعرف تفاصيل اكتر عن الشقة دى؟ — OPP-RWL5WI1V",
+    unitInquiryMessage({ code: "ZUDmUXkr", buildingType: "apartment" }),
+    "مرحبا\nعايز اعرف تفاصيل اكتر عن الشقة دى؟ — OPP-ZUDmUXkr",
   );
+  // Unit codes are case-sensitive: never upper-cased (ZUDmUXkr ≠ ZUDMUXKR).
+  assert.match(unitInquiryMessage({ code: " rwl5wi1v " }), /— OPP-rwl5wi1v$/);
   assert.equal(
     unitInquiryMessage({ code: "AB12", buildingType: "villa" }),
     "مرحبا\nعايز اعرف تفاصيل اكتر عن الفيلا دى؟ — OPP-AB12",

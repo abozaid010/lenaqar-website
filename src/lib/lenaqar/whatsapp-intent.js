@@ -11,7 +11,8 @@ export function buyerPageCtaMessage(pathname = "/") {
     } catch {
       // Keep the original route token if it is malformed.
     }
-    const normalized = code.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+    // Unit codes are case-sensitive (Base62): keep the code exactly as stored.
+    const normalized = code.trim().replace(/[^A-Za-z0-9_-]/g, "");
     reference = normalized.startsWith("OPP-") ? normalized : `OPP-${normalized}`;
   } else {
     const route = (parts[0] || "HOME").toUpperCase().replace(/[^A-Z0-9_-]/g, "");
@@ -66,10 +67,12 @@ const UNIT_NOUN_BY_TYPE = { apartment: "الشقة", villa: "الفيلا" };
  * The opener a buyer sends from one unit's page or card: a short question about that
  * unit, then its page code. The backend finds the unit from the trailing `— OPP-<code>`
  * (`asks_about_a_unit`), so that code must stay a standalone code after a dash.
+ * The code is sent exactly as stored: unit codes are case-sensitive (Base62), so an
+ * upper-cased code names no unit.
  * The unit is "the apartment" / "the villa" when the type says so, else "the unit".
  */
 export function unitInquiryMessage(unit) {
-  const code = String(unit?.code || "UNIT").trim().toUpperCase() || "UNIT";
+  const code = String(unit?.code || "UNIT").trim() || "UNIT";
   const reference = code.startsWith("OPP-") ? code : `OPP-${code}`;
   const type = String(unit?.buildingType || "").trim().toLowerCase();
   const noun = UNIT_NOUN_BY_TYPE[type] || "الوحدة";
