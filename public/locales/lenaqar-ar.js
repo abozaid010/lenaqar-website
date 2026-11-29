@@ -527,7 +527,9 @@ export default {
     notesTopHint: "اكتب وصف طلبك: المكان، النوع، الميزانية، وأي تفضيلات (الفيو، الدور، مشاريع تستبعدها).",
     inlineSubmit: "شوف الوحدات المناسبة",
     yes: "نعم",
-    whatsappRedirectHeading: "عايز اشترى شقة بالمواصفات دى",
+    // {type}: the picked unit type (شقة، فيلا…); whatsappRedirectAnyType when none.
+    whatsappRedirectHeading: "عايز اشترى {type} بالمواصفات دى",
+    whatsappRedirectAnyType: "وحدة",
     whatsappRedirectTitle: "خطوة أخيرة",
     whatsappRedirectBody: "لتأكيد طلبك ورؤية الوحدات المناسبة فورًا.. أكّد على واتساب",
     whatsappRedirectCountdown: "هنفتح واتساب خلال {seconds} ثانية…",
