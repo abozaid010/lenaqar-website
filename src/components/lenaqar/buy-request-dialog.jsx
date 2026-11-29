@@ -7,6 +7,7 @@ import LenaTextField from "@/components/ui/inputs/lena-text-field";
 import LenaTextarea from "@/components/ui/inputs/lena-textarea";
 import SearchableDropdownSelect from "@/components/ui/inputs/searchable-dropdown-select";
 import ChoiceChips from "@/components/lenaqar/choice-chips";
+import { roomOptionsFor } from "@/lib/lenaqar/room-choices";
 import UnifiedDialog from "@/components/ui/UnifiedDialog";
 import { PhoneField } from "@/components/phone/PhoneField";
 import RequestPlacePicker from "@/components/lenaqar/request-place-picker";
@@ -198,19 +199,6 @@ const COMMON_BUILDING_TYPES = [
   "chalet",
   "studio",
 ];
-
-/**
- * Rooms chips: "N+" because matching reads `roomsCount` as a floor (at least N rooms).
- * The last chip also stands for any larger number (a "6 غرف" typed in the description).
- */
-const ROOM_CHOICES = [1, 2, 3, 4, 5];
-const MAX_ROOM_CHOICE = ROOM_CHOICES[ROOM_CHOICES.length - 1];
-const ROOM_OPTIONS = ROOM_CHOICES.map((n) => ({ value: String(n), label: `${n}+` }));
-const isRoomChoiceSelected = (option, value) => {
-  const n = Number(value);
-  if (!Number.isFinite(n) || n <= 0) return false;
-  return option.value === String(Math.min(n, MAX_ROOM_CHOICE));
-};
 
 /** Only the notes stay in the folding block (dialog only; inline shows them first). */
 const DETAIL_ERROR_KEYS = ["notes"];
@@ -796,10 +784,9 @@ export default function BuyRequestDialog({
           <div data-field="roomsCount">
             <ChoiceChips
               label={tr("lenaqar.buyRequest.roomsCount", "Bedrooms")}
-              options={ROOM_OPTIONS}
+              options={roomOptionsFor(form.roomsCount)}
               value={form.roomsCount}
               onChange={setFieldValue("roomsCount")}
-              isSelected={isRoomChoiceSelected}
               error={compactError("roomsCount")}
             />
           </div>
