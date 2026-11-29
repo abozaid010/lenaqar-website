@@ -521,36 +521,50 @@ export default function BuyRequestDialog({
       locale,
     );
 
-  // The request as WhatsApp text: `intro`, then one "label: value" line per filled field.
-  // Used by the save-failed fallback (with the contact) and the WhatsApp redirect (without).
-  const composeRequestMessage = (intro, { withContact }) => {
+  // The request as WhatsApp text: `intro`, then one "label: value" line for everything the
+  // buyer entered (name, phone, places, type, rooms, payment, money, delivery, notes).
+  // Used by the save-failed fallback and the WhatsApp redirect.
+  const composeRequestMessage = (intro) => {
     const deliveryLabel =
       deliveryOptions.find((option) => option.value === form.deliveryDate)?.label ||
       form.deliveryDate;
+    const paymentLabel = form.paymentMode
+      ? tr(
+          form.paymentMode === "cash"
+            ? "lenaqar.buyRequest.paymentModeCash"
+            : "lenaqar.buyRequest.paymentModeInstallment",
+        )
+      : "";
+    // Typed in this form; a returning buyer (contact not asked again) has only a saved name.
+    const contact = askContact
+      ? { name: contactName.trim(), phone: phonePayload?.combined }
+      : { name: contactHint?.name };
     return composeBuyRequestWhatsAppMessage({
       form: {
         ...form,
         // One line for every place the buyer picked.
         city: form.places.map(placeName).join("، "),
+        preciseLocation:
+          form.precise_location === true ? tr("lenaqar.buyRequest.yes") : "",
         buildingType: form.buildingType
           ? tr(`buildingTypes.${form.buildingType}`, form.buildingType)
           : "",
+        // The chips are floors ("3+"), and so is matching.
+        roomsCount: form.roomsCount ? `${form.roomsCount}+` : "",
+        paymentMode: paymentLabel,
         max_price: formatPrice(form.max_price),
         downPayment: formatPrice(form.downPayment),
         monthlyInstallment: formatPrice(form.monthlyInstallment),
         deliveryDate: deliveryLabel,
       },
-      contact: withContact
-        ? {
-            name: contactName.trim(),
-            phone: phonePayload?.combined,
-          }
-        : {},
+      contact,
       intro,
       labels: {
         name: tr("lenaqar.buyRequest.name"),
         phone: tr("lenaqar.buyRequest.phone"),
         city: tr("lenaqar.buyRequest.places.label"),
+        preciseLocation: tr("lenaqar.buyRequest.places.preciseOnly"),
+        paymentMode: tr("lenaqar.buyRequest.paymentModeLabel"),
         district: tr("lenaqar.buyRequest.district"),
         subDistrict: tr("lenaqar.buyRequest.subDistrict"),
         project: tr("lenaqar.buyRequest.project"),
@@ -652,10 +666,9 @@ export default function BuyRequestDialog({
         );
       }
       // The request written out, for a parent that sends the buyer to WhatsApp
-      // (`redirect_to=whatsapp`). The buyer is the sender: no name or phone in it.
+      // (`redirect_to=whatsapp`): everything they entered, name and phone included.
       const whatsappMessage = composeRequestMessage(
         tr("lenaqar.buyRequest.whatsappRedirectHeading"),
-        { withContact: false },
       );
       onSuccess?.(built.requirement, saveResult, { whatsappMessage });
       onClose();
@@ -667,10 +680,7 @@ export default function BuyRequestDialog({
         toast.error(tr("lenaqar.buyRequest.errors.contact_required"));
         return;
       }
-      const message = composeRequestMessage(
-        tr("lenaqar.buyRequest.whatsappFallbackIntro"),
-        { withContact: askContact },
-      );
+      const message = composeRequestMessage(tr("lenaqar.buyRequest.whatsappFallbackIntro"));
       setWhatsappFallbackHrefState(whatsappFallbackHref(message));
     } finally {
       savingRef.current = false;
