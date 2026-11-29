@@ -681,8 +681,12 @@ export default function BuyRequestDialog({
       }
       // The request written out, for a parent that sends the buyer to WhatsApp
       // (`redirect_to=whatsapp`): everything they entered, name and phone included.
+      // The opener names the picked type ("عايز اشترى فيلا…"), never a fixed one.
+      const typeLabel = form.buildingType
+        ? tr(`buildingTypes.${form.buildingType}`, form.buildingType)
+        : tr("lenaqar.buyRequest.whatsappRedirectAnyType");
       const whatsappMessage = composeRequestMessage(
-        tr("lenaqar.buyRequest.whatsappRedirectHeading"),
+        tr("lenaqar.buyRequest.whatsappRedirectHeading").replace("{type}", typeLabel),
       );
       onSuccess?.(built.requirement, saveResult, { whatsappMessage });
       onClose();
