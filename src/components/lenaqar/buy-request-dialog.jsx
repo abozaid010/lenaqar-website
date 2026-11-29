@@ -32,7 +32,7 @@ import {
   composeBuyRequestWhatsAppMessage,
   whatsappFallbackHref,
 } from "@/lib/lenaqar/whatsapp-fallback";
-import { parseMoneyInput, normalizeToEnglishDigits } from "@/utils/parse-amount";
+import { formatPrice, parseMoneyInput, normalizeToEnglishDigits } from "@/utils/parse-amount";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -521,6 +521,50 @@ export default function BuyRequestDialog({
       locale,
     );
 
+  // The request as WhatsApp text: `intro`, then one "label: value" line per filled field.
+  // Used by the save-failed fallback (with the contact) and the WhatsApp redirect (without).
+  const composeRequestMessage = (intro, { withContact }) => {
+    const deliveryLabel =
+      deliveryOptions.find((option) => option.value === form.deliveryDate)?.label ||
+      form.deliveryDate;
+    return composeBuyRequestWhatsAppMessage({
+      form: {
+        ...form,
+        // One line for every place the buyer picked.
+        city: form.places.map(placeName).join("، "),
+        buildingType: form.buildingType
+          ? tr(`buildingTypes.${form.buildingType}`, form.buildingType)
+          : "",
+        max_price: formatPrice(form.max_price),
+        downPayment: formatPrice(form.downPayment),
+        monthlyInstallment: formatPrice(form.monthlyInstallment),
+        deliveryDate: deliveryLabel,
+      },
+      contact: withContact
+        ? {
+            name: contactName.trim(),
+            phone: phonePayload?.combined,
+          }
+        : {},
+      intro,
+      labels: {
+        name: tr("lenaqar.buyRequest.name"),
+        phone: tr("lenaqar.buyRequest.phone"),
+        city: tr("lenaqar.buyRequest.places.label"),
+        district: tr("lenaqar.buyRequest.district"),
+        subDistrict: tr("lenaqar.buyRequest.subDistrict"),
+        project: tr("lenaqar.buyRequest.project"),
+        buildingType: tr("lenaqar.buyRequest.buildingType"),
+        roomsCount: tr("lenaqar.buyRequest.roomsCount"),
+        maxPrice: tr("lenaqar.buyRequest.maxPrice"),
+        downPayment: tr("lenaqar.buyRequest.downPayment"),
+        monthlyInstallment: tr("lenaqar.buyRequest.monthlyInstallment"),
+        notes: tr("lenaqar.buyRequest.notes"),
+        deliveryDate: tr("lenaqar.buyRequest.deliveryDate"),
+      },
+    });
+  };
+
   const handleSubmit = async (e) => {
     e?.preventDefault?.();
     if (savingRef.current) return;
@@ -607,7 +651,13 @@ export default function BuyRequestDialog({
             tr("lenaqar.buyRequest.saved", "Request saved"),
         );
       }
-      onSuccess?.(built.requirement, saveResult);
+      // The request written out, for a parent that sends the buyer to WhatsApp
+      // (`redirect_to=whatsapp`). The buyer is the sender: no name or phone in it.
+      const whatsappMessage = composeRequestMessage(
+        tr("lenaqar.buyRequest.whatsappRedirectHeading"),
+        { withContact: false },
+      );
+      onSuccess?.(built.requirement, saveResult, { whatsappMessage });
       onClose();
     } catch (err) {
       if (err?.code === "contact_required") {
@@ -617,39 +667,10 @@ export default function BuyRequestDialog({
         toast.error(tr("lenaqar.buyRequest.errors.contact_required"));
         return;
       }
-      const buildingTypeLabel = form.buildingType
-        ? tr(`buildingTypes.${form.buildingType}`, form.buildingType)
-        : "";
-      const message = composeBuyRequestWhatsAppMessage({
-        form: {
-          ...form,
-          // One line for every place the buyer picked.
-          city: form.places.map(placeName).join("، "),
-          buildingType: buildingTypeLabel,
-        },
-        contact: askContact
-          ? {
-              name: contactName.trim(),
-              phone: phonePayload?.combined,
-            }
-          : {},
-        intro: tr("lenaqar.buyRequest.whatsappFallbackIntro"),
-        labels: {
-          name: tr("lenaqar.buyRequest.name"),
-          phone: tr("lenaqar.buyRequest.phone"),
-          city: tr("lenaqar.buyRequest.places.label"),
-          district: tr("lenaqar.buyRequest.district"),
-          subDistrict: tr("lenaqar.buyRequest.subDistrict"),
-          project: tr("lenaqar.buyRequest.project"),
-          buildingType: tr("lenaqar.buyRequest.buildingType"),
-          roomsCount: tr("lenaqar.buyRequest.roomsCount"),
-          maxPrice: tr("lenaqar.buyRequest.maxPrice"),
-          downPayment: tr("lenaqar.buyRequest.downPayment"),
-          monthlyInstallment: tr("lenaqar.buyRequest.monthlyInstallment"),
-          notes: tr("lenaqar.buyRequest.notes"),
-          deliveryDate: tr("lenaqar.buyRequest.deliveryDate"),
-        },
-      });
+      const message = composeRequestMessage(
+        tr("lenaqar.buyRequest.whatsappFallbackIntro"),
+        { withContact: askContact },
+      );
       setWhatsappFallbackHrefState(whatsappFallbackHref(message));
     } finally {
       savingRef.current = false;

@@ -62,8 +62,13 @@ export function trackBuyRequestFormViewed({ location = "unknown" } = {}) {
   trackGa(ANALYTICS.EVENTS.BUY_REQUEST_FORM_VIEWED, { cta_location: location });
 }
 
-export function trackBuyRequestSubmitted({ location = "unknown", city } = {}) {
-  trackGa(ANALYTICS.EVENTS.BUY_REQUEST_SUBMITTED, { cta_location: location, city });
+/** `redirectTo`: the `redirect_to` flag value this submit followed (whatsapp | matching). */
+export function trackBuyRequestSubmitted({ location = "unknown", city, redirectTo } = {}) {
+  trackGa(ANALYTICS.EVENTS.BUY_REQUEST_SUBMITTED, {
+    cta_location: location,
+    city,
+    redirect_to: redirectTo,
+  });
   trackMetaLead({ content_name: "buyer_request", content_category: "buy" });
 }
 

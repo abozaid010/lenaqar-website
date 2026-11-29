@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { ANALYTICS, FORM_INTENT } from "@/constants/analytics";
+import { useWhatsAppAutoRedirect } from "@/hooks/useWhatsAppAutoRedirect";
 import { trackGa, trackWhatsAppClick } from "@/lib/analytics";
 import { getWhatsAppFallbackDelayMs } from "@/lib/lenaqar/whatsapp-fallback";
 
@@ -19,10 +20,18 @@ export default function SubmitWhatsAppFallback({
   onRedirect,
 }) {
   const panelRef = useRef(null);
-  const redirectedRef = useRef(false);
-  const [secondsLeft, setSecondsLeft] = useState(() =>
-    Math.max(1, Math.ceil(delayMs / 1000)),
-  );
+  const { secondsLeft, markRedirected } = useWhatsAppAutoRedirect({
+    href,
+    delayMs,
+    onAutoRedirect: () => {
+      trackWhatsAppClick({
+        intent: FORM_INTENT[formId] || "general",
+        location: "form_fallback",
+        source: "auto_redirect",
+      });
+      onRedirect?.();
+    },
+  });
 
   useEffect(() => {
     if (href) trackGa(ANALYTICS.EVENTS.FORM_FALLBACK_SHOWN, { form_id: formId });
@@ -31,37 +40,6 @@ export default function SubmitWhatsAppFallback({
   useEffect(() => {
     panelRef.current?.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
   }, [href]);
-
-  useEffect(() => {
-    if (!href) return undefined;
-    redirectedRef.current = false;
-    const totalSeconds = Math.max(1, Math.ceil(delayMs / 1000));
-    setSecondsLeft(totalSeconds);
-
-    const startedAt = Date.now();
-    const tickId = window.setInterval(() => {
-      const elapsed = Date.now() - startedAt;
-      const left = Math.max(0, Math.ceil((delayMs - elapsed) / 1000));
-      setSecondsLeft(left);
-    }, 250);
-
-    const redirectId = window.setTimeout(() => {
-      if (redirectedRef.current) return;
-      redirectedRef.current = true;
-      trackWhatsAppClick({
-        intent: FORM_INTENT[formId] || "general",
-        location: "form_fallback",
-        source: "auto_redirect",
-      });
-      onRedirect?.();
-      window.location.assign(href);
-    }, delayMs);
-
-    return () => {
-      window.clearInterval(tickId);
-      window.clearTimeout(redirectId);
-    };
-  }, [href, delayMs, onRedirect, formId]);
 
   if (!href) return null;
 
@@ -84,7 +62,7 @@ export default function SubmitWhatsAppFallback({
         data-cta-intent={FORM_INTENT[formId] || "general"}
         data-cta-location="form_fallback"
         onClick={() => {
-          redirectedRef.current = true;
+          markRedirected();
           onRedirect?.();
         }}
       >
