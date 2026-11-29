@@ -11,7 +11,7 @@ import { placeAr, roomsLabelAr } from "@/lib/lenaqar/listing-seo";
 import { formatEgpNumber } from "@/lib/lenaqar/metrics";
 import { localizedPlaceName } from "@/lib/lenaqar/place-display";
 import { placeKey } from "@/lib/lenaqar/request-places";
-import { matchRequestHref, matchUnitHref } from "@/lib/lenaqar/whatsapp";
+import { agentChatHref, matchRequestHref, matchUnitHref } from "@/lib/lenaqar/whatsapp";
 import BuyRequestCta, { BUY_REQUEST_USER_ID_KEY } from "./buy-request-cta";
 import OpportunityCard from "./opportunity-card";
 import WhatsAppCta from "./whatsapp-cta";
@@ -73,7 +73,8 @@ function Notice({ title, body, children }) {
 
 /**
  * The WhatsApp AI agent pitch, for a request with no or few exact matches. The
- * link carries the request reference, so the agent already knows the request.
+ * opener carries the request reference, so the agent already knows the request,
+ * and its `— AGENT` code makes the backend answer with the agent, not the match link.
  */
 function AgentPitch({ t, matchRef, title, location }) {
   return (
@@ -86,7 +87,7 @@ function AgentPitch({ t, matchRef, title, location }) {
         <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-black/70">{t("agentBody")}</p>
       </div>
       <WhatsAppCta
-        href={matchRequestHref(matchRef)}
+        href={agentChatHref(matchRef)}
         intent="buy"
         location={location}
         className="w-full sm:w-auto sm:px-6"

@@ -37,6 +37,17 @@ export function matchRequestMessage(matchRef) {
   return ref ? `${base}-${ref}` : base;
 }
 
+/**
+ * The match page's "chat with our AI agent" button, shown when a request has few
+ * or no exact matches. The trailing `— AGENT` code tells the backend
+ * (`asks_the_agent`, LENAAI-Agent `src/utils/match_request.py`) to let the agent
+ * answer instead of sending the match link again; the request reference still
+ * ties the sender to the request.
+ */
+export function agentChatMessage(matchRef) {
+  return withMatchRef("مرحبا لينا عقار، عايز أكلم الإيجنت وأفهم السوق والأسعار — AGENT", matchRef);
+}
+
 // Same alphabet and length as the backend (`MATCH_REF_ALPHABET`): no 0/O, no 1/I.
 const MATCH_REF = /^[2-9A-HJ-NP-Z]{8}$/;
 

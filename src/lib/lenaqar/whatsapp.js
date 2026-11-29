@@ -2,6 +2,7 @@ import { formatPhoneForWhatsApp } from "@/utils/phone-utils";
 import { LENAQAR_CONTACT } from "@/config/lenaqar-contact";
 import { SITE } from "@/config/site";
 import {
+  agentChatMessage,
   buyerPageCtaMessage,
   demandOfferMessage,
   matchRequestMessage,
@@ -97,4 +98,9 @@ export function matchRequestHref(matchRef) {
     LENAQAR_CONTACT.whatsappE164,
     matchRequestMessage(matchRef),
   );
+}
+
+/** Match page, few or no exact matches: talk to the AI agent about this request. */
+export function agentChatHref(matchRef) {
+  return formatPhoneForWhatsApp(LENAQAR_CONTACT.whatsappE164, agentChatMessage(matchRef));
 }
