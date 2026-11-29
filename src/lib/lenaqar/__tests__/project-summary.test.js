@@ -62,6 +62,11 @@ test("toSummaryUnit keeps only the fields the summary needs", () => {
   assert.equal(unit.updated, "2026-11-10");
 });
 
+test("toSummaryUnit never shows a bedroom count the backend only inferred at import", () => {
+  assert.equal(toSummaryUnit(apiUnit({ roomsCountSource: "inferred" }), NOW).rooms, null);
+  assert.equal(toSummaryUnit(apiUnit({ roomsCountSource: "stated" }), NOW).rooms, 3);
+});
+
 test("toSummaryUnit rejects units without a usable price, area or plausible price per m²", () => {
   assert.equal(toSummaryUnit(apiUnit({ totalPrice: 0 }), NOW), null);
   assert.equal(toSummaryUnit(apiUnit({ landArea: null }), NOW), null);

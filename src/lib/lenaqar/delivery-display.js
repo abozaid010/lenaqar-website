@@ -4,7 +4,13 @@
  * A delivery date already in the past means the unit is handed over: the card says
  * "ready" instead of an old month. A date still ahead is shown as it is. Pure, with
  * `now` passed in, so `node --test` can pin the day.
+ *
+ * The backend's `is_delivered` is a discovery flag meaning "delivered OR due within the
+ * next three months" (LENAAI-Agent src/utils/is_delivered.py), so it never decides "ready".
  */
+
+/** The delivery filter's value for handed-over units (their stored year is a past marker, not a handover year). */
+export const READY_DELIVERY = "ready";
 
 function parsedDate(value) {
   if (!value) return null;
@@ -14,7 +20,7 @@ function parsedDate(value) {
 }
 
 /**
- * @param {{deliveryDate?: unknown, deliveryYear?: unknown, isDelivered?: unknown}} unit
+ * @param {{deliveryDate?: unknown, deliveryYear?: unknown}} unit
  * @param {Date} [now]
  * @returns {{ready: true} | {ready: false, date: Date | null, year: number | null}}
  */
@@ -22,7 +28,6 @@ export function deliveryDisplay(unit, now = new Date()) {
   const date = parsedDate(unit?.deliveryDate);
   const year = Number(unit?.deliveryYear);
   const hasYear = Number.isFinite(year) && year > 1900 && year < 2100;
-  if (unit?.isDelivered === true) return { ready: true };
   if (date) {
     return date.getTime() < now.getTime()
       ? { ready: true }

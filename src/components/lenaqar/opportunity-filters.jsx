@@ -9,6 +9,7 @@ import { cashBucket } from "@/lib/analytics-utils";
 import { X } from "lucide-react";
 import UnitLocationSearch from "@/components/ui/unit-forms/unit-location-search";
 import { formatPrice, parseMoneyInput } from "@/utils/parse-amount";
+import { READY_DELIVERY } from "@/lib/lenaqar/delivery-display";
 import {
   REQUEST_FILTER_KEYS,
   queryWithoutFilters,
@@ -197,7 +198,7 @@ export default function OpportunityFilters({ years = [] }) {
           <option value="">{translate("lenaqar.opportunities.allYears")}</option>
           {years.map((year) => (
             <option key={year} value={year}>
-              {year}
+              {year === READY_DELIVERY ? translate("lenaqar.opportunities.deliveryReady") : year}
             </option>
           ))}
         </select>

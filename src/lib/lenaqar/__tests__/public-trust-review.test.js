@@ -56,6 +56,14 @@ test('complete annual identity preserves a supported plan without inventing rema
  assert.equal(applyPublicMoneyTrust({...input,installmentAmountYearly:200000}).paymentSplitHidden,true);
 });
 
+test('a cash sale as the backend stores it (down = total, no balance, no plan) keeps its down payment',()=>{
+ const cash={totalPrice:9000000,downPayment:9000000};
+ assert.deepEqual(assessPublicMoney(cash),{showSplit:true,reason:'cash_identity'});
+ assert.deepEqual(applyPublicMoneyTrust(cash),cash);
+ assert.equal(applyPublicMoneyTrust({totalPrice:9000000,downPayment:2000000}).paymentSplitHidden,true);
+ assert.equal(applyPublicMoneyTrust({totalPrice:9000000,downPayment:9000000,installmentYears:4}).paymentSplitHidden,true);
+});
+
 test('JSON-LD script delimiters are escaped without changing parsed data',()=>{
  const input={name:'</script><script>alert(1)</script>',datePosted:'</script>'};
  const serialized=serializeJsonLd(input);

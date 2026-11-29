@@ -200,6 +200,7 @@ export default {
     filterDelivery: "الاستلام",
     allAreas: "كل المناطق",
     allYears: "كل السنوات",
+    deliveryReady: "مسلّمة / جاهزة",
     cashPlaceholder: "أقصى كاش دلوقتي",
     apply: "تطبيق",
     empty: "مفيش فرص معروضة دلوقتي.",
@@ -565,6 +566,9 @@ export default {
     notesHint: "اكتب أي تفاصيل إضافية عن اللي بتدور عليه",
     deliveryDate: "موعد التسليم",
     selectDelivery: "اختار موعد التسليم (اختياري)",
+    deliveryWithinYears: "خلال {n} سنين",
+    deliveryWithinMonths: "خلال {n} شهور",
+    deliveryBy: "قبل {date}",
     deliveryOptions: {
       ready: "مسلّمة / جاهزة",
       less_than_1_year: "خلال سنة",

@@ -6,7 +6,11 @@ import { parseAmount } from "../../utils/parse-amount.js";
  * facts — safe to fix here (never guessed on the seller's behalf).
  */
 const PUBLIC_UNIT_CLIENT_NAME = "لينا عقار";
-const PUBLIC_UNIT_COUNTRY = "Egypt";
+// Lowercase, as every backend path stores it (lead_unit_service, firestore_units_db setdefault).
+const PUBLIC_UNIT_COUNTRY = "egypt";
+// The form cannot be sent without «بأكد إني صاحب الوحدة بنفسي، ومش وسيط عقاري»: the seller states
+// they are the owner. Backend vocabulary for a sale owner (EnumOwnerType.SELLER).
+const PUBLIC_UNIT_OWNER_TYPE = "seller";
 
 /**
  * Build the SalePropertyDetails-shaped body from the public sell form.
@@ -45,6 +49,7 @@ export function buildSaleUnitPayload({
     clientName: PUBLIC_UNIT_CLIENT_NAME,
     country: PUBLIC_UNIT_COUNTRY,
     purpose: "sell",
+    owner_type: PUBLIC_UNIT_OWNER_TYPE,
     developer: String(developer || "").trim() || undefined,
     project: String(project || "").trim() || undefined,
     buildingType,

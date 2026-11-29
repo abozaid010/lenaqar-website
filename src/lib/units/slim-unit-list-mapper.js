@@ -14,6 +14,7 @@ import {
   resolveSaleTotalPrice,
 } from "@/lib/units/unit-price";
 import { toNullableFiniteNumber } from "@/lib/units/present-value";
+import { isInferredRooms } from "@/lib/units/stated-rooms";
 
 export function normalizeSlimPurpose(purpose) {
   if (purpose == null || purpose === "") return purpose;
@@ -94,7 +95,7 @@ export function mapSlimUnitToListItem(slim) {
     totalPrice,
     monthlyRentPrice: isRent ? monthlyRentPrice : null,
     landArea: slim.landArea ?? slim.area ?? null,
-    roomsCount: slim.roomsCount ?? slim.bedrooms ?? null,
+    roomsCount: isInferredRooms(slim) ? null : (slim.roomsCount ?? slim.bedrooms ?? null),
     images,
     is_primary: isPrimary,
     isPrimary,

@@ -2,6 +2,7 @@ import ar from "../../../public/locales/ar.js";
 import { madinatyPhaseAr } from "./arabic-labels.js";
 import { formatEgpNumber } from "./metrics.js";
 import { mayShowMoneySplit } from "./unit-trust.js";
+import { deliveryDisplay } from "./delivery-display.js";
 
 /**
  * Arabic display strings for a public listing: H1, <title>, meta description.
@@ -275,7 +276,8 @@ export function buildListingSchema(unit, url) {
       unitText: "ANN",
     });
   }
-  if (toPositive(unit.deliveryYear) != null) {
+  // A delivered unit's stored year is a past marker (today − 2 years), not its handover year.
+  if (toPositive(unit.deliveryYear) != null && !deliveryDisplay(unit).ready) {
     additionalProperty.push({
       "@type": "PropertyValue",
       name: "سنة الاستلام",

@@ -21,8 +21,9 @@ test("a delivery date still ahead is shown as it is", () => {
   assert.equal(deliveryDisplay({ deliveryDate: "2026-12-01" }, NOW).ready, false);
 });
 
-test("an already delivered unit is ready whatever the date", () => {
-  assert.deepEqual(deliveryDisplay({ isDelivered: true, deliveryDate: "2030-01-01" }, NOW), { ready: true });
+test("the backend is_delivered flag (delivered OR due within 3 months) never makes a future date ready", () => {
+  assert.equal(deliveryDisplay({ isDelivered: true, deliveryDate: "2027-02-01" }, NOW).ready, false);
+  assert.equal(deliveryDisplay({ isDelivered: true, deliveryDate: "2030-01-01" }, NOW).ready, false);
 });
 
 test("without a date, an earlier year is ready and this or a later year is shown", () => {

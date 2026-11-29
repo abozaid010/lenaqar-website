@@ -199,6 +199,7 @@ export default {
     filterDelivery: "Delivery",
     allAreas: "All areas",
     allYears: "All years",
+    deliveryReady: "Delivered / ready",
     cashPlaceholder: "Max cash now",
     apply: "Apply",
     empty: "No opportunities listed right now.",
@@ -563,6 +564,9 @@ export default {
     notesHint: "Add any extra details about what you are looking for",
     deliveryDate: "Delivery",
     selectDelivery: "Choose a delivery time (optional)",
+    deliveryWithinYears: "Within {n} years",
+    deliveryWithinMonths: "Within {n} months",
+    deliveryBy: "By {date}",
     deliveryOptions: {
       ready: "Completed / ready",
       less_than_1_year: "Within a year",

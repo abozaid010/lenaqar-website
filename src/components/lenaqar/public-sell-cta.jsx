@@ -91,6 +91,8 @@ export default function PublicSellCta({
     form.buildingType &&
     parseAmount(form.landArea) > 0 &&
     parseAmount(form.totalPrice) > 0 &&
+    // Blank is not 0: the backend reads a 0 payment as a full-cash sale (unit_payment_normalizer.py).
+    String(form.paidAmount ?? "").trim() !== "" &&
     parseAmount(form.paidAmount) >= 0;
   const handleLocationChange = ({ city, district, sub_district, project }) =>
     setForm((prev) => ({
