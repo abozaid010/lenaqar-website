@@ -686,6 +686,7 @@ export default {
     installmentYears: "Installment term (years)",
     remainingAmountInvalid: "Remaining balance must be above zero and at most price minus amount paid.",
     installmentYearsInvalid: "Enter a number of years above zero.",
+    installmentPlanIncomplete: "Enter the remaining balance and the installment years together, or leave both empty.",
     errors: {
       save_failed: "We can't save the request right now. Try again.",
       rate_limited: "Too many requests in a short time. Try again later.",

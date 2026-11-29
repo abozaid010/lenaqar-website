@@ -101,11 +101,16 @@ export default function PublicSellCta({
     partlyPaid &&
     String(form.installmentYears ?? "").trim() !== "" &&
     !(installmentYears > 0);
+  // The backend reads a unit as installment only with BOTH figures; one alone would be saved as cash.
+  const remainingTyped = String(form.remainingAmount ?? "").trim() !== "";
+  const yearsTyped = String(form.installmentYears ?? "").trim() !== "";
+  const planIncomplete = partlyPaid && remainingTyped !== yearsTyped;
 
   const canSubmit =
     ownerConfirmed &&
     !remainingInvalid &&
     !yearsInvalid &&
+    !planIncomplete &&
     form.ownerName.trim() &&
     phonePayload?.combined &&
     form.buildingType &&
@@ -385,7 +390,13 @@ export default function PublicSellCta({
                 value={form.remainingAmount}
                 onChange={setMoneyField("remainingAmount")}
                 adornment="EGP"
-                error={remainingInvalid ? tr("lenaqar.sellRequest.remainingAmountInvalid") : undefined}
+                error={
+                  remainingInvalid
+                    ? tr("lenaqar.sellRequest.remainingAmountInvalid")
+                    : planIncomplete && !remainingTyped
+                      ? tr("lenaqar.sellRequest.installmentPlanIncomplete")
+                      : undefined
+                }
               />
               <LenaTextField
                 name="installmentYears"
@@ -395,7 +406,13 @@ export default function PublicSellCta({
                 label={tr("lenaqar.sellRequest.installmentYears")}
                 value={form.installmentYears}
                 onChange={setField("installmentYears")}
-                error={yearsInvalid ? tr("lenaqar.sellRequest.installmentYearsInvalid") : undefined}
+                error={
+                  yearsInvalid
+                    ? tr("lenaqar.sellRequest.installmentYearsInvalid")
+                    : planIncomplete && !yearsTyped
+                      ? tr("lenaqar.sellRequest.installmentPlanIncomplete")
+                      : undefined
+                }
               />
             </div>
           ) : null}

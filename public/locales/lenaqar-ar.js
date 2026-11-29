@@ -688,6 +688,7 @@ export default {
     installmentYears: "عدد سنين التقسيط",
     remainingAmountInvalid: "المتبقي لازم يكون رقم أكبر من صفر ومايزيدش عن (السعر − المدفوع).",
     installmentYearsInvalid: "اكتب عدد سنين أكبر من صفر.",
+    installmentPlanIncomplete: "اكتب المتبقي وعدد سنين التقسيط مع بعض، أو سيبهم فاضيين.",
     errors: {
       save_failed: "مش قادرين نحفظ الطلب دلوقتي. جرّب تاني.",
       rate_limited: "طلبات كتير في وقت قصير. حاول بعد شوية.",
