@@ -10,6 +10,7 @@ import {
   REDIRECT_TO,
   REDIRECT_TO_VALUES,
   normalizeRedirectTo,
+  postSubmitRedirect,
   resolveRedirectTo,
 } from "../redirect-to.js";
 
@@ -56,4 +57,39 @@ test("an unknown override is ignored", () => {
     resolveRedirectTo({ envValue: "matching", search: "?redirect_to=nope" }),
     "matching",
   );
+});
+
+test("a new request follows the flag, on any page", () => {
+  const saveResult = { isEdit: false, matchRef: "K7Q2M9XD" };
+  assert.equal(postSubmitRedirect({ flag: "whatsapp", pathname: "/", saveResult }), "whatsapp");
+  assert.equal(postSubmitRedirect({ flag: "matching", pathname: "/", saveResult }), "matching");
+  // "اكتب طلب جديد" on a match page, even one that shows the same reference.
+  assert.equal(
+    postSubmitRedirect({ flag: "whatsapp", pathname: "/requests/match/K7Q2M9XD", saveResult }),
+    "whatsapp",
+  );
+});
+
+test("an edit of the request its match page shows stays on that page", () => {
+  assert.equal(
+    postSubmitRedirect({
+      flag: "whatsapp",
+      pathname: "/requests/match/K7Q2M9XD",
+      saveResult: { isEdit: true, matchRef: "K7Q2M9XD" },
+    }),
+    "matching",
+  );
+});
+
+test("an edit sent from anywhere else follows the flag", () => {
+  const saveResult = { isEdit: true, matchRef: "K7Q2M9XD" };
+  assert.equal(postSubmitRedirect({ flag: "whatsapp", pathname: "/", saveResult }), "whatsapp");
+  assert.equal(
+    postSubmitRedirect({ flag: "whatsapp", pathname: "/requests/match/AAAAAAAA", saveResult }),
+    "whatsapp",
+  );
+});
+
+test("an unknown flag falls back to whatsapp", () => {
+  assert.equal(postSubmitRedirect({ flag: "x", pathname: "/" }), "whatsapp");
 });

@@ -44,6 +44,20 @@ export function resolveRedirectTo({ envValue, search } = {}) {
   return override || normalizeRedirectTo(envValue) || DEFAULT_REDIRECT_TO;
 }
 
+/**
+ * Where this submit goes. An edit of the request the current match page shows stays on
+ * that page (it is re-read); a new request sent from a match page ("اكتب طلب جديد")
+ * follows the flag like any other submit.
+ * @param {{ flag: string, pathname?: string, saveResult?: { isEdit?: boolean, matchRef?: string } }} args
+ */
+export function postSubmitRedirect({ flag, pathname, saveResult } = {}) {
+  const ref = String(saveResult?.matchRef || "");
+  const editsThisMatchPage =
+    Boolean(saveResult?.isEdit) && Boolean(ref) && pathname === `/requests/match/${ref}`;
+  if (editsThisMatchPage) return REDIRECT_TO.MATCHING;
+  return normalizeRedirectTo(flag) || DEFAULT_REDIRECT_TO;
+}
+
 /** In the browser: the value for a submit made now. */
 export function currentRedirectTo() {
   return resolveRedirectTo({

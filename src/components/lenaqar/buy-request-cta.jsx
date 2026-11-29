@@ -21,7 +21,11 @@ import BuyRequestDialog from "./buy-request-dialog";
 import MatchLoading from "./match-loading";
 import BuyRequestSuccess from "./buy-request-success";
 import BuyRequestWhatsAppRedirect from "./buy-request-whatsapp-redirect";
-import { REDIRECT_TO, currentRedirectTo } from "@/lib/lenaqar/redirect-to";
+import {
+  REDIRECT_TO,
+  currentRedirectTo,
+  postSubmitRedirect,
+} from "@/lib/lenaqar/redirect-to";
 import { whatsappFallbackHref } from "@/lib/lenaqar/whatsapp-fallback";
 import UnifiedDialog from "@/components/ui/UnifiedDialog";
 import {
@@ -311,9 +315,12 @@ export default function BuyRequestCta({
         saveRequirement={saveRequirement}
         onSuccess={(requirement, saveResult, { whatsappMessage } = {}) => {
           // A request edited on its own match page stays there; every other submit
-          // follows the `redirect_to` flag.
-          const onMatchPage = pathname?.startsWith("/requests/match/");
-          const redirectTo = onMatchPage ? REDIRECT_TO.MATCHING : currentRedirectTo();
+          // (a new request from a match page too) follows the `redirect_to` flag.
+          const redirectTo = postSubmitRedirect({
+            flag: currentRedirectTo(),
+            pathname,
+            saveResult,
+          });
           // Ads conversion: Lead = successful buyer request (no PII in payload).
           // A repeat of the same phone is not a second conversion.
           // An edit of a saved request is not a new lead either.
