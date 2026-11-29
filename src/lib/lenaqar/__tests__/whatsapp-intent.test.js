@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  agentChatMessage,
   buyerPageCtaMessage,
   demandOfferMessage,
   matchRequestMessage,
@@ -122,5 +123,22 @@ test("demand-card opener accepts an upper-case or padded id and a trailing-slash
 test("demand-card opener without a valid public id is the sentence alone", () => {
   for (const id of [undefined, null, "", "HOME", "ecfd9cdc8bc", "ecfd9cdc8bccx", "zzzzzzzzzzzz", 123]) {
     assert.equal(demandOfferMessage(id, "https://www.lenaqar.com"), "عندى شقة للبيع مناسبة لطلب العميل ده");
+  }
+});
+
+test("agent-chat opener carries the AGENT code, then the request reference", () => {
+  assert.equal(
+    agentChatMessage("K7Q2M9XD"),
+    "مرحبا لينا عقار، عايز أكلم الإيجنت وأفهم السوق والأسعار — AGENT — MATCH-K7Q2M9XD",
+  );
+});
+
+test("agent-chat opener never uses the match-link phrase the backend answers with a link", () => {
+  assert.doesNotMatch(agentChatMessage("K7Q2M9XD"), /الوحدات\s+المناسب[ةه]\s+لطلبي/);
+});
+
+test("agent-chat opener without a clean reference is the AGENT opener alone", () => {
+  for (const bad of [undefined, "", "bad", "K7Q2M9X0"]) {
+    assert.match(agentChatMessage(bad), / — AGENT$/, String(bad));
   }
 });
