@@ -1,0 +1,63 @@
+"use client";
+
+import { Check } from "lucide-react";
+
+// Same chip look as the place picker (`request-place-picker.jsx`).
+const chipBase =
+  "inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+const chipOff = "border-gray-300 bg-white text-gray-800 hover:border-gray-400";
+const chipOn = "border-primary bg-primary text-white";
+
+/**
+ * One choice from a row of chips, all on one line (scrolls sideways when it does not
+ * fit). One tap picks a chip; a tap on the picked chip clears it.
+ *
+ * @param {{
+ *   label: string,
+ *   options: { value: string, label: string }[],
+ *   value: string,
+ *   onChange: (value: string) => void,
+ *   isSelected?: (option: { value: string }, value: string) => boolean,
+ *   required?: boolean,
+ *   hint?: string,
+ *   error?: string,
+ * }} props
+ */
+export default function ChoiceChips({
+  label,
+  options,
+  value,
+  onChange,
+  isSelected = (option, current) => option.value === current,
+  required = false,
+  hint,
+  error,
+}) {
+  return (
+    <fieldset className="min-w-0 space-y-2" aria-invalid={error ? true : undefined}>
+      <legend className="text-sm font-medium text-gray-800">
+        {label}
+        {required ? <span className="text-red-600"> *</span> : null}
+      </legend>
+      {hint ? <p className="text-xs text-gray-600">{hint}</p> : null}
+      <div className="-mx-1 flex flex-nowrap gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {options.map((option) => {
+          const selected = isSelected(option, value);
+          return (
+            <button
+              key={option.value}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => onChange(selected ? "" : option.value)}
+              className={`${chipBase} ${selected ? chipOn : chipOff}`}
+            >
+              {selected ? <Check aria-hidden="true" className="size-4 shrink-0" /> : null}
+              {option.label}
+            </button>
+          );
+        })}
+      </div>
+      {error ? <p className="text-xs text-red-600">{error}</p> : null}
+    </fieldset>
+  );
+}
