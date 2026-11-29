@@ -526,6 +526,7 @@ export default {
     notesTopLabel: "بتدور على إيه؟",
     notesTopHint: "اكتب وصف طلبك: المكان، النوع، الميزانية، وأي تفضيلات (الفيو، الدور، مشاريع تستبعدها).",
     inlineSubmit: "شوف الوحدات المناسبة",
+    yes: "نعم",
     whatsappRedirectHeading: "عايز اشترى شقة بالمواصفات دى",
     whatsappRedirectTitle: "خطوة أخيرة",
     whatsappRedirectBody: "لتأكيد طلبك ورؤية الوحدات المناسبة فورًا.. أكّد على واتساب",

@@ -525,6 +525,7 @@ export default {
     notesTopLabel: "What are you looking for?",
     notesTopHint: "Describe your request: area, type, budget and any preferences (view, floor, projects to exclude).",
     inlineSubmit: "See matching units",
+    yes: "Yes",
     whatsappRedirectHeading: "I want to buy an apartment with these specs",
     whatsappRedirectTitle: "One last step",
     whatsappRedirectBody: "To confirm your request and see matching units right away, confirm on WhatsApp.",

@@ -23,16 +23,18 @@ export function composeBuyRequestWhatsAppMessage({
   pushLine(lines, labels.name, contact.name);
   pushLine(lines, labels.phone, contact.phone);
   pushLine(lines, labels.city, form.city);
+  pushLine(lines, labels.preciseLocation, form.preciseLocation);
   pushLine(lines, labels.district, form.district);
   pushLine(lines, labels.subDistrict, form.sub_district);
   pushLine(lines, labels.project, form.project);
   pushLine(lines, labels.buildingType, form.buildingType);
   pushLine(lines, labels.roomsCount, form.roomsCount);
+  pushLine(lines, labels.paymentMode, form.paymentMode);
   pushLine(lines, labels.maxPrice, form.max_price);
   pushLine(lines, labels.downPayment, form.downPayment);
   pushLine(lines, labels.monthlyInstallment, form.monthlyInstallment);
-  pushLine(lines, labels.notes, form.notes);
   pushLine(lines, labels.deliveryDate, form.deliveryDate);
+  pushLine(lines, labels.notes, form.notes);
   lines.push("", "من lenaqar.com");
   return lines.join("\n");
 }
