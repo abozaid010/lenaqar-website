@@ -4,6 +4,7 @@ import {
   agentChatMessage,
   buyerPageCtaMessage,
   demandOfferMessage,
+  formRequestOpener,
   matchRequestMessage,
   normalizeMatchRef,
   unitInquiryMessage,
@@ -141,4 +142,20 @@ test("agent-chat opener without a clean reference is the AGENT opener alone", ()
   for (const bad of [undefined, "", "bad", "K7Q2M9X0"]) {
     assert.match(agentChatMessage(bad), / — AGENT$/, String(bad));
   }
+});
+
+test("form opener carries the request reference so a hidden-number sender joins the form's lead", () => {
+  const written = "عايز اشترى شقة بالمواصفات دى\n\nالاسم: محمد\n\nمن lenaqar.com";
+  const message = formRequestOpener(written, " k7q2m9xd ");
+  // The buyer's written request is kept as is; the codes follow as standalone page codes.
+  assert.ok(message.startsWith(written));
+  // `— AGENT` keeps the agent answering (no match link); `— MATCH-<ref>` names the form's request.
+  assert.ok(message.endsWith("من lenaqar.com — AGENT — MATCH-K7Q2M9XD"));
+  assert.match(message, /[—–-]\s*AGENT(?![\w-])/);
+  assert.match(message, /[—–-]\s*MATCH-K7Q2M9XD(?![\w-])/);
+});
+
+test("form opener without a valid reference is the written request unchanged", () => {
+  assert.equal(formRequestOpener("عايز اشترى شقة", ""), "عايز اشترى شقة");
+  assert.equal(formRequestOpener("عايز اشترى شقة", "bad-ref"), "عايز اشترى شقة");
 });
