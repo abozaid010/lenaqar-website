@@ -6,6 +6,7 @@ import { useI18n } from "@/hooks/useI18n";
 import LenaTextField from "@/components/ui/inputs/lena-text-field";
 import LenaTextarea from "@/components/ui/inputs/lena-textarea";
 import SearchableDropdownSelect from "@/components/ui/inputs/searchable-dropdown-select";
+import ChoiceChips from "@/components/lenaqar/choice-chips";
 import UnifiedDialog from "@/components/ui/UnifiedDialog";
 import { PhoneField } from "@/components/phone/PhoneField";
 import RequestPlacePicker from "@/components/lenaqar/request-place-picker";
@@ -198,16 +199,21 @@ const COMMON_BUILDING_TYPES = [
   "studio",
 ];
 
-/** The dropdown sorts by label unless told otherwise; the type list has its own order. */
-const keepGivenOrder = (options) => options;
+/**
+ * Rooms chips: "N+" because matching reads `roomsCount` as a floor (at least N rooms).
+ * The last chip also stands for any larger number (a "6 غرف" typed in the description).
+ */
+const ROOM_CHOICES = [1, 2, 3, 4, 5];
+const MAX_ROOM_CHOICE = ROOM_CHOICES[ROOM_CHOICES.length - 1];
+const ROOM_OPTIONS = ROOM_CHOICES.map((n) => ({ value: String(n), label: `${n}+` }));
+const isRoomChoiceSelected = (option, value) => {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n <= 0) return false;
+  return option.value === String(Math.min(n, MAX_ROOM_CHOICE));
+};
 
-const DETAIL_ERROR_KEYS = [
-  "roomsCount",
-  "downPayment",
-  "monthlyInstallment",
-  "deliveryDate",
-  "notes",
-];
+/** Only the notes stay in the folding block (dialog only; inline shows them first). */
+const DETAIL_ERROR_KEYS = ["notes"];
 
 /** Project names for the form's project picker. Shared so a page can prefetch it. */
 export const CATALOG_PROJECTS_QUERY = {
@@ -453,6 +459,10 @@ export default function BuyRequestDialog({
     }
   };
 
+  // Chips report a value, not an input event.
+  const setFieldValue = (name) => (value) =>
+    handleFieldChange({ target: { name, value } });
+
   const handlePlacesChange = (places) => {
     setForm((prev) => ({ ...prev, places }));
     setPlacesError("");
@@ -598,7 +608,11 @@ export default function BuyRequestDialog({
         "notes",
         "places",
         "buildingType",
+        "roomsCount",
         "max_price",
+        "downPayment",
+        "monthlyInstallment",
+        "deliveryDate",
         "contact_name",
         "contact_phone",
         "not_broker",
@@ -753,20 +767,76 @@ export default function BuyRequestDialog({
             </label>
           </div>
 
+          {/* One tap each: the type (one `buildingType`), then the rooms. */}
           <div data-field="buildingType">
-            <SearchableDropdownSelect
-              name="buildingType"
+            <ChoiceChips
               label={tr("lenaqar.buyRequest.buildingType", "Property type")}
-              value={form.buildingType}
-              onChange={handleFieldChange}
               options={buildingTypeOptions}
-              sortOptions={keepGivenOrder}
+              value={form.buildingType}
+              onChange={setFieldValue("buildingType")}
               required
-              error={Boolean(compactError("buildingType"))}
-              errorMessage={compactError("buildingType")}
-              placeholder={tr("lenaqar.buyRequest.selectType", "Select type")}
-              className={dropdownClassName}
+              error={compactError("buildingType")}
             />
+          </div>
+
+          <div data-field="roomsCount">
+            <ChoiceChips
+              label={tr("lenaqar.buyRequest.roomsCount", "Bedrooms")}
+              options={ROOM_OPTIONS}
+              value={form.roomsCount}
+              onChange={setFieldValue("roomsCount")}
+              isSelected={isRoomChoiceSelected}
+              error={compactError("roomsCount")}
+            />
+          </div>
+
+          {/* How the buyer pays decides which money fields follow, so it comes first. */}
+          <div className="space-y-2" data-field="paymentMode">
+            <p className="text-sm font-medium text-gray-800">
+              {tr("lenaqar.buyRequest.paymentModeLabel", "Payment method")}
+            </p>
+            <div
+              role="group"
+              aria-label={tr("lenaqar.buyRequest.paymentModeLabel")}
+              className="grid grid-cols-2 gap-2"
+            >
+              {[
+                {
+                  value: "cash",
+                  label: tr("lenaqar.buyRequest.paymentModeCash", "Cash"),
+                },
+                {
+                  value: "installment",
+                  label: tr("lenaqar.buyRequest.paymentModeInstallment", "Installment"),
+                },
+              ].map((option) => {
+                const selected = form.paymentMode === option.value;
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => handlePaymentModeChange(option.value)}
+                    className={`min-h-[40px] rounded-md border px-3 text-sm font-medium transition-colors ${
+                      selected
+                        ? "border-primary bg-primary text-white"
+                        : "border-gray-300 bg-white text-gray-800 hover:border-gray-400"
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
+            {isCash || isInstallment ? (
+              <p className="text-xs text-gray-600">
+                {tr(
+                  isCash
+                    ? "lenaqar.buyRequest.paymentModeCashHint"
+                    : "lenaqar.buyRequest.paymentModeInstallmentHint",
+                )}
+              </p>
+            ) : null}
           </div>
 
           <div data-field="max_price">
@@ -783,6 +853,52 @@ export default function BuyRequestDialog({
               errorMessage={compactError("max_price")}
             />
           </div>
+
+          {/* Installment: the fields that belong to the price, right under it. */}
+          {isInstallment ? (
+            <>
+              <div data-field="downPayment">
+                <LenaTextField
+                  name="downPayment"
+                  type="money"
+                  label={tr("lenaqar.buyRequest.downPayment", "Down payment")}
+                  value={form.downPayment}
+                  onChange={handleFieldChange}
+                  placeholder={tr("lenaqar.buyRequest.downPaymentPlaceholder")}
+                  adornment={tr("lenaqar.unit.egp")}
+                  required
+                  error={Boolean(compactError("downPayment"))}
+                  errorMessage={compactError("downPayment")}
+                />
+              </div>
+              <div data-field="monthlyInstallment">
+                <LenaTextField
+                  name="monthlyInstallment"
+                  type="money"
+                  label={tr("lenaqar.buyRequest.monthlyInstallment", "Monthly installment")}
+                  value={form.monthlyInstallment}
+                  onChange={handleFieldChange}
+                  placeholder={tr("lenaqar.buyRequest.monthlyInstallmentPlaceholder")}
+                  adornment={tr("lenaqar.unit.egp")}
+                  error={Boolean(compactError("monthlyInstallment"))}
+                  errorMessage={compactError("monthlyInstallment")}
+                />
+              </div>
+              <div data-field="deliveryDate">
+                <SearchableDropdownSelect
+                  name="deliveryDate"
+                  label={tr("lenaqar.buyRequest.deliveryDate")}
+                  value={form.deliveryDate}
+                  onChange={handleFieldChange}
+                  options={deliveryOptions}
+                  placeholder={tr("lenaqar.buyRequest.selectDelivery")}
+                  error={Boolean(compactError("deliveryDate"))}
+                  errorMessage={compactError("deliveryDate")}
+                  className={dropdownClassName}
+                />
+              </div>
+            </>
+          ) : null}
 
           {knownContact && hintParts.length ? (
             <p className="rounded-lg bg-primary/5 px-3 py-2.5 text-sm text-gray-700">
@@ -840,130 +956,29 @@ export default function BuyRequestDialog({
             </section>
           ) : null}
 
-          <section className="rounded-xl border border-black/10">
-            <button
-              type="button"
-              aria-expanded={detailsOpen}
-              aria-controls="buy-request-details"
-              onClick={() => setDetailsOpen((value) => !value)}
-              className="flex min-h-11 w-full items-center justify-between gap-3 px-3.5 py-2 text-start text-sm font-medium text-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-            >
-              <span>
-                {tr("lenaqar.buyRequest.detailsToggle")}{" "}
-                <span className="ms-1 text-xs font-normal text-gray-500">
-                  {tr("lenaqar.buyRequest.detailsOptional")}
+          {/* Dialog only: the notes, folded (the inline form shows them first). */}
+          {inline ? null : (
+            <section className="rounded-xl border border-black/10">
+              <button
+                type="button"
+                aria-expanded={detailsOpen}
+                aria-controls="buy-request-details"
+                onClick={() => setDetailsOpen((value) => !value)}
+                className="flex min-h-11 w-full items-center justify-between gap-3 px-3.5 py-2 text-start text-sm font-medium text-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+              >
+                <span>
+                  {tr("lenaqar.buyRequest.detailsToggle")}{" "}
+                  <span className="ms-1 text-xs font-normal text-gray-500">
+                    {tr("lenaqar.buyRequest.detailsOptional")}
+                  </span>
                 </span>
-              </span>
-              <ChevronDown
-                aria-hidden="true"
-                className={`size-4 shrink-0 transition-transform ${detailsOpen ? "rotate-180" : ""}`}
-              />
-            </button>
-            {detailsOpen ? (
-              <div id="buy-request-details" className="space-y-3 border-t border-black/10 p-3.5">
-                <LenaTextField
-                  name="roomsCount"
-                  label={tr("lenaqar.buyRequest.roomsCount", "Bedrooms")}
-                  value={form.roomsCount}
-                  onChange={handleFieldChange}
-                  inputMode="numeric"
-                  error={Boolean(compactError("roomsCount"))}
-                  errorMessage={compactError("roomsCount")}
+                <ChevronDown
+                  aria-hidden="true"
+                  className={`size-4 shrink-0 transition-transform ${detailsOpen ? "rotate-180" : ""}`}
                 />
-
-                <div className="space-y-2">
-                  <p className="text-sm font-medium text-gray-800">
-                    {tr("lenaqar.buyRequest.paymentModeLabel", "Payment method")}
-                  </p>
-                  <div
-                    role="group"
-                    aria-label={tr("lenaqar.buyRequest.paymentModeLabel")}
-                    className="grid grid-cols-2 gap-2"
-                  >
-                    {[
-                      {
-                        value: "cash",
-                        label: tr("lenaqar.buyRequest.paymentModeCash", "Cash"),
-                      },
-                      {
-                        value: "installment",
-                        label: tr(
-                          "lenaqar.buyRequest.paymentModeInstallment",
-                          "Installment",
-                        ),
-                      },
-                    ].map((option) => {
-                      const selected = form.paymentMode === option.value;
-                      return (
-                        <button
-                          key={option.value}
-                          type="button"
-                          aria-pressed={selected}
-                          onClick={() => handlePaymentModeChange(option.value)}
-                          className={`min-h-[40px] rounded-md border px-3 text-sm font-medium transition-colors ${
-                            selected
-                              ? "border-primary bg-primary text-white"
-                              : "border-gray-300 bg-white text-gray-800 hover:border-gray-400"
-                          }`}
-                        >
-                          {option.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {isCash ? (
-                  <p className="text-xs text-gray-600">
-                    {tr("lenaqar.buyRequest.cashDeliveryNote")}
-                  </p>
-                ) : null}
-
-                {isInstallment ? (
-                  <>
-                    <LenaTextField
-                      name="downPayment"
-                      type="money"
-                      label={tr("lenaqar.buyRequest.downPayment", "Down payment")}
-                      value={form.downPayment}
-                      onChange={handleFieldChange}
-                      placeholder={tr("lenaqar.buyRequest.downPaymentPlaceholder")}
-                      adornment={tr("lenaqar.unit.egp")}
-                      required
-                      error={Boolean(compactError("downPayment"))}
-                      errorMessage={compactError("downPayment")}
-                    />
-                    <LenaTextField
-                      name="monthlyInstallment"
-                      type="money"
-                      label={tr(
-                        "lenaqar.buyRequest.monthlyInstallment",
-                        "Monthly installment",
-                      )}
-                      value={form.monthlyInstallment}
-                      onChange={handleFieldChange}
-                      placeholder={tr(
-                        "lenaqar.buyRequest.monthlyInstallmentPlaceholder",
-                      )}
-                      adornment={tr("lenaqar.unit.egp")}
-                      error={Boolean(compactError("monthlyInstallment"))}
-                      errorMessage={compactError("monthlyInstallment")}
-                    />
-                    <SearchableDropdownSelect
-                      name="deliveryDate"
-                      label={tr("lenaqar.buyRequest.deliveryDate")}
-                      value={form.deliveryDate}
-                      onChange={handleFieldChange}
-                      options={deliveryOptions}
-                      placeholder={tr("lenaqar.buyRequest.selectDelivery")}
-                      error={Boolean(compactError("deliveryDate"))}
-                      errorMessage={compactError("deliveryDate")}
-                      className={dropdownClassName}
-                    />
-                  </>
-                ) : null}
-
-                {inline ? null : (
+              </button>
+              {detailsOpen ? (
+                <div id="buy-request-details" className="space-y-3 border-t border-black/10 p-3.5">
                   <LenaTextarea
                     name="notes"
                     label={tr("lenaqar.buyRequest.notes", "Notes")}
@@ -977,10 +992,10 @@ export default function BuyRequestDialog({
                     error={Boolean(compactError("notes"))}
                     errorMessage={compactError("notes")}
                   />
-                )}
-              </div>
-            ) : null}
-          </section>
+                </div>
+              ) : null}
+            </section>
+          )}
 
           {/* Yellow so nobody misses it; red once a submit found it unchecked. */}
           <div data-field="not_broker">
