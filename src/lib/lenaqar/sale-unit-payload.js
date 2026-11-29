@@ -39,10 +39,14 @@ export function buildSaleUnitPayload({
   landArea,
   totalPrice,
   paidAmount,
+  remainingAmount,
+  installmentYears,
   ownerName,
   ownerPhone,
 }) {
   const paid = parseAmount(paidAmount);
+  const remaining = parseAmount(remainingAmount);
+  const years = parseAmount(installmentYears);
   return {
     clientId: SITE.clientId,
     dataSource: "website",
@@ -60,6 +64,9 @@ export function buildSaleUnitPayload({
     totalPrice: parseAmount(totalPrice),
     downPayment: paid,
     paid_amount: paid,
+    // Optional: only a partly-paid unit has a balance and a term; never send 0 (backend reads it as a value).
+    remaining_amount: remaining > 0 ? remaining : undefined,
+    installment_years: years > 0 ? years : undefined,
     images: [],
     owner_name: String(ownerName || "").trim() || undefined,
     owner_mobile: String(ownerPhone || "").trim() || undefined,

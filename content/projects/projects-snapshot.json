@@ -1,14 +1,14 @@
 {
- "generatedAt": "2026-11-24T12:49:13.406Z",
+ "generatedAt": "2026-11-29T08:19:25.852Z",
  "source": "Developer price lists in the LenaAI catalogue, read through the public API (primary units for sale)",
  "complete": true,
  "minProjectUnits": 10,
  "counts": {
-  "apiPages": 1443,
-  "unitsRead": 23086,
-  "unitsUsable": 23011,
+  "apiPages": 1448,
+  "unitsRead": 23154,
+  "unitsUsable": 23079,
   "unitsWithoutProject": 71,
-  "projects": 431
+  "projects": 432
  },
  "projects": [
   {
@@ -278,12 +278,12 @@
      {
       "type": "apartment",
       "rooms": 2,
-      "units": 77,
-      "priceMin": 3824587,
-      "priceMedian": 8730084,
+      "units": 74,
+      "priceMin": 5830236,
+      "priceMedian": 8769871,
       "priceMax": 14290668,
-      "perMeterMedian": 58128,
-      "areaMin": 79,
+      "perMeterMedian": 58672,
+      "areaMin": 116,
       "areaMax": 180
      },
      {
@@ -421,24 +421,24 @@
      {
       "type": "villa",
       "rooms": 4,
-      "units": 19,
+      "units": 18,
       "priceMin": 30491854,
-      "priceMedian": 32788749,
-      "priceMax": 87163860,
-      "perMeterMedian": 142560,
+      "priceMedian": 32633038,
+      "priceMax": 65326913,
+      "perMeterMedian": 141883,
       "areaMin": 210,
       "areaMax": 230
      },
      {
       "type": "villa",
       "rooms": 5,
-      "units": 11,
+      "units": 10,
       "priceMin": 34906122,
-      "priceMedian": 35455550,
-      "priceMax": 112300039,
-      "perMeterMedian": 136368,
+      "priceMedian": 35232200,
+      "priceMax": 67490699,
+      "perMeterMedian": 135508,
       "areaMin": 260,
-      "areaMax": 280
+      "areaMax": 260
      }
     ],
     "deliveryYearMin": 2030,
@@ -552,19 +552,19 @@
    ],
    "soldOut": false,
    "summary": {
-    "units": 295,
+    "units": 288,
     "priceMin": 7685000,
-    "priceMedian": 18169000,
+    "priceMedian": 18171500,
     "priceMax": 83387000,
-    "perMeterMedian": 121177,
+    "perMeterMedian": 121338,
     "areaMin": 68,
     "areaMax": 405,
     "byType": [
      {
       "type": "apartment",
-      "units": 173,
+      "units": 167,
       "priceMin": 9105000,
-      "priceMedian": 17284000,
+      "priceMedian": 17288000,
       "priceMax": 34939000,
       "perMeterMedian": 117671,
       "areaMin": 80,
@@ -574,9 +574,9 @@
       "type": "townhouse",
       "units": 49,
       "priceMin": 22480000,
-      "priceMedian": 29651000,
+      "priceMedian": 29738000,
       "priceMax": 36907000,
-      "perMeterMedian": 164056,
+      "perMeterMedian": 165209,
       "areaMin": 164,
       "areaMax": 211
      },
@@ -592,11 +592,11 @@
      },
      {
       "type": "villa",
-      "units": 16,
+      "units": 15,
       "priceMin": 52561000,
-      "priceMedian": 60407000,
+      "priceMedian": 59491000,
       "priceMax": 83387000,
-      "perMeterMedian": 191180,
+      "perMeterMedian": 199852,
       "areaMin": 250,
       "areaMax": 405
      },
@@ -646,22 +646,22 @@
      {
       "type": "apartment",
       "rooms": 2,
-      "units": 63,
+      "units": 60,
       "priceMin": 9105000,
-      "priceMedian": 12900000,
+      "priceMedian": 12866500,
       "priceMax": 21417000,
-      "perMeterMedian": 99523,
+      "perMeterMedian": 99519,
       "areaMin": 94,
       "areaMax": 150
      },
      {
       "type": "apartment",
       "rooms": 3,
-      "units": 103,
+      "units": 100,
       "priceMin": 13578000,
-      "priceMedian": 17862000,
+      "priceMedian": 17840500,
       "priceMax": 34939000,
-      "perMeterMedian": 119483,
+      "perMeterMedian": 119480,
       "areaMin": 134,
       "areaMax": 277
      },
@@ -725,9 +725,9 @@
       "rooms": 3,
       "units": 49,
       "priceMin": 22480000,
-      "priceMedian": 29651000,
+      "priceMedian": 29738000,
       "priceMax": 36907000,
-      "perMeterMedian": 164056,
+      "perMeterMedian": 165209,
       "areaMin": 164,
       "areaMax": 211
      },
@@ -745,11 +745,11 @@
      {
       "type": "villa",
       "rooms": 4,
-      "units": 15,
+      "units": 14,
       "priceMin": 52561000,
-      "priceMedian": 61323000,
+      "priceMedian": 60407000,
       "priceMax": 83387000,
-      "perMeterMedian": 182509,
+      "perMeterMedian": 191180,
       "areaMin": 263,
       "areaMax": 405
      }
@@ -757,9 +757,9 @@
     "deliveryYearMin": 2028,
     "deliveryYearMax": 2028,
     "downPaymentMin": 384250,
-    "downPaymentMedian": 908450,
-    "updatedFrom": "2026-11-15",
-    "updatedTo": "2026-11-15"
+    "downPaymentMedian": 908575,
+    "updatedFrom": "2026-11-24",
+    "updatedTo": "2026-11-24"
    }
   },
   {
@@ -1178,52 +1178,7 @@
       "areaMax": 244
      }
     ],
-    "byRooms": [
-     {
-      "type": "apartment",
-      "rooms": 2,
-      "units": 26,
-      "priceMin": 5989400,
-      "priceMedian": 7519030,
-      "priceMax": 14017450,
-      "perMeterMedian": 88139,
-      "areaMin": 84,
-      "areaMax": 119
-     },
-     {
-      "type": "apartment",
-      "rooms": 3,
-      "units": 114,
-      "priceMin": 7774530,
-      "priceMedian": 11385995,
-      "priceMax": 17851340,
-      "perMeterMedian": 81496,
-      "areaMin": 120,
-      "areaMax": 169
-     },
-     {
-      "type": "apartment",
-      "rooms": 4,
-      "units": 87,
-      "priceMin": 11365200,
-      "priceMedian": 14218690,
-      "priceMax": 21855260,
-      "perMeterMedian": 81730,
-      "areaMin": 171,
-      "areaMax": 202
-     },
-     {
-      "type": "duplex",
-      "rooms": 4,
-      "units": 9,
-      "priceMin": 16833970,
-      "priceMedian": 18621180,
-      "priceMax": 23859510,
-      "perMeterMedian": 76971,
-      "areaMin": 223,
-      "areaMax": 244
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2029,
     "deliveryYearMax": 2029,
     "downPaymentMin": 299470,
@@ -1468,52 +1423,7 @@
       "areaMax": 288
      }
     ],
-    "byRooms": [
-     {
-      "type": "apartment",
-      "rooms": 2,
-      "units": 31,
-      "priceMin": 4726000,
-      "priceMedian": 5602000,
-      "priceMax": 7603000,
-      "perMeterMedian": 58670,
-      "areaMin": 91,
-      "areaMax": 119
-     },
-     {
-      "type": "apartment",
-      "rooms": 3,
-      "units": 141,
-      "priceMin": 6065000,
-      "priceMedian": 7888000,
-      "priceMax": 11089000,
-      "perMeterMedian": 51268,
-      "areaMin": 120,
-      "areaMax": 169
-     },
-     {
-      "type": "apartment",
-      "rooms": 4,
-      "units": 28,
-      "priceMin": 7855000,
-      "priceMedian": 9540000,
-      "priceMax": 12307000,
-      "perMeterMedian": 51332,
-      "areaMin": 170,
-      "areaMax": 215
-     },
-     {
-      "type": "duplex",
-      "rooms": 4,
-      "units": 11,
-      "priceMin": 10950000,
-      "priceMedian": 12006000,
-      "priceMax": 14486000,
-      "perMeterMedian": 54083,
-      "areaMin": 182,
-      "areaMax": 248
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2030,
     "deliveryYearMax": 2030,
     "downPaymentMin": 472600,
@@ -1839,12 +1749,12 @@
      {
       "type": "chalet",
       "rooms": 1,
-      "units": 38,
-      "priceMin": 7722000,
-      "priceMedian": 11047000,
+      "units": 28,
+      "priceMin": 9352000,
+      "priceMedian": 11395500,
       "priceMax": 17065000,
-      "perMeterMedian": 158889,
-      "areaMin": 45,
+      "perMeterMedian": 154433,
+      "areaMin": 65,
       "areaMax": 85
      },
      {
@@ -3179,30 +3089,7 @@
       "areaMax": 181
      }
     ],
-    "byRooms": [
-     {
-      "type": "admin",
-      "rooms": 1,
-      "units": 22,
-      "priceMin": 9971160,
-      "priceMedian": 10702765,
-      "priceMax": 15973500,
-      "perMeterMedian": 207729,
-      "areaMin": 48,
-      "areaMax": 69
-     },
-     {
-      "type": "admin",
-      "rooms": 2,
-      "units": 70,
-      "priceMin": 12456228,
-      "priceMedian": 19078617,
-      "priceMax": 25075064,
-      "perMeterMedian": 223044,
-      "areaMin": 71,
-      "areaMax": 116
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2029,
     "deliveryYearMax": 2029,
     "downPaymentMin": 997116,
@@ -3452,30 +3339,7 @@
       "areaMax": 160
      }
     ],
-    "byRooms": [
-     {
-      "type": "apartment",
-      "rooms": 2,
-      "units": 8,
-      "priceMin": 5493600,
-      "priceMedian": 7746275,
-      "priceMax": 8135500,
-      "perMeterMedian": 76975,
-      "areaMin": 72,
-      "areaMax": 106
-     },
-     {
-      "type": "apartment",
-      "rooms": 3,
-      "units": 15,
-      "priceMin": 10154550,
-      "priceMedian": 11842000,
-      "priceMax": 13038350,
-      "perMeterMedian": 77000,
-      "areaMin": 133,
-      "areaMax": 169
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2030,
     "deliveryYearMax": 2030,
     "downPaymentMin": 274680,
@@ -3523,23 +3387,23 @@
      {
       "type": "apartment",
       "rooms": 1,
-      "units": 28,
+      "units": 21,
       "priceMin": 4652000,
-      "priceMedian": 5490500,
-      "priceMax": 8322000,
-      "perMeterMedian": 85060,
-      "areaMin": 42,
+      "priceMedian": 5265000,
+      "priceMax": 8141000,
+      "perMeterMedian": 84851,
+      "areaMin": 57,
       "areaMax": 74
      },
      {
       "type": "apartment",
       "rooms": 2,
-      "units": 47,
+      "units": 46,
       "priceMin": 6956000,
-      "priceMedian": 9642000,
-      "priceMax": 11166000,
-      "perMeterMedian": 83222,
-      "areaMin": 75,
+      "priceMedian": 9628000,
+      "priceMax": 10525000,
+      "perMeterMedian": 83220,
+      "areaMin": 83,
       "areaMax": 120
      },
      {
@@ -3787,63 +3651,7 @@
       "areaMax": 160
      }
     ],
-    "byRooms": [
-     {
-      "type": "admin",
-      "rooms": 1,
-      "units": 9,
-      "priceMin": 4161950,
-      "priceMedian": 6670400,
-      "priceMax": 7086300,
-      "perMeterMedian": 110000,
-      "areaMin": 44,
-      "areaMax": 67
-     },
-     {
-      "type": "admin",
-      "rooms": 2,
-      "units": 9,
-      "priceMin": 6854400,
-      "priceMedian": 9298300,
-      "priceMax": 9873900,
-      "perMeterMedian": 90000,
-      "areaMin": 76,
-      "areaMax": 104
-     },
-     {
-      "type": "admin",
-      "rooms": 3,
-      "units": 6,
-      "priceMin": 13487100,
-      "priceMedian": 15259750,
-      "priceMax": 18355150,
-      "perMeterMedian": 110896,
-      "areaMin": 123,
-      "areaMax": 160
-     },
-     {
-      "type": "medical",
-      "rooms": 1,
-      "units": 23,
-      "priceMin": 3735900,
-      "priceMedian": 5686200,
-      "priceMax": 7909700,
-      "perMeterMedian": 95000,
-      "areaMin": 42,
-      "areaMax": 69
-     },
-     {
-      "type": "medical",
-      "rooms": 2,
-      "units": 6,
-      "priceMin": 6943500,
-      "priceMedian": 9060950,
-      "priceMax": 10206900,
-      "perMeterMedian": 95000,
-      "areaMin": 77,
-      "areaMax": 113
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2026,
     "deliveryYearMax": 2026,
     "downPaymentMin": null,
@@ -4036,36 +3844,14 @@
     "byRooms": [
      {
       "type": "apartment",
-      "rooms": 1,
-      "units": 6,
-      "priceMin": 9809000,
-      "priceMedian": 11437000,
-      "priceMax": 13374000,
-      "perMeterMedian": 192166,
-      "areaMin": 55,
-      "areaMax": 60
-     },
-     {
-      "type": "apartment",
       "rooms": 2,
-      "units": 20,
+      "units": 12,
       "priceMin": 9102000,
-      "priceMedian": 11333000,
-      "priceMax": 21149000,
-      "perMeterMedian": 110181,
-      "areaMin": 74,
+      "priceMedian": 10918500,
+      "priceMax": 11581000,
+      "perMeterMedian": 105452,
+      "areaMin": 85,
       "areaMax": 105
-     },
-     {
-      "type": "apartment",
-      "rooms": 3,
-      "units": 8,
-      "priceMin": 14206000,
-      "priceMedian": 17207000,
-      "priceMax": 20336000,
-      "perMeterMedian": 137881,
-      "areaMin": 120,
-      "areaMax": 145
      },
      {
       "type": "chalet",
@@ -4081,7 +3867,7 @@
      {
       "type": "chalet",
       "rooms": 2,
-      "units": 48,
+      "units": 46,
       "priceMin": 9102000,
       "priceMedian": 11583000,
       "priceMax": 16207000,
@@ -4163,52 +3949,7 @@
       "areaMax": 111
      }
     ],
-    "byRooms": [
-     {
-      "type": "admin",
-      "rooms": 1,
-      "units": 18,
-      "priceMin": 5148492,
-      "priceMedian": 6348440,
-      "priceMax": 10828297,
-      "perMeterMedian": 173703,
-      "areaMin": 29,
-      "areaMax": 61
-     },
-     {
-      "type": "admin",
-      "rooms": 2,
-      "units": 7,
-      "priceMin": 12612821,
-      "priceMedian": 15753347,
-      "priceMax": 25614113,
-      "perMeterMedian": 221878,
-      "areaMin": 71,
-      "areaMax": 111
-     },
-     {
-      "type": "medical",
-      "rooms": 1,
-      "units": 27,
-      "priceMin": 5903173,
-      "priceMedian": 9053261,
-      "priceMax": 12923281,
-      "perMeterMedian": 177515,
-      "areaMin": 35,
-      "areaMax": 69
-     },
-     {
-      "type": "medical",
-      "rooms": 2,
-      "units": 5,
-      "priceMin": 11359608,
-      "priceMedian": 12761754,
-      "priceMax": 21922132,
-      "perMeterMedian": 159758,
-      "areaMin": 72,
-      "areaMax": 95
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2026,
     "deliveryYearMax": 2026,
     "downPaymentMin": null,
@@ -4252,41 +3993,7 @@
       "areaMax": 248
      }
     ],
-    "byRooms": [
-     {
-      "type": "apartment",
-      "rooms": 3,
-      "units": 52,
-      "priceMin": 4922188,
-      "priceMedian": 6335008,
-      "priceMax": 6916516,
-      "perMeterMedian": 39839,
-      "areaMin": 125,
-      "areaMax": 164
-     },
-     {
-      "type": "apartment",
-      "rooms": 4,
-      "units": 40,
-      "priceMin": 7168075,
-      "priceMedian": 8309068,
-      "priceMax": 8924830,
-      "perMeterMedian": 40360,
-      "areaMin": 180,
-      "areaMax": 216
-     },
-     {
-      "type": "apartment",
-      "rooms": 5,
-      "units": 22,
-      "priceMin": 8683855,
-      "priceMedian": 9710314,
-      "priceMax": 11321250,
-      "perMeterMedian": 40211,
-      "areaMin": 220,
-      "areaMax": 248
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2027,
     "deliveryYearMax": 2027,
     "downPaymentMin": 492219,
@@ -4385,28 +4092,6 @@
       "perMeterMedian": 94493,
       "areaMin": 133,
       "areaMax": 151
-     },
-     {
-      "type": "villa",
-      "rooms": 5,
-      "units": 13,
-      "priceMin": 38238000,
-      "priceMedian": 44431000,
-      "priceMax": 56292000,
-      "perMeterMedian": 155898,
-      "areaMin": 270,
-      "areaMax": 315
-     },
-     {
-      "type": "villa",
-      "rooms": 6,
-      "units": 10,
-      "priceMin": 59476000,
-      "priceMedian": 68064500,
-      "priceMax": 73200000,
-      "perMeterMedian": 179117,
-      "areaMin": 376,
-      "areaMax": 380
      }
     ],
     "deliveryYearMin": 2029,
@@ -4510,11 +4195,11 @@
      {
       "type": "apartment",
       "rooms": 2,
-      "units": 33,
+      "units": 18,
       "priceMin": 4459592,
-      "priceMedian": 6600000,
+      "priceMedian": 6409771,
       "priceMax": 10070393,
-      "perMeterMedian": 66466,
+      "perMeterMedian": 65139,
       "areaMin": 80,
       "areaMax": 146
      },
@@ -4530,36 +4215,14 @@
       "areaMax": 139
      },
      {
-      "type": "duplex",
-      "rooms": 4,
-      "units": 8,
-      "priceMin": 12300000,
-      "priceMedian": 14465350,
-      "priceMax": 15365350,
-      "perMeterMedian": 71407,
-      "areaMin": 201,
-      "areaMax": 204
-     },
-     {
-      "type": "loft",
-      "rooms": 2,
-      "units": 5,
-      "priceMin": 4850000,
-      "priceMedian": 5107269,
-      "priceMax": 6365350,
-      "perMeterMedian": 69963,
-      "areaMin": 70,
-      "areaMax": 73
-     },
-     {
       "type": "serviced apartment",
       "rooms": 1,
-      "units": 18,
-      "priceMin": 4361097,
-      "priceMedian": 5547465,
+      "units": 13,
+      "priceMin": 4588632,
+      "priceMedian": 5918591,
       "priceMax": 7854172,
-      "perMeterMedian": 94101,
-      "areaMin": 35,
+      "perMeterMedian": 92605,
+      "areaMin": 48,
       "areaMax": 72
      },
      {
@@ -4977,11 +4640,11 @@
      {
       "type": "townhouse",
       "rooms": 3,
-      "units": 11,
+      "units": 7,
       "priceMin": 11841000,
-      "priceMedian": 15500000,
-      "priceMax": 18600000,
-      "perMeterMedian": 89811,
+      "priceMedian": 14169000,
+      "priceMax": 16728000,
+      "perMeterMedian": 71676,
       "areaMin": 170,
       "areaMax": 200
      }
@@ -5204,85 +4867,7 @@
       "areaMax": 130
      }
     ],
-    "byRooms": [
-     {
-      "type": "apartment",
-      "rooms": 1,
-      "units": 6,
-      "priceMin": 4945000,
-      "priceMedian": 5105000,
-      "priceMax": 5530000,
-      "perMeterMedian": 78538,
-      "areaMin": 65,
-      "areaMax": 65
-     },
-     {
-      "type": "apartment",
-      "rooms": 2,
-      "units": 36,
-      "priceMin": 6085000,
-      "priceMedian": 6407500,
-      "priceMax": 6985000,
-      "perMeterMedian": 80094,
-      "areaMin": 80,
-      "areaMax": 80
-     },
-     {
-      "type": "penthouse",
-      "rooms": 3,
-      "units": 11,
-      "priceMin": 9900000,
-      "priceMedian": 10695000,
-      "priceMax": 11975000,
-      "perMeterMedian": 82269,
-      "areaMin": 130,
-      "areaMax": 130
-     },
-     {
-      "type": "townhouse",
-      "rooms": 3,
-      "units": 14,
-      "priceMin": 16616000,
-      "priceMedian": 17086000,
-      "priceMax": 21127000,
-      "perMeterMedian": 103552,
-      "areaMin": 165,
-      "areaMax": 165
-     },
-     {
-      "type": "townhouse",
-      "rooms": 4,
-      "units": 5,
-      "priceMin": 20790000,
-      "priceMedian": 20790000,
-      "priceMax": 20790000,
-      "perMeterMedian": 115500,
-      "areaMin": 180,
-      "areaMax": 180
-     },
-     {
-      "type": "villa",
-      "rooms": 3,
-      "units": 17,
-      "priceMin": 11370000,
-      "priceMedian": 11435000,
-      "priceMax": 12475000,
-      "perMeterMedian": 78862,
-      "areaMin": 145,
-      "areaMax": 145
-     },
-     {
-      "type": "villa",
-      "rooms": 4,
-      "units": 11,
-      "priceMin": 22094000,
-      "priceMedian": 22743000,
-      "priceMax": 32956000,
-      "perMeterMedian": 118563,
-      "areaMin": 190,
-      "areaMax": 220
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2030,
     "deliveryYearMax": 2030,
     "downPaymentMin": 247250,
@@ -5791,125 +5376,13 @@
       "areaMax": 260
      }
     ],
-    "byRooms": [
-     {
-      "type": "apartment",
-      "rooms": 1,
-      "units": 17,
-      "priceMin": 2444820,
-      "priceMedian": 2639188,
-      "priceMax": 3791051,
-      "perMeterMedian": 51237,
-      "areaMin": 49,
-      "areaMax": 69
-     },
-     {
-      "type": "apartment",
-      "rooms": 2,
-      "units": 16,
-      "priceMin": 3601640,
-      "priceMedian": 5710016,
-      "priceMax": 6629490,
-      "perMeterMedian": 55107,
-      "areaMin": 70,
-      "areaMax": 119
-     },
-     {
-      "type": "apartment",
-      "rooms": 3,
-      "units": 26,
-      "priceMin": 6436360,
-      "priceMedian": 8245084,
-      "priceMax": 10629419,
-      "perMeterMedian": 56985,
-      "areaMin": 120,
-      "areaMax": 166
-     },
-     {
-      "type": "townhouse",
-      "rooms": 3,
-      "units": 14,
-      "priceMin": 11727223,
-      "priceMedian": 14153656,
-      "priceMax": 16063083,
-      "perMeterMedian": 93116,
-      "areaMin": 150,
-      "areaMax": 162
-     },
-     {
-      "type": "villa",
-      "rooms": 4,
-      "units": 6,
-      "priceMin": 17310841,
-      "priceMedian": 19149040,
-      "priceMax": 20952178,
-      "perMeterMedian": 91103,
-      "areaMin": 190,
-      "areaMax": 230
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2030,
     "deliveryYearMax": 2030,
     "downPaymentMin": 84097,
     "downPaymentMedian": 323770,
     "updatedFrom": "2026-11-17",
     "updatedTo": "2026-11-17"
-   }
-  },
-  {
-   "slug": "tesla-residence",
-   "nameEn": "tesla residence",
-   "nameAr": "تسلا ريزيدنس",
-   "developer": "Tesla Developments",
-   "city": "6 october",
-   "district": "october gardens",
-   "subDistrict": null,
-   "finishing": [
-    "semi finished"
-   ],
-   "propertyTypes": [
-    "apartment"
-   ],
-   "soldOut": false,
-   "summary": {
-    "units": 96,
-    "priceMin": 3426604,
-    "priceMedian": 4944802,
-    "priceMax": 7486686,
-    "perMeterMedian": 39077,
-    "areaMin": 95,
-    "areaMax": 186,
-    "byType": [
-     {
-      "type": "apartment",
-      "units": 96,
-      "priceMin": 3426604,
-      "priceMedian": 4944802,
-      "priceMax": 7486686,
-      "perMeterMedian": 39077,
-      "areaMin": 95,
-      "areaMax": 186
-     }
-    ],
-    "byRooms": [
-     {
-      "type": "apartment",
-      "rooms": 4,
-      "units": 96,
-      "priceMin": 3426604,
-      "priceMedian": 4944802,
-      "priceMax": 7486686,
-      "perMeterMedian": 39077,
-      "areaMin": 95,
-      "areaMax": 186
-     }
-    ],
-    "deliveryYearMin": 2028,
-    "deliveryYearMax": 2028,
-    "downPaymentMin": 342660,
-    "downPaymentMedian": 494480,
-    "updatedFrom": "2026-07-01",
-    "updatedTo": "2026-07-01"
    }
   },
   {
@@ -6013,6 +5486,50 @@
     "downPaymentMedian": 917731,
     "updatedFrom": "2026-11-15",
     "updatedTo": "2026-11-15"
+   }
+  },
+  {
+   "slug": "tesla-residence",
+   "nameEn": "tesla residence",
+   "nameAr": "تسلا ريزيدنس",
+   "developer": "Tesla Developments",
+   "city": "6 october",
+   "district": "october gardens",
+   "subDistrict": null,
+   "finishing": [
+    "semi finished"
+   ],
+   "propertyTypes": [
+    "apartment"
+   ],
+   "soldOut": false,
+   "summary": {
+    "units": 95,
+    "priceMin": 3979500,
+    "priceMedian": 5455678,
+    "priceMax": 8419153,
+    "perMeterMedian": 43543,
+    "areaMin": 94,
+    "areaMax": 186,
+    "byType": [
+     {
+      "type": "apartment",
+      "units": 95,
+      "priceMin": 3979500,
+      "priceMedian": 5455678,
+      "priceMax": 8419153,
+      "perMeterMedian": 43543,
+      "areaMin": 94,
+      "areaMax": 186
+     }
+    ],
+    "byRooms": [],
+    "deliveryYearMin": 2028,
+    "deliveryYearMax": 2028,
+    "downPaymentMin": 397950,
+    "downPaymentMedian": 545568,
+    "updatedFrom": "2026-11-25",
+    "updatedTo": "2026-11-25"
    }
   },
   {
@@ -6272,30 +5789,7 @@
       "areaMax": 404
      }
     ],
-    "byRooms": [
-     {
-      "type": "loft",
-      "rooms": 4,
-      "units": 55,
-      "priceMin": 9274222,
-      "priceMedian": 11239490,
-      "priceMax": 13954629,
-      "perMeterMedian": 59759,
-      "areaMin": 171,
-      "areaMax": 218
-     },
-     {
-      "type": "loft",
-      "rooms": 5,
-      "units": 35,
-      "priceMin": 12296342,
-      "priceMedian": 13710079,
-      "priceMax": 22739286,
-      "perMeterMedian": 53970,
-      "areaMin": 221,
-      "areaMax": 404
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2027,
     "deliveryYearMax": 2028,
     "downPaymentMin": 927422,
@@ -7297,74 +6791,7 @@
       "areaMax": 398
      }
     ],
-    "byRooms": [
-     {
-      "type": "apartment",
-      "rooms": 3,
-      "units": 25,
-      "priceMin": 6875000,
-      "priceMedian": 8736000,
-      "priceMax": 11570000,
-      "perMeterMedian": 64980,
-      "areaMin": 120,
-      "areaMax": 165
-     },
-     {
-      "type": "apartment",
-      "rooms": 4,
-      "units": 25,
-      "priceMin": 9010000,
-      "priceMedian": 11050000,
-      "priceMax": 13265000,
-      "perMeterMedian": 64653,
-      "areaMin": 170,
-      "areaMax": 175
-     },
-     {
-      "type": "townhouse",
-      "rooms": 3,
-      "units": 5,
-      "priceMin": 16675000,
-      "priceMedian": 16750000,
-      "priceMax": 17250000,
-      "perMeterMedian": 95714,
-      "areaMin": 175,
-      "areaMax": 175
-     },
-     {
-      "type": "townhouse",
-      "rooms": 4,
-      "units": 8,
-      "priceMin": 18630000,
-      "priceMedian": 19320000,
-      "priceMax": 22425000,
-      "perMeterMedian": 101932,
-      "areaMin": 180,
-      "areaMax": 220
-     },
-     {
-      "type": "townhouse",
-      "rooms": 5,
-      "units": 6,
-      "priceMin": 22080000,
-      "priceMedian": 22252500,
-      "priceMax": 22425000,
-      "perMeterMedian": 89010,
-      "areaMin": 250,
-      "areaMax": 250
-     },
-     {
-      "type": "villa",
-      "rooms": 6,
-      "units": 8,
-      "priceMin": 46000000,
-      "priceMedian": 48875000,
-      "priceMax": 51424320,
-      "perMeterMedian": 122802,
-      "areaMin": 398,
-      "areaMax": 398
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2030,
     "deliveryYearMax": 2030,
     "downPaymentMin": 671000,
@@ -7903,17 +7330,6 @@
       "perMeterMedian": 111111,
       "areaMin": 211,
       "areaMax": 318
-     },
-     {
-      "type": "villa",
-      "rooms": 4,
-      "units": 6,
-      "priceMin": 30186900,
-      "priceMedian": 31238800,
-      "priceMax": 56875100,
-      "perMeterMedian": 131316,
-      "areaMin": 230,
-      "areaMax": 480
      }
     ],
     "deliveryYearMin": 2028,
@@ -8539,17 +7955,6 @@
       "perMeterMedian": 111976,
       "areaMin": 125,
       "areaMax": 155
-     },
-     {
-      "type": "house",
-      "rooms": 3,
-      "units": 10,
-      "priceMin": 17666151,
-      "priceMedian": 19629349,
-      "priceMax": 21513367,
-      "perMeterMedian": 133072,
-      "areaMin": 145,
-      "areaMax": 150
      }
     ],
     "deliveryYearMin": 2029,
@@ -8645,28 +8050,6 @@
     ],
     "byRooms": [
      {
-      "type": "admin",
-      "rooms": 1,
-      "units": 8,
-      "priceMin": 5103750,
-      "priceMedian": 6791250,
-      "priceMax": 8081000,
-      "perMeterMedian": 134753,
-      "areaMin": 35,
-      "areaMax": 62
-     },
-     {
-      "type": "admin",
-      "rooms": 2,
-      "units": 7,
-      "priceMin": 9250500,
-      "priceMedian": 11713000,
-      "priceMax": 13508000,
-      "perMeterMedian": 125346,
-      "areaMin": 78,
-      "areaMax": 104
-     },
-     {
       "type": "apartment",
       "rooms": 1,
       "units": 5,
@@ -8698,17 +8081,6 @@
       "perMeterMedian": 55945,
       "areaMin": 136,
       "areaMax": 173
-     },
-     {
-      "type": "medical",
-      "rooms": 1,
-      "units": 9,
-      "priceMin": 4438200,
-      "priceMedian": 5384750,
-      "priceMax": 8155750,
-      "perMeterMedian": 127833,
-      "areaMin": 33,
-      "areaMax": 67
      }
     ],
     "deliveryYearMin": 2030,
@@ -9217,19 +8589,7 @@
       "areaMax": 77
      }
     ],
-    "byRooms": [
-     {
-      "type": "admin",
-      "rooms": 1,
-      "units": 40,
-      "priceMin": 3108000,
-      "priceMedian": 4023075,
-      "priceMax": 7848750,
-      "perMeterMedian": 107100,
-      "areaMin": 30,
-      "areaMax": 65
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2028,
     "deliveryYearMax": 2028,
     "downPaymentMin": 212625,
@@ -9443,41 +8803,7 @@
       "areaMax": 408
      }
     ],
-    "byRooms": [
-     {
-      "type": "apartment",
-      "rooms": 3,
-      "units": 28,
-      "priceMin": 5791500,
-      "priceMedian": 7499066,
-      "priceMax": 10088120,
-      "perMeterMedian": 54863,
-      "areaMin": 120,
-      "areaMax": 169
-     },
-     {
-      "type": "apartment",
-      "rooms": 4,
-      "units": 35,
-      "priceMin": 7583568,
-      "priceMedian": 12061859,
-      "priceMax": 13779846,
-      "perMeterMedian": 66809,
-      "areaMin": 172,
-      "areaMax": 202
-     },
-     {
-      "type": "apartment",
-      "rooms": 5,
-      "units": 5,
-      "priceMin": 10826932,
-      "priceMedian": 15833674,
-      "priceMax": 22255992,
-      "perMeterMedian": 66809,
-      "areaMin": 224,
-      "areaMax": 408
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2027,
     "deliveryYearMax": 2028,
     "downPaymentMin": null,
@@ -9977,41 +9303,7 @@
       "areaMax": 290
      }
     ],
-    "byRooms": [
-     {
-      "type": "apartment",
-      "rooms": 3,
-      "units": 11,
-      "priceMin": 7642085,
-      "priceMedian": 9253160,
-      "priceMax": 9621745,
-      "perMeterMedian": 59373,
-      "areaMin": 154,
-      "areaMax": 163
-     },
-     {
-      "type": "apartment",
-      "rooms": 4,
-      "units": 45,
-      "priceMin": 8073359,
-      "priceMedian": 10055805,
-      "priceMax": 12251857,
-      "perMeterMedian": 49414,
-      "areaMin": 171,
-      "areaMax": 218
-     },
-     {
-      "type": "apartment",
-      "rooms": 5,
-      "units": 10,
-      "priceMin": 12308146,
-      "priceMedian": 14279650,
-      "priceMax": 15597358,
-      "perMeterMedian": 53784,
-      "areaMin": 261,
-      "areaMax": 290
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2026,
     "deliveryYearMax": 2027,
     "downPaymentMin": null,
@@ -10111,28 +9403,6 @@
       "perMeterMedian": 181840,
       "areaMin": 153,
       "areaMax": 172
-     },
-     {
-      "type": "townhouse",
-      "rooms": 4,
-      "units": 15,
-      "priceMin": 29538000,
-      "priceMedian": 33208000,
-      "priceMax": 37835000,
-      "perMeterMedian": 163485,
-      "areaMin": 201,
-      "areaMax": 214
-     },
-     {
-      "type": "villa",
-      "rooms": 5,
-      "units": 7,
-      "priceMin": 54670000,
-      "priceMedian": 61019000,
-      "priceMax": 63584000,
-      "perMeterMedian": 194532,
-      "areaMin": 314,
-      "areaMax": 314
      }
     ],
     "deliveryYearMin": 2028,
@@ -10247,41 +9517,7 @@
       "areaMax": 295
      }
     ],
-    "byRooms": [
-     {
-      "type": "apartment",
-      "rooms": 3,
-      "units": 23,
-      "priceMin": 4839000,
-      "priceMedian": 5413000,
-      "priceMax": 6286000,
-      "perMeterMedian": 36823,
-      "areaMin": 147,
-      "areaMax": 147
-     },
-     {
-      "type": "apartment",
-      "rooms": 4,
-      "units": 35,
-      "priceMin": 6264000,
-      "priceMedian": 7086000,
-      "priceMax": 9524000,
-      "perMeterMedian": 38097,
-      "areaMin": 186,
-      "areaMax": 186
-     },
-     {
-      "type": "duplex",
-      "rooms": 5,
-      "units": 9,
-      "priceMin": 8694000,
-      "priceMedian": 9968000,
-      "priceMax": 11535000,
-      "perMeterMedian": 35000,
-      "areaMin": 252,
-      "areaMax": 295
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2029,
     "deliveryYearMax": 2029,
     "downPaymentMin": 483900,
@@ -10621,41 +9857,7 @@
       "areaMax": 285
      }
     ],
-    "byRooms": [
-     {
-      "type": "admin",
-      "rooms": 3,
-      "units": 16,
-      "priceMin": 13673000,
-      "priceMedian": 16605150,
-      "priceMax": 20905300,
-      "perMeterMedian": 118650,
-      "areaMin": 121,
-      "areaMax": 169
-     },
-     {
-      "type": "apartment",
-      "rooms": 3,
-      "units": 28,
-      "priceMin": 9403100,
-      "priceMedian": 11106500,
-      "priceMax": 12648800,
-      "perMeterMedian": 71625,
-      "areaMin": 126,
-      "areaMax": 163
-     },
-     {
-      "type": "apartment",
-      "rooms": 4,
-      "units": 6,
-      "priceMin": 12180500,
-      "priceMedian": 12720050,
-      "priceMax": 15933750,
-      "perMeterMedian": 72975,
-      "areaMin": 170,
-      "areaMax": 184
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2030,
     "deliveryYearMax": 2030,
     "downPaymentMin": 359320,
@@ -10947,28 +10149,6 @@
       "perMeterMedian": 120956,
       "areaMin": 129,
       "areaMax": 220
-     },
-     {
-      "type": "villa",
-      "rooms": 4,
-      "units": 7,
-      "priceMin": 33592880,
-      "priceMedian": 42045000,
-      "priceMax": 42197740,
-      "perMeterMedian": 214515,
-      "areaMin": 196,
-      "areaMax": 196
-     },
-     {
-      "type": "villa",
-      "rooms": 5,
-      "units": 5,
-      "priceMin": 55338000,
-      "priceMedian": 55488420,
-      "priceMax": 95012000,
-      "perMeterMedian": 188736,
-      "areaMin": 283,
-      "areaMax": 338
      }
     ],
     "deliveryYearMin": 2029,
@@ -11025,30 +10205,7 @@
       "areaMax": 119
      }
     ],
-    "byRooms": [
-     {
-      "type": "admin",
-      "rooms": 1,
-      "units": 27,
-      "priceMin": 3135000,
-      "priceMedian": 4300000,
-      "priceMax": 6800000,
-      "perMeterMedian": 100000,
-      "areaMin": 33,
-      "areaMax": 68
-     },
-     {
-      "type": "admin",
-      "rooms": 2,
-      "units": 8,
-      "priceMin": 6935000,
-      "priceMedian": 7695000,
-      "priceMax": 8700000,
-      "perMeterMedian": 97500,
-      "areaMin": 73,
-      "areaMax": 87
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2030,
     "deliveryYearMax": 2030,
     "downPaymentMin": 313500,
@@ -12197,23 +11354,23 @@
      {
       "type": "apartment",
       "rooms": 2,
-      "units": 19,
-      "priceMin": 2832397,
-      "priceMedian": 2991292,
-      "priceMax": 3379843,
-      "perMeterMedian": 29305,
+      "units": 5,
+      "priceMin": 2902986,
+      "priceMedian": 3052075,
+      "priceMax": 3192564,
+      "perMeterMedian": 29357,
       "areaMin": 98,
       "areaMax": 107
      },
      {
       "type": "apartment",
       "rooms": 3,
-      "units": 31,
+      "units": 7,
       "priceMin": 3816670,
-      "priceMedian": 4220220,
-      "priceMax": 4628935,
-      "perMeterMedian": 27028,
-      "areaMin": 148,
+      "priceMedian": 3931280,
+      "priceMax": 4098861,
+      "perMeterMedian": 24796,
+      "areaMin": 157,
       "areaMax": 159
      }
     ],
@@ -12261,41 +11418,7 @@
       "areaMax": 195
      }
     ],
-    "byRooms": [
-     {
-      "type": "apartment",
-      "rooms": 1,
-      "units": 5,
-      "priceMin": 2928000,
-      "priceMedian": 4565000,
-      "priceMax": 5034000,
-      "perMeterMedian": 88316,
-      "areaMin": 33,
-      "areaMax": 57
-     },
-     {
-      "type": "apartment",
-      "rooms": 2,
-      "units": 38,
-      "priceMin": 4389000,
-      "priceMedian": 5750500,
-      "priceMax": 8792000,
-      "perMeterMedian": 61055,
-      "areaMin": 71,
-      "areaMax": 111
-     },
-     {
-      "type": "apartment",
-      "rooms": 3,
-      "units": 6,
-      "priceMin": 6272000,
-      "priceMedian": 7130500,
-      "priceMax": 9012000,
-      "perMeterMedian": 55553,
-      "areaMin": 123,
-      "areaMax": 134
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2026,
     "deliveryYearMax": 2026,
     "downPaymentMin": 175680,
@@ -12380,6 +11503,50 @@
     "downPaymentMedian": 1235838,
     "updatedFrom": "2026-07-13",
     "updatedTo": "2026-07-13"
+   }
+  },
+  {
+   "slug": "green-plaza",
+   "nameEn": "green plaza",
+   "nameAr": "جرين بلازا",
+   "developer": "Tesla Developments",
+   "city": "6 october",
+   "district": "the fourth district",
+   "subDistrict": null,
+   "finishing": [
+    "semi finished"
+   ],
+   "propertyTypes": [
+    "apartment"
+   ],
+   "soldOut": false,
+   "summary": {
+    "units": 54,
+    "priceMin": 2475000,
+    "priceMedian": 4025000,
+    "priceMax": 6119000,
+    "perMeterMedian": 28030,
+    "areaMin": 93,
+    "areaMax": 211,
+    "byType": [
+     {
+      "type": "apartment",
+      "units": 54,
+      "priceMin": 2475000,
+      "priceMedian": 4025000,
+      "priceMax": 6119000,
+      "perMeterMedian": 28030,
+      "areaMin": 93,
+      "areaMax": 211
+     }
+    ],
+    "byRooms": [],
+    "deliveryYearMin": 2028,
+    "deliveryYearMax": 2028,
+    "downPaymentMin": 371250,
+    "downPaymentMedian": 603750,
+    "updatedFrom": "2026-11-25",
+    "updatedTo": "2026-11-25"
    }
   },
   {
@@ -12536,73 +11703,6 @@
     "downPaymentMedian": 127054,
     "updatedFrom": "2026-09-17",
     "updatedTo": "2026-09-17"
-   }
-  },
-  {
-   "slug": "green-plaza",
-   "nameEn": "green plaza",
-   "nameAr": "جرين بلازا",
-   "developer": "Tesla Developments",
-   "city": "6 october",
-   "district": "the fourth district",
-   "subDistrict": null,
-   "finishing": [
-    "semi finished"
-   ],
-   "propertyTypes": [
-    "apartment"
-   ],
-   "soldOut": false,
-   "summary": {
-    "units": 53,
-    "priceMin": 2650000,
-    "priceMedian": 4050000,
-    "priceMax": 6119000,
-    "perMeterMedian": 28017,
-    "areaMin": 93,
-    "areaMax": 211,
-    "byType": [
-     {
-      "type": "apartment",
-      "units": 53,
-      "priceMin": 2650000,
-      "priceMedian": 4050000,
-      "priceMax": 6119000,
-      "perMeterMedian": 28017,
-      "areaMin": 93,
-      "areaMax": 211
-     }
-    ],
-    "byRooms": [
-     {
-      "type": "apartment",
-      "rooms": 2,
-      "units": 12,
-      "priceMin": 2650000,
-      "priceMedian": 2976750,
-      "priceMax": 3596000,
-      "perMeterMedian": 29000,
-      "areaMin": 93,
-      "areaMax": 124
-     },
-     {
-      "type": "apartment",
-      "rooms": 3,
-      "units": 37,
-      "priceMin": 3225000,
-      "priceMedian": 4075000,
-      "priceMax": 4959000,
-      "perMeterMedian": 27958,
-      "areaMin": 129,
-      "areaMax": 171
-     }
-    ],
-    "deliveryYearMin": 2027,
-    "deliveryYearMax": 2027,
-    "downPaymentMin": 397500,
-    "downPaymentMedian": 607500,
-    "updatedFrom": "2026-09-12",
-    "updatedTo": "2026-09-12"
    }
   },
   {
@@ -12868,30 +11968,7 @@
       "areaMax": 187
      }
     ],
-    "byRooms": [
-     {
-      "type": "admin",
-      "rooms": 1,
-      "units": 9,
-      "priceMin": 8028185,
-      "priceMedian": 9211642,
-      "priceMax": 11823755,
-      "perMeterMedian": 173879,
-      "areaMin": 46,
-      "areaMax": 68
-     },
-     {
-      "type": "admin",
-      "rooms": 2,
-      "units": 6,
-      "priceMin": 13184732,
-      "priceMedian": 13884540,
-      "priceMax": 19673343,
-      "perMeterMedian": 177814,
-      "areaMin": 74,
-      "areaMax": 118
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2030,
     "deliveryYearMax": 2030,
     "downPaymentMin": 401409,
@@ -12972,17 +12049,6 @@
       "perMeterMedian": 114935,
       "areaMin": 149,
       "areaMax": 190
-     },
-     {
-      "type": "penthouse",
-      "rooms": 4,
-      "units": 8,
-      "priceMin": 22600000,
-      "priceMedian": 25500000,
-      "priceMax": 28800000,
-      "perMeterMedian": 116154,
-      "areaMin": 190,
-      "areaMax": 243
      }
     ],
     "deliveryYearMin": 2027,
@@ -13377,19 +12443,7 @@
       "areaMax": 210
      }
     ],
-    "byRooms": [
-     {
-      "type": "apartment",
-      "rooms": 4,
-      "units": 46,
-      "priceMin": 8126000,
-      "priceMedian": 9967500,
-      "priceMax": 11586000,
-      "perMeterMedian": 51500,
-      "areaMin": 173,
-      "areaMax": 210
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2028,
     "deliveryYearMax": 2028,
     "downPaymentMin": 696000,
@@ -14090,63 +13144,7 @@
       "areaMax": 350
      }
     ],
-    "byRooms": [
-     {
-      "type": "apartment",
-      "rooms": 2,
-      "units": 9,
-      "priceMin": 3150000,
-      "priceMedian": 3348000,
-      "priceMax": 3555000,
-      "perMeterMedian": 37200,
-      "areaMin": 90,
-      "areaMax": 90
-     },
-     {
-      "type": "apartment",
-      "rooms": 3,
-      "units": 18,
-      "priceMin": 5040000,
-      "priceMedian": 5377500,
-      "priceMax": 5788000,
-      "perMeterMedian": 37500,
-      "areaMin": 140,
-      "areaMax": 145
-     },
-     {
-      "type": "apartment",
-      "rooms": 4,
-      "units": 7,
-      "priceMin": 6878000,
-      "priceMedian": 7346000,
-      "priceMax": 8618000,
-      "perMeterMedian": 38663,
-      "areaMin": 190,
-      "areaMax": 190
-     },
-     {
-      "type": "townhouse",
-      "rooms": 6,
-      "units": 10,
-      "priceMin": 19250000,
-      "priceMedian": 24045000,
-      "priceMax": 26950000,
-      "perMeterMedian": 68700,
-      "areaMin": 350,
-      "areaMax": 350
-     },
-     {
-      "type": "twinhouse",
-      "rooms": 6,
-      "units": 5,
-      "priceMin": 25715000,
-      "priceMedian": 26085000,
-      "priceMax": 31265000,
-      "perMeterMedian": 74529,
-      "areaMin": 350,
-      "areaMax": 350
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2029,
     "deliveryYearMax": 2029,
     "downPaymentMin": 315000,
@@ -14560,19 +13558,7 @@
       "areaMax": 77
      }
     ],
-    "byRooms": [
-     {
-      "type": "admin",
-      "rooms": 1,
-      "units": 6,
-      "priceMin": 2488050,
-      "priceMedian": 3910163,
-      "priceMax": 7911000,
-      "perMeterMedian": 131400,
-      "areaMin": 19,
-      "areaMax": 60
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2026,
     "deliveryYearMax": 2026,
     "downPaymentMin": null,
@@ -15270,19 +14256,7 @@
       "areaMax": 45
      }
     ],
-    "byRooms": [
-     {
-      "type": "admin",
-      "rooms": 1,
-      "units": 15,
-      "priceMin": 3744000,
-      "priceMedian": 4680000,
-      "priceMax": 5850000,
-      "perMeterMedian": 117000,
-      "areaMin": 32,
-      "areaMax": 50
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2029,
     "deliveryYearMax": 2029,
     "downPaymentMin": 351000,
@@ -15521,12 +14495,12 @@
      {
       "type": "apartment",
       "rooms": 3,
-      "units": 18,
-      "priceMin": 12594100,
-      "priceMedian": 19895900,
+      "units": 15,
+      "priceMin": 17137300,
+      "priceMedian": 20392500,
       "priceMax": 21871400,
-      "perMeterMedian": 92531,
-      "areaMin": 152,
+      "perMeterMedian": 93453,
+      "areaMin": 175,
       "areaMax": 230
      }
     ],
@@ -15905,17 +14879,6 @@
       "perMeterMedian": 131270,
       "areaMin": 114,
       "areaMax": 161
-     },
-     {
-      "type": "villa",
-      "rooms": 6,
-      "units": 15,
-      "priceMin": 62000000,
-      "priceMedian": 63700000,
-      "priceMax": 82069255,
-      "perMeterMedian": 155366,
-      "areaMin": 410,
-      "areaMax": 484
      }
     ],
     "deliveryYearMin": 2030,
@@ -15960,41 +14923,7 @@
       "areaMax": 205
      }
     ],
-    "byRooms": [
-     {
-      "type": "apartment",
-      "rooms": 2,
-      "units": 27,
-      "priceMin": 3060000,
-      "priceMedian": 4275000,
-      "priceMax": 5520000,
-      "perMeterMedian": 44565,
-      "areaMin": 75,
-      "areaMax": 115
-     },
-     {
-      "type": "apartment",
-      "rooms": 3,
-      "units": 6,
-      "priceMin": 6120000,
-      "priceMedian": 6414000,
-      "priceMax": 7046200,
-      "perMeterMedian": 42760,
-      "areaMin": 150,
-      "areaMax": 150
-     },
-     {
-      "type": "apartment",
-      "rooms": 4,
-      "units": 8,
-      "priceMin": 7752000,
-      "priceMedian": 8483500,
-      "priceMax": 9225000,
-      "perMeterMedian": 43850,
-      "areaMin": 190,
-      "areaMax": 205
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2026,
     "deliveryYearMax": 2026,
     "downPaymentMin": null,
@@ -17210,89 +16139,6 @@
    }
   },
   {
-   "slug": "red",
-   "nameEn": "red",
-   "nameAr": "ريد",
-   "developer": "Cornerstone Developments",
-   "city": "cairo",
-   "district": null,
-   "subDistrict": null,
-   "finishing": [
-    "fully finished",
-    "flixy"
-   ],
-   "propertyTypes": [
-    "apartment",
-    "villa",
-    "townhouse",
-    "penthouse",
-    "studio",
-    "twinhouse"
-   ],
-   "soldOut": false,
-   "summary": {
-    "units": 38,
-    "priceMin": 4712000,
-    "priceMedian": 17730000,
-    "priceMax": 46580000,
-    "perMeterMedian": 92000,
-    "areaMin": 76,
-    "areaMax": 370,
-    "byType": [
-     {
-      "type": "townhouse",
-      "units": 17,
-      "priceMin": 12348000,
-      "priceMedian": 19596000,
-      "priceMax": 26980000,
-      "perMeterMedian": 103000,
-      "areaMin": 147,
-      "areaMax": 253
-     },
-     {
-      "type": "apartment",
-      "units": 15,
-      "priceMin": 4712000,
-      "priceMedian": 7254000,
-      "priceMax": 9782000,
-      "perMeterMedian": 64000,
-      "areaMin": 76,
-      "areaMax": 146
-     }
-    ],
-    "byRooms": [
-     {
-      "type": "apartment",
-      "rooms": 2,
-      "units": 7,
-      "priceMin": 6820000,
-      "priceMedian": 7254000,
-      "priceMax": 7605000,
-      "perMeterMedian": 63000,
-      "areaMin": 110,
-      "areaMax": 117
-     },
-     {
-      "type": "townhouse",
-      "rooms": 3,
-      "units": 15,
-      "priceMin": 15300000,
-      "priceMedian": 19896000,
-      "priceMax": 26980000,
-      "perMeterMedian": 104306,
-      "areaMin": 170,
-      "areaMax": 253
-     }
-    ],
-    "deliveryYearMin": 2030,
-    "deliveryYearMax": 2030,
-    "downPaymentMin": null,
-    "downPaymentMedian": null,
-    "updatedFrom": "2026-07-15",
-    "updatedTo": "2026-07-15"
-   }
-  },
-  {
    "slug": "31-west",
    "nameEn": "31 west",
    "nameAr": "31 ويست",
@@ -17340,17 +16186,6 @@
       "perMeterMedian": 122496,
       "areaMin": 115,
       "areaMax": 150
-     },
-     {
-      "type": "apartment",
-      "rooms": 3,
-      "units": 10,
-      "priceMin": 15503865,
-      "priceMedian": 18490000,
-      "priceMax": 20486813,
-      "perMeterMedian": 116100,
-      "areaMin": 129,
-      "areaMax": 165
      }
     ],
     "deliveryYearMin": 2030,
@@ -17408,19 +16243,7 @@
       "areaMax": 180
      }
     ],
-    "byRooms": [
-     {
-      "type": "villa",
-      "rooms": 5,
-      "units": 25,
-      "priceMin": 50210000,
-      "priceMedian": 56410000,
-      "priceMax": 83950000,
-      "perMeterMedian": 193681,
-      "areaMin": 272,
-      "areaMax": 331
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2030,
     "deliveryYearMax": 2030,
     "downPaymentMin": 1491500,
@@ -17564,19 +16387,7 @@
       "areaMax": 305
      }
     ],
-    "byRooms": [
-     {
-      "type": "townhouse",
-      "rooms": 5,
-      "units": 35,
-      "priceMin": 18963500,
-      "priceMedian": 23769000,
-      "priceMax": 34425000,
-      "perMeterMedian": 77931,
-      "areaMin": 305,
-      "areaMax": 305
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2030,
     "deliveryYearMax": 2030,
     "downPaymentMin": 1896350,
@@ -17976,17 +16787,6 @@
      }
     ],
     "byRooms": [
-     {
-      "type": "serviced apartment",
-      "rooms": 1,
-      "units": 7,
-      "priceMin": 3333000,
-      "priceMedian": 4399000,
-      "priceMax": 6292000,
-      "perMeterMedian": 67944,
-      "areaMin": 49,
-      "areaMax": 93
-     },
      {
       "type": "serviced apartment",
       "rooms": 2,
@@ -18674,6 +17474,85 @@
    }
   },
   {
+   "slug": "jadie",
+   "nameEn": "jadie",
+   "nameAr": "جادي",
+   "developer": "Concrete Developments",
+   "city": "new cairo",
+   "district": "fifth settlement",
+   "subDistrict": null,
+   "finishing": [
+    "semi finished"
+   ],
+   "propertyTypes": [
+    "apartment",
+    "villa"
+   ],
+   "soldOut": false,
+   "summary": {
+    "units": 34,
+    "priceMin": 2944100,
+    "priceMedian": 6524700,
+    "priceMax": 14180500,
+    "perMeterMedian": 52500,
+    "areaMin": 50,
+    "areaMax": 235,
+    "byType": [
+     {
+      "type": "apartment",
+      "units": 32,
+      "priceMin": 2944100,
+      "priceMedian": 6382750,
+      "priceMax": 8957000,
+      "perMeterMedian": 52500,
+      "areaMin": 50,
+      "areaMax": 169
+     }
+    ],
+    "byRooms": [
+     {
+      "type": "apartment",
+      "rooms": 1,
+      "units": 6,
+      "priceMin": 2944100,
+      "priceMedian": 3614400,
+      "priceMax": 5305500,
+      "perMeterMedian": 56386,
+      "areaMin": 50,
+      "areaMax": 85
+     },
+     {
+      "type": "apartment",
+      "rooms": 2,
+      "units": 16,
+      "priceMin": 5239500,
+      "priceMedian": 6074000,
+      "priceMax": 7787500,
+      "perMeterMedian": 52500,
+      "areaMin": 105,
+      "areaMax": 125
+     },
+     {
+      "type": "apartment",
+      "rooms": 3,
+      "units": 10,
+      "priceMin": 6936100,
+      "priceMedian": 7450000,
+      "priceMax": 8957000,
+      "perMeterMedian": 52500,
+      "areaMin": 139,
+      "areaMax": 169
+     }
+    ],
+    "deliveryYearMin": 2030,
+    "deliveryYearMax": 2030,
+    "downPaymentMin": 147205,
+    "downPaymentMedian": 326235,
+    "updatedFrom": "2026-11-24",
+    "updatedTo": "2026-11-24"
+   }
+  },
+  {
    "slug": "prive-telal-east",
    "nameEn": "prive telal east",
    "nameAr": "بريفيه تلال ايست",
@@ -19001,17 +17880,6 @@
       "perMeterMedian": 128334,
       "areaMin": 161,
       "areaMax": 179
-     },
-     {
-      "type": "townhouse",
-      "rooms": 4,
-      "units": 9,
-      "priceMin": 32539000,
-      "priceMedian": 33301000,
-      "priceMax": 34802000,
-      "perMeterMedian": 169212,
-      "areaMin": 194,
-      "areaMax": 197
      }
     ],
     "deliveryYearMin": 2029,
@@ -19641,30 +18509,7 @@
       "areaMax": 180
      }
     ],
-    "byRooms": [
-     {
-      "type": "apartment",
-      "rooms": 3,
-      "units": 13,
-      "priceMin": 3715000,
-      "priceMedian": 4475000,
-      "priceMax": 5584000,
-      "perMeterMedian": 29103,
-      "areaMin": 123,
-      "areaMax": 162
-     },
-     {
-      "type": "apartment",
-      "rooms": 4,
-      "units": 14,
-      "priceMin": 4400000,
-      "priceMedian": 4883000,
-      "priceMax": 5801000,
-      "perMeterMedian": 27350,
-      "areaMin": 170,
-      "areaMax": 180
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2029,
     "deliveryYearMax": 2029,
     "downPaymentMin": 205800,
@@ -19752,6 +18597,100 @@
    }
   },
   {
+   "slug": "red",
+   "nameEn": "red",
+   "nameAr": "ريد",
+   "developer": "Cornerstone Developments",
+   "city": "cairo",
+   "district": null,
+   "subDistrict": null,
+   "finishing": [
+    "fully finished",
+    "flixy"
+   ],
+   "propertyTypes": [
+    "apartment",
+    "villa",
+    "townhouse",
+    "penthouse",
+    "studio",
+    "twinhouse"
+   ],
+   "soldOut": false,
+   "summary": {
+    "units": 31,
+    "priceMin": 4712000,
+    "priceMedian": 8184000,
+    "priceMax": 71690000,
+    "perMeterMedian": 70830,
+    "areaMin": 76,
+    "areaMax": 424,
+    "byType": [
+     {
+      "type": "apartment",
+      "units": 17,
+      "priceMin": 4712000,
+      "priceMedian": 7254000,
+      "priceMax": 9344000,
+      "perMeterMedian": 64000,
+      "areaMin": 76,
+      "areaMax": 146
+     },
+     {
+      "type": "townhouse",
+      "units": 10,
+      "priceMin": 12080000,
+      "priceMedian": 20475000,
+      "priceMax": 26980000,
+      "perMeterMedian": 96232,
+      "areaMin": 151,
+      "areaMax": 256
+     }
+    ],
+    "byRooms": [
+     {
+      "type": "apartment",
+      "rooms": 1,
+      "units": 5,
+      "priceMin": 4712000,
+      "priceMedian": 4864000,
+      "priceMax": 5642000,
+      "perMeterMedian": 64000,
+      "areaMin": 76,
+      "areaMax": 76
+     },
+     {
+      "type": "apartment",
+      "rooms": 2,
+      "units": 11,
+      "priceMin": 6820000,
+      "priceMedian": 7371000,
+      "priceMax": 8184000,
+      "perMeterMedian": 64000,
+      "areaMin": 103,
+      "areaMax": 117
+     },
+     {
+      "type": "townhouse",
+      "rooms": 3,
+      "units": 9,
+      "priceMin": 18000000,
+      "priceMedian": 21754500,
+      "priceMax": 26980000,
+      "perMeterMedian": 98828,
+      "areaMin": 205,
+      "areaMax": 256
+     }
+    ],
+    "deliveryYearMin": 2030,
+    "deliveryYearMax": 2030,
+    "downPaymentMin": null,
+    "downPaymentMedian": null,
+    "updatedFrom": "2026-11-24",
+    "updatedTo": "2026-11-24"
+   }
+  },
+  {
    "slug": "bamboo-3",
    "nameEn": "bamboo 3",
    "nameAr": "بامبو 3",
@@ -19797,30 +18736,7 @@
       "areaMax": 222
      }
     ],
-    "byRooms": [
-     {
-      "type": "apartment",
-      "rooms": 4,
-      "units": 17,
-      "priceMin": 29767000,
-      "priceMedian": 30246000,
-      "priceMax": 31857000,
-      "perMeterMedian": 157568,
-      "areaMin": 191,
-      "areaMax": 192
-     },
-     {
-      "type": "townhouse",
-      "rooms": 4,
-      "units": 13,
-      "priceMin": 35557000,
-      "priceMedian": 36061000,
-      "priceMax": 38140000,
-      "perMeterMedian": 163542,
-      "areaMin": 221,
-      "areaMax": 222
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2029,
     "deliveryYearMax": 2029,
     "downPaymentMin": 1488350,
@@ -19961,6 +18877,51 @@
     "downPaymentMedian": 494825,
     "updatedFrom": "2026-11-15",
     "updatedTo": "2026-11-15"
+   }
+  },
+  {
+   "slug": "paragon-financial-district",
+   "nameEn": "paragon financial district",
+   "nameAr": "باراجون الحي المالي",
+   "developer": "Paragon Developments",
+   "city": "new administrative capital",
+   "district": "financial district",
+   "subDistrict": null,
+   "finishing": [
+    "core & shell",
+    "fully finished"
+   ],
+   "propertyTypes": [
+    "office"
+   ],
+   "soldOut": false,
+   "summary": {
+    "units": 30,
+    "priceMin": 5762757,
+    "priceMedian": 11549017,
+    "priceMax": 19966500,
+    "perMeterMedian": 135910,
+    "areaMin": 43,
+    "areaMax": 136,
+    "byType": [
+     {
+      "type": "office",
+      "units": 30,
+      "priceMin": 5762757,
+      "priceMedian": 11549017,
+      "priceMax": 19966500,
+      "perMeterMedian": 135910,
+      "areaMin": 43,
+      "areaMax": 136
+     }
+    ],
+    "byRooms": [],
+    "deliveryYearMin": 2026,
+    "deliveryYearMax": 2026,
+    "downPaymentMin": 576276,
+    "downPaymentMedian": 1154902,
+    "updatedFrom": "2026-11-25",
+    "updatedTo": "2026-11-25"
    }
   },
   {
@@ -20252,6 +19213,74 @@
     "downPaymentMedian": 765437,
     "updatedFrom": "2026-07-12",
     "updatedTo": "2026-11-03"
+   }
+  },
+  {
+   "slug": "jiwar",
+   "nameEn": "jiwar",
+   "nameAr": "جوار",
+   "developer": "Concrete Developments",
+   "city": "new cairo",
+   "district": "sixth settlement",
+   "subDistrict": null,
+   "finishing": [
+    "semi finished"
+   ],
+   "propertyTypes": [
+    "apartment",
+    "villa"
+   ],
+   "soldOut": false,
+   "summary": {
+    "units": 29,
+    "priceMin": 3044200,
+    "priceMedian": 7797000,
+    "priceMax": 12487200,
+    "perMeterMedian": 57500,
+    "areaMin": 42,
+    "areaMax": 202,
+    "byType": [
+     {
+      "type": "apartment",
+      "units": 25,
+      "priceMin": 3585500,
+      "priceMedian": 7728000,
+      "priceMax": 11152000,
+      "perMeterMedian": 56500,
+      "areaMin": 71,
+      "areaMax": 171
+     }
+    ],
+    "byRooms": [
+     {
+      "type": "apartment",
+      "rooms": 3,
+      "units": 15,
+      "priceMin": 6762000,
+      "priceMedian": 7728000,
+      "priceMax": 10246000,
+      "perMeterMedian": 56000,
+      "areaMin": 138,
+      "areaMax": 158
+     },
+     {
+      "type": "apartment",
+      "rooms": 5,
+      "units": 5,
+      "priceMin": 9490500,
+      "priceMedian": 10191600,
+      "priceMax": 11152000,
+      "perMeterMedian": 59600,
+      "areaMin": 158,
+      "areaMax": 171
+     }
+    ],
+    "deliveryYearMin": 2030,
+    "deliveryYearMax": 2030,
+    "downPaymentMin": 152210,
+    "downPaymentMedian": 389850,
+    "updatedFrom": "2026-11-24",
+    "updatedTo": "2026-11-24"
    }
   },
   {
@@ -21114,19 +20143,7 @@
       "areaMax": 73
      }
     ],
-    "byRooms": [
-     {
-      "type": "medical",
-      "rooms": 1,
-      "units": 5,
-      "priceMin": 2187075,
-      "priceMedian": 3675375,
-      "priceMax": 3947625,
-      "perMeterMedian": 90750,
-      "areaMin": 24,
-      "areaMax": 44
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2028,
     "deliveryYearMax": 2028,
     "downPaymentMin": 297000,
@@ -21651,12 +20668,12 @@
      {
       "type": "apartment",
       "rooms": 2,
-      "units": 11,
-      "priceMin": 4924000,
-      "priceMedian": 8325000,
+      "units": 10,
+      "priceMin": 6414000,
+      "priceMedian": 8450000,
       "priceMax": 10000000,
-      "perMeterMedian": 63291,
-      "areaMin": 75,
+      "perMeterMedian": 63156,
+      "areaMin": 105,
       "areaMax": 158
      },
      {
@@ -22233,19 +21250,7 @@
       "areaMax": 92
      }
     ],
-    "byRooms": [
-     {
-      "type": "admin",
-      "rooms": 1,
-      "units": 7,
-      "priceMin": 2602600,
-      "priceMedian": 4290000,
-      "priceMax": 5898750,
-      "perMeterMedian": 107250,
-      "areaMin": 26,
-      "areaMax": 55
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2029,
     "deliveryYearMax": 2029,
     "downPaymentMin": 260260,
@@ -22460,30 +21465,7 @@
       "areaMax": 260
      }
     ],
-    "byRooms": [
-     {
-      "type": "apartment",
-      "rooms": 4,
-      "units": 10,
-      "priceMin": 6930000,
-      "priceMedian": 7347500,
-      "priceMax": 7965000,
-      "perMeterMedian": 36333,
-      "areaMin": 180,
-      "areaMax": 215
-     },
-     {
-      "type": "apartment",
-      "rooms": 5,
-      "units": 13,
-      "priceMin": 7820000,
-      "priceMedian": 8840000,
-      "priceMax": 10635000,
-      "perMeterMedian": 35000,
-      "areaMin": 225,
-      "areaMax": 260
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2029,
     "deliveryYearMax": 2029,
     "downPaymentMin": 568500,
@@ -22578,30 +21560,7 @@
       "areaMax": 196
      }
     ],
-    "byRooms": [
-     {
-      "type": "apartment",
-      "rooms": 3,
-      "units": 16,
-      "priceMin": 3450000,
-      "priceMedian": 4621250,
-      "priceMax": 5184750,
-      "perMeterMedian": 31027,
-      "areaMin": 125,
-      "areaMax": 161
-     },
-     {
-      "type": "apartment",
-      "rooms": 4,
-      "units": 7,
-      "priceMin": 5465750,
-      "priceMedian": 5870000,
-      "priceMax": 6521000,
-      "perMeterMedian": 32031,
-      "areaMin": 176,
-      "areaMax": 196
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2027,
     "deliveryYearMax": 2029,
     "downPaymentMin": 817000,
@@ -22653,19 +21612,7 @@
       "areaMax": 84
      }
     ],
-    "byRooms": [
-     {
-      "type": "admin",
-      "rooms": 1,
-      "units": 10,
-      "priceMin": 4309320,
-      "priceMedian": 4912797,
-      "priceMax": 7931421,
-      "perMeterMedian": 118377,
-      "areaMin": 39,
-      "areaMax": 67
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2026,
     "deliveryYearMax": 2026,
     "downPaymentMin": null,
@@ -23074,19 +22021,7 @@
       "areaMax": 70
      }
     ],
-    "byRooms": [
-     {
-      "type": "admin",
-      "rooms": 1,
-      "units": 5,
-      "priceMin": 4680000,
-      "priceMedian": 6360000,
-      "priceMax": 7812000,
-      "perMeterMedian": 130000,
-      "areaMin": 36,
-      "areaMax": 57
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2030,
     "deliveryYearMax": 2030,
     "downPaymentMin": 468000,
@@ -23247,17 +22182,6 @@
       "perMeterMedian": 39850,
       "areaMin": 107,
       "areaMax": 118
-     },
-     {
-      "type": "apartment",
-      "rooms": 3,
-      "units": 6,
-      "priceMin": 5691400,
-      "priceMedian": 5755750,
-      "priceMax": 7106635,
-      "perMeterMedian": 40250,
-      "areaMin": 143,
-      "areaMax": 143
      }
     ],
     "deliveryYearMin": 2029,
@@ -23432,30 +22356,7 @@
       "areaMax": 380
      }
     ],
-    "byRooms": [
-     {
-      "type": "apartment",
-      "rooms": 4,
-      "units": 6,
-      "priceMin": 6160000,
-      "priceMedian": 7120000,
-      "priceMax": 8000000,
-      "perMeterMedian": 35793,
-      "areaMin": 176,
-      "areaMax": 217
-     },
-     {
-      "type": "apartment",
-      "rooms": 5,
-      "units": 13,
-      "priceMin": 7770000,
-      "priceMedian": 9540000,
-      "priceMax": 13300000,
-      "perMeterMedian": 35000,
-      "areaMin": 222,
-      "areaMax": 380
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2029,
     "deliveryYearMax": 2029,
     "downPaymentMin": 480000,
@@ -24101,19 +23002,7 @@
       "areaMax": 606
      }
     ],
-    "byRooms": [
-     {
-      "type": "villa",
-      "rooms": 6,
-      "units": 6,
-      "priceMin": 71500000,
-      "priceMedian": 119350000,
-      "priceMax": 147500000,
-      "perMeterMedian": 215059,
-      "areaMin": 376,
-      "areaMax": 606
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2026,
     "deliveryYearMax": 2030,
     "downPaymentMin": 1210000,
@@ -24224,41 +23113,7 @@
       "areaMax": 350
      }
     ],
-    "byRooms": [
-     {
-      "type": "admin",
-      "rooms": 1,
-      "units": 6,
-      "priceMin": 6400000,
-      "priceMedian": 7040000,
-      "priceMax": 9120000,
-      "perMeterMedian": 160000,
-      "areaMin": 40,
-      "areaMax": 57
-     },
-     {
-      "type": "admin",
-      "rooms": 3,
-      "units": 6,
-      "priceMin": 17375000,
-      "priceMedian": 20625000,
-      "priceMax": 27040000,
-      "perMeterMedian": 125000,
-      "areaMin": 136,
-      "areaMax": 169
-     },
-     {
-      "type": "admin",
-      "rooms": 4,
-      "units": 6,
-      "priceMin": 21687500,
-      "priceMedian": 23437500,
-      "priceMax": 27187500,
-      "perMeterMedian": 125000,
-      "areaMin": 174,
-      "areaMax": 218
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2026,
     "deliveryYearMax": 2026,
     "downPaymentMin": 2560000,
@@ -24370,19 +23225,7 @@
       "areaMax": 200
      }
     ],
-    "byRooms": [
-     {
-      "type": "apartment",
-      "rooms": 4,
-      "units": 20,
-      "priceMin": 5942475,
-      "priceMedian": 6836036,
-      "priceMax": 7425000,
-      "perMeterMedian": 35457,
-      "areaMin": 175,
-      "areaMax": 200
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2027,
     "deliveryYearMax": 2027,
     "downPaymentMin": 1782743,
@@ -24429,30 +23272,7 @@
       "areaMax": 170
      }
     ],
-    "byRooms": [
-     {
-      "type": "chalet",
-      "rooms": 2,
-      "units": 9,
-      "priceMin": 15427454,
-      "priceMedian": 19896150,
-      "priceMax": 23979874,
-      "perMeterMedian": 193233,
-      "areaMin": 75,
-      "areaMax": 110
-     },
-     {
-      "type": "chalet",
-      "rooms": 3,
-      "units": 7,
-      "priceMin": 22751190,
-      "priceMedian": 23285255,
-      "priceMax": 25516462,
-      "perMeterMedian": 160588,
-      "areaMin": 145,
-      "areaMax": 145
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2028,
     "deliveryYearMax": 2030,
     "downPaymentMin": 771373,
@@ -25161,17 +23981,6 @@
       "perMeterMedian": 115864,
       "areaMin": 161,
       "areaMax": 177
-     },
-     {
-      "type": "villa",
-      "rooms": 6,
-      "units": 5,
-      "priceMin": 58444000,
-      "priceMedian": 59617000,
-      "priceMax": 60563000,
-      "perMeterMedian": 149043,
-      "areaMin": 400,
-      "areaMax": 400
      }
     ],
     "deliveryYearMin": 2031,
@@ -25479,8 +24288,8 @@
     "deliveryYearMax": 2030,
     "downPaymentMin": 498970,
     "downPaymentMedian": 1243583,
-    "updatedFrom": "2026-11-18",
-    "updatedTo": "2026-11-18"
+    "updatedFrom": "2026-11-24",
+    "updatedTo": "2026-11-24"
    }
   },
   {
@@ -25871,19 +24680,7 @@
       "areaMax": 233
      }
     ],
-    "byRooms": [
-     {
-      "type": "townhouse",
-      "rooms": 4,
-      "units": 14,
-      "priceMin": 16530000,
-      "priceMedian": 20120000,
-      "priceMax": 23660000,
-      "perMeterMedian": 90739,
-      "areaMin": 203,
-      "areaMax": 233
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2030,
     "deliveryYearMax": 2030,
     "downPaymentMin": 1653000,
@@ -26591,19 +25388,7 @@
       "areaMax": 305
      }
     ],
-    "byRooms": [
-     {
-      "type": "townhouse",
-      "rooms": 5,
-      "units": 14,
-      "priceMin": 17993500,
-      "priceMedian": 22170000,
-      "priceMax": 24115000,
-      "perMeterMedian": 72689,
-      "areaMin": 305,
-      "areaMax": 305
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2029,
     "deliveryYearMax": 2029,
     "downPaymentMin": 1799350,
@@ -27399,62 +26184,6 @@
    }
   },
   {
-   "slug": "beit-al-watan",
-   "nameEn": "beit al watan",
-   "nameAr": "بيت الوطن",
-   "developer": "beit al watan",
-   "city": "new cairo",
-   "district": "fifth settlement",
-   "subDistrict": null,
-   "finishing": [
-    "fully finished"
-   ],
-   "propertyTypes": [
-    "apartment"
-   ],
-   "soldOut": false,
-   "summary": {
-    "units": 16,
-    "priceMin": 3417000,
-    "priceMedian": 4612500,
-    "priceMax": 6750000,
-    "perMeterMedian": 26741,
-    "areaMin": 120,
-    "areaMax": 225,
-    "byType": [
-     {
-      "type": "apartment",
-      "units": 16,
-      "priceMin": 3417000,
-      "priceMedian": 4612500,
-      "priceMax": 6750000,
-      "perMeterMedian": 26741,
-      "areaMin": 120,
-      "areaMax": 225
-     }
-    ],
-    "byRooms": [
-     {
-      "type": "apartment",
-      "rooms": 3,
-      "units": 15,
-      "priceMin": 3417000,
-      "priceMedian": 4700000,
-      "priceMax": 6750000,
-      "perMeterMedian": 26732,
-      "areaMin": 120,
-      "areaMax": 225
-     }
-    ],
-    "deliveryYearMin": 2026,
-    "deliveryYearMax": 2028,
-    "downPaymentMin": 854250,
-    "downPaymentMedian": 1153125,
-    "updatedFrom": "2026-09-17",
-    "updatedTo": "2026-09-17"
-   }
-  },
-  {
    "slug": "bella-vento-al-galala",
    "nameEn": "bella vento al galala",
    "nameAr": "بيلا فينتو الجلاله",
@@ -27588,62 +26317,6 @@
     "downPaymentMedian": 2509100,
     "updatedFrom": "2026-06-13",
     "updatedTo": "2026-06-13"
-   }
-  },
-  {
-   "slug": "green-town",
-   "nameEn": "green town",
-   "nameAr": "جرين تاون",
-   "developer": "Tesla Developments",
-   "city": "6 october",
-   "district": "october gardens",
-   "subDistrict": null,
-   "finishing": [
-    "flixy"
-   ],
-   "propertyTypes": [
-    "apartment"
-   ],
-   "soldOut": false,
-   "summary": {
-    "units": 16,
-    "priceMin": 1871000,
-    "priceMedian": 1965500,
-    "priceMax": 3759000,
-    "perMeterMedian": 24419,
-    "areaMin": 80,
-    "areaMax": 180,
-    "byType": [
-     {
-      "type": "apartment",
-      "units": 16,
-      "priceMin": 1871000,
-      "priceMedian": 1965500,
-      "priceMax": 3759000,
-      "perMeterMedian": 24419,
-      "areaMin": 80,
-      "areaMax": 180
-     }
-    ],
-    "byRooms": [
-     {
-      "type": "apartment",
-      "rooms": 2,
-      "units": 14,
-      "priceMin": 1871000,
-      "priceMedian": 1956500,
-      "priceMax": 2800000,
-      "perMeterMedian": 24456,
-      "areaMin": 80,
-      "areaMax": 100
-     }
-    ],
-    "deliveryYearMin": 2026,
-    "deliveryYearMax": 2026,
-    "downPaymentMin": 1122600,
-    "downPaymentMedian": 1179300,
-    "updatedFrom": "2026-07-01",
-    "updatedTo": "2026-07-01"
    }
   },
   {
@@ -27789,19 +26462,7 @@
       "areaMax": 417
      }
     ],
-    "byRooms": [
-     {
-      "type": "villa",
-      "rooms": 4,
-      "units": 6,
-      "priceMin": 41610000,
-      "priceMedian": 42131500,
-      "priceMax": 43966000,
-      "perMeterMedian": 204522,
-      "areaMin": 206,
-      "areaMax": 206
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2030,
     "deliveryYearMax": 2030,
     "downPaymentMin": 817292,
@@ -28838,6 +27499,50 @@
    }
   },
   {
+   "slug": "green-town",
+   "nameEn": "green town",
+   "nameAr": "جرين تاون",
+   "developer": "Tesla Developments",
+   "city": "6 october",
+   "district": "october gardens",
+   "subDistrict": null,
+   "finishing": [
+    "flixy"
+   ],
+   "propertyTypes": [
+    "apartment"
+   ],
+   "soldOut": false,
+   "summary": {
+    "units": 14,
+    "priceMin": 1871000,
+    "priceMedian": 1965500,
+    "priceMax": 4656000,
+    "perMeterMedian": 24419,
+    "areaMin": 80,
+    "areaMax": 180,
+    "byType": [
+     {
+      "type": "apartment",
+      "units": 14,
+      "priceMin": 1871000,
+      "priceMedian": 1965500,
+      "priceMax": 4656000,
+      "perMeterMedian": 24419,
+      "areaMin": 80,
+      "areaMax": 180
+     }
+    ],
+    "byRooms": [],
+    "deliveryYearMin": 2026,
+    "deliveryYearMax": 2026,
+    "downPaymentMin": 1122600,
+    "downPaymentMedian": 1179300,
+    "updatedFrom": "2026-11-25",
+    "updatedTo": "2026-11-25"
+   }
+  },
+  {
    "slug": "la-vista-city",
    "nameEn": "la vista city",
    "nameAr": "لا فيستا سيتي",
@@ -29226,19 +27931,7 @@
       "areaMax": 117
      }
     ],
-    "byRooms": [
-     {
-      "type": "apartment",
-      "rooms": 1,
-      "units": 5,
-      "priceMin": 4391000,
-      "priceMedian": 6143000,
-      "priceMax": 8874000,
-      "perMeterMedian": 120451,
-      "areaMin": 50,
-      "areaMax": 63
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2030,
     "deliveryYearMax": 2030,
     "downPaymentMin": 439100,
@@ -29490,19 +28183,7 @@
       "areaMax": 152
      }
     ],
-    "byRooms": [
-     {
-      "type": "villa",
-      "rooms": 5,
-      "units": 6,
-      "priceMin": 12708000,
-      "priceMedian": 13088625,
-      "priceMax": 14553000,
-      "perMeterMedian": 45721,
-      "areaMin": 254,
-      "areaMax": 324
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2030,
     "deliveryYearMax": 2030,
     "downPaymentMin": 363480,
@@ -30136,51 +28817,6 @@
    }
   },
   {
-   "slug": "jadie",
-   "nameEn": "jadie",
-   "nameAr": "جادي",
-   "developer": "Concrete Developments",
-   "city": "new cairo",
-   "district": "fifth settlement",
-   "subDistrict": null,
-   "finishing": [
-    "semi finished"
-   ],
-   "propertyTypes": [
-    "apartment",
-    "villa"
-   ],
-   "soldOut": false,
-   "summary": {
-    "units": 12,
-    "priceMin": 3758400,
-    "priceMedian": 6855050,
-    "priceMax": 14580000,
-    "perMeterMedian": 56820,
-    "areaMin": 66,
-    "areaMax": 235,
-    "byType": [
-     {
-      "type": "apartment",
-      "units": 9,
-      "priceMin": 3758400,
-      "priceMedian": 6376700,
-      "priceMax": 8392300,
-      "perMeterMedian": 52700,
-      "areaMin": 66,
-      "areaMax": 149
-     }
-    ],
-    "byRooms": [],
-    "deliveryYearMin": 2030,
-    "deliveryYearMax": 2030,
-    "downPaymentMin": 187920,
-    "downPaymentMedian": 342753,
-    "updatedFrom": "2026-09-17",
-    "updatedTo": "2026-09-17"
-   }
-  },
-  {
    "slug": "la-mira-resort",
    "nameEn": "la mira resort",
    "nameAr": "لاميرا ريزورت",
@@ -30198,20 +28834,20 @@
    "soldOut": false,
    "summary": {
     "units": 12,
-    "priceMin": 4400000,
-    "priceMedian": 4775000,
-    "priceMax": 9700000,
-    "perMeterMedian": 52057,
+    "priceMin": 5000000,
+    "priceMedian": 5300000,
+    "priceMax": 10700000,
+    "perMeterMedian": 57538,
     "areaMin": 90,
     "areaMax": 185,
     "byType": [
      {
       "type": "chalet",
       "units": 12,
-      "priceMin": 4400000,
-      "priceMedian": 4775000,
-      "priceMax": 9700000,
-      "perMeterMedian": 52057,
+      "priceMin": 5000000,
+      "priceMedian": 5300000,
+      "priceMax": 10700000,
+      "perMeterMedian": 57538,
       "areaMin": 90,
       "areaMax": 185
      }
@@ -30221,10 +28857,10 @@
       "type": "chalet",
       "rooms": 2,
       "units": 7,
-      "priceMin": 4400000,
-      "priceMedian": 4600000,
-      "priceMax": 4800000,
-      "perMeterMedian": 51111,
+      "priceMin": 5000000,
+      "priceMedian": 5150000,
+      "priceMax": 5350000,
+      "perMeterMedian": 57222,
       "areaMin": 90,
       "areaMax": 90
      },
@@ -30232,20 +28868,20 @@
       "type": "chalet",
       "rooms": 3,
       "units": 5,
-      "priceMin": 8000000,
-      "priceMedian": 8800000,
-      "priceMax": 9700000,
-      "perMeterMedian": 52432,
+      "priceMin": 9000000,
+      "priceMedian": 9800000,
+      "priceMax": 10700000,
+      "perMeterMedian": 57838,
       "areaMin": 145,
       "areaMax": 185
      }
     ],
     "deliveryYearMin": 2027,
     "deliveryYearMax": 2027,
-    "downPaymentMin": 440000,
-    "downPaymentMedian": 477500,
-    "updatedFrom": "2026-06-25",
-    "updatedTo": "2026-06-25"
+    "downPaymentMin": 1000000,
+    "downPaymentMedian": 1060000,
+    "updatedFrom": "2026-11-24",
+    "updatedTo": "2026-11-24"
    }
   },
   {
@@ -30694,19 +29330,7 @@
       "areaMax": 78
      }
     ],
-    "byRooms": [
-     {
-      "type": "admin",
-      "rooms": 1,
-      "units": 6,
-      "priceMin": 3306000,
-      "priceMedian": 3965000,
-      "priceMax": 4350000,
-      "perMeterMedian": 87000,
-      "areaMin": 36,
-      "areaMax": 50
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2027,
     "deliveryYearMax": 2027,
     "downPaymentMin": 165300,
@@ -31294,19 +29918,7 @@
       "areaMax": 85
      }
     ],
-    "byRooms": [
-     {
-      "type": "admin",
-      "rooms": 1,
-      "units": 5,
-      "priceMin": 7317000,
-      "priceMedian": 10463000,
-      "priceMax": 10522000,
-      "perMeterMedian": 174383,
-      "areaMin": 45,
-      "areaMax": 60
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2029,
     "deliveryYearMax": 2029,
     "downPaymentMin": 731700,
@@ -32101,19 +30713,7 @@
       "areaMax": 42
      }
     ],
-    "byRooms": [
-     {
-      "type": "admin",
-      "rooms": 1,
-      "units": 6,
-      "priceMin": 3348000,
-      "priceMedian": 3580500,
-      "priceMax": 3906000,
-      "perMeterMedian": 93000,
-      "areaMin": 36,
-      "areaMax": 42
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2028,
     "deliveryYearMax": 2028,
     "downPaymentMin": 334800,
@@ -32399,19 +30999,7 @@
       "areaMax": 290
      }
     ],
-    "byRooms": [
-     {
-      "type": "apartment",
-      "rooms": 3,
-      "units": 6,
-      "priceMin": 11637891,
-      "priceMedian": 13111525,
-      "priceMax": 16559716,
-      "perMeterMedian": 98823,
-      "areaMin": 130,
-      "areaMax": 150
-     }
-    ],
+    "byRooms": [],
     "deliveryYearMin": 2027,
     "deliveryYearMax": 2028,
     "downPaymentMin": 581895,

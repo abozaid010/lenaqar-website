@@ -34,6 +34,8 @@ const EMPTY_FORM = {
   landArea: "",
   totalPrice: "",
   paidAmount: "",
+  remainingAmount: "",
+  installmentYears: "",
 };
 
 function developerFromProject(project) {
@@ -72,7 +74,7 @@ export default function PublicSellCta({
 
   const setField = (key) => (event) => {
     let value = event.target.value;
-    if (key === "landArea") {
+    if (key === "landArea" || key === "installmentYears") {
       value = String(normalizeToEnglishDigits(value ?? "")).replace(/[^\d.]/g, "");
     }
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -84,8 +86,31 @@ export default function PublicSellCta({
       [key]: parseMoneyInput(event.target.value),
     }));
 
+  const totalAmount = parseAmount(form.totalPrice);
+  const paidNow = parseAmount(form.paidAmount);
+  const hasPaidAmount = String(form.paidAmount ?? "").trim() !== "";
+  // Remaining balance and term only exist for a partly-paid unit.
+  const partlyPaid = totalAmount > 0 && hasPaidAmount && paidNow < totalAmount;
+  const remainingAmount = parseAmount(form.remainingAmount);
+  const installmentYears = parseAmount(form.installmentYears);
+  const remainingInvalid =
+    partlyPaid &&
+    String(form.remainingAmount ?? "").trim() !== "" &&
+    (!(remainingAmount > 0) || remainingAmount > totalAmount - paidNow);
+  const yearsInvalid =
+    partlyPaid &&
+    String(form.installmentYears ?? "").trim() !== "" &&
+    !(installmentYears > 0);
+  // The backend reads a unit as installment only with BOTH figures; one alone would be saved as cash.
+  const remainingTyped = String(form.remainingAmount ?? "").trim() !== "";
+  const yearsTyped = String(form.installmentYears ?? "").trim() !== "";
+  const planIncomplete = partlyPaid && remainingTyped !== yearsTyped;
+
   const canSubmit =
     ownerConfirmed &&
+    !remainingInvalid &&
+    !yearsInvalid &&
+    !planIncomplete &&
     form.ownerName.trim() &&
     phonePayload?.combined &&
     form.buildingType &&
@@ -135,6 +160,8 @@ export default function PublicSellCta({
     try {
       const result = await submitPublicSellUnit({
         ...form,
+        remainingAmount: partlyPaid ? form.remainingAmount : "",
+        installmentYears: partlyPaid ? form.installmentYears : "",
         ownerPhone: phonePayload.combined,
       });
       if (!result?.ok) {
@@ -142,7 +169,12 @@ export default function PublicSellCta({
           ? tr(`buildingTypes.${form.buildingType}`, form.buildingType)
           : form.buildingType;
         const message = composeSellRequestWhatsAppMessage({
-          form: { ...form, buildingType: buildingTypeLabel },
+          form: {
+            ...form,
+            buildingType: buildingTypeLabel,
+            remainingAmount: partlyPaid ? form.remainingAmount : "",
+            installmentYears: partlyPaid ? form.installmentYears : "",
+          },
           phone: phonePayload?.combined,
           intro: tr("lenaqar.sellRequest.whatsappFallbackIntro"),
           labels: {
@@ -157,6 +189,8 @@ export default function PublicSellCta({
             landArea: tr("lenaqar.sellRequest.landArea"),
             contractPrice: tr("lenaqar.sellRequest.contractPrice"),
             paidAmount: tr("lenaqar.sellRequest.paidAmount"),
+            remainingAmount: tr("lenaqar.sellRequest.remainingAmount"),
+            installmentYears: tr("lenaqar.sellRequest.installmentYears"),
           },
         });
         setWhatsappFallbackHrefState(whatsappFallbackHref(message));
@@ -347,6 +381,41 @@ export default function PublicSellCta({
           <p className="text-xs text-black/55 leading-relaxed">
             {tr("lenaqar.sellRequest.paidAmountHint")}
           </p>
+          {partlyPaid ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <LenaTextField
+                name="remainingAmount"
+                type="money"
+                label={tr("lenaqar.sellRequest.remainingAmount")}
+                value={form.remainingAmount}
+                onChange={setMoneyField("remainingAmount")}
+                adornment="EGP"
+                error={
+                  remainingInvalid
+                    ? tr("lenaqar.sellRequest.remainingAmountInvalid")
+                    : planIncomplete && !remainingTyped
+                      ? tr("lenaqar.sellRequest.installmentPlanIncomplete")
+                      : undefined
+                }
+              />
+              <LenaTextField
+                name="installmentYears"
+                type="text"
+                inputMode="decimal"
+                dir="ltr"
+                label={tr("lenaqar.sellRequest.installmentYears")}
+                value={form.installmentYears}
+                onChange={setField("installmentYears")}
+                error={
+                  yearsInvalid
+                    ? tr("lenaqar.sellRequest.installmentYearsInvalid")
+                    : planIncomplete && !yearsTyped
+                      ? tr("lenaqar.sellRequest.installmentPlanIncomplete")
+                      : undefined
+                }
+              />
+            </div>
+          ) : null}
         </section>
 
         <label className="flex items-start gap-3 cursor-pointer rounded-xl border border-black/10 bg-black/[0.02] p-3.5">

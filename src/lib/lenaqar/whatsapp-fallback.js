@@ -61,6 +61,8 @@ export function composeSellRequestWhatsAppMessage({
   pushLine(lines, labels.landArea, form.landArea);
   pushLine(lines, labels.contractPrice, form.totalPrice);
   pushLine(lines, labels.paidAmount, form.paidAmount);
+  pushLine(lines, labels.remainingAmount, form.remainingAmount);
+  pushLine(lines, labels.installmentYears, form.installmentYears);
   lines.push("", "من lenaqar.com");
   return lines.join("\n");
 }

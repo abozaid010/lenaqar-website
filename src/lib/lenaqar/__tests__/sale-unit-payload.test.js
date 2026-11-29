@@ -112,3 +112,19 @@ test("location fields pass through when provided", () => {
   assert.equal(payload.district, "new cairo");
   assert.equal(payload.sub_district, "madinaty");
 });
+
+test("remaining balance and term map to remaining_amount / installment_years", () => {
+  const payload = buildSaleUnitPayload({
+    ...validForm,
+    remainingAmount: "1,000,000",
+    installmentYears: "٥",
+  });
+  assert.equal(payload.remaining_amount, 1000000);
+  assert.equal(payload.installment_years, 5);
+});
+
+test("blank or zero remaining balance and term are omitted, never sent as 0", () => {
+  const payload = buildSaleUnitPayload({ ...validForm, remainingAmount: "", installmentYears: "0" });
+  assert.equal(payload.remaining_amount, undefined);
+  assert.equal(payload.installment_years, undefined);
+});
