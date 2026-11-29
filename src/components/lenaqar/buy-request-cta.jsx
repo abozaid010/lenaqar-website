@@ -27,6 +27,7 @@ import {
   postSubmitRedirect,
 } from "@/lib/lenaqar/redirect-to";
 import { whatsappFallbackHref } from "@/lib/lenaqar/whatsapp-fallback";
+import { formRequestOpener } from "@/lib/lenaqar/whatsapp-intent";
 import UnifiedDialog from "@/components/ui/UnifiedDialog";
 import {
   loadPublicBuyRequest,
@@ -332,8 +333,11 @@ export default function BuyRequestCta({
             });
           }
           if (redirectTo === REDIRECT_TO.WHATSAPP && whatsappMessage) {
-            // WhatsApp opens with the request written out (countdown screen below).
-            setWhatsappRedirectHref(whatsappFallbackHref(whatsappMessage));
+            // WhatsApp opens with the request written out (countdown screen below), plus
+            // its reference so the chat joins this request's lead, never a second one.
+            setWhatsappRedirectHref(
+              whatsappFallbackHref(formRequestOpener(whatsappMessage, saveResult?.matchRef)),
+            );
             return;
           }
           const qs = opportunityQueryFromRequirement({
