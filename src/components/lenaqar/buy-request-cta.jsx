@@ -20,6 +20,13 @@ import {
 import BuyRequestDialog from "./buy-request-dialog";
 import MatchLoading from "./match-loading";
 import BuyRequestSuccess from "./buy-request-success";
+import BuyRequestWhatsAppRedirect from "./buy-request-whatsapp-redirect";
+import {
+  REDIRECT_TO,
+  currentRedirectTo,
+  postSubmitRedirect,
+} from "@/lib/lenaqar/redirect-to";
+import { whatsappFallbackHref } from "@/lib/lenaqar/whatsapp-fallback";
 import UnifiedDialog from "@/components/ui/UnifiedDialog";
 import {
   loadPublicBuyRequest,
@@ -136,6 +143,8 @@ export default function BuyRequestCta({
   );
   const [userId, setUserId] = useState("");
   const [submitted, setSubmitted] = useState(null);
+  // `redirect_to=whatsapp`: the wa.me link the "request received" screen opens.
+  const [whatsappRedirectHref, setWhatsappRedirectHref] = useState("");
   // Saving (set by the dialog) and the navigation to the match page (a transition) are
   // one "matching" state for the buyer: the loading screen covers both, and goes away
   // when the save fails or the match page has rendered.
@@ -304,12 +313,28 @@ export default function BuyRequestCta({
         overlayClassName="!z-[70] lq-overlay-in"
         loadRequirement={loadRequirement}
         saveRequirement={saveRequirement}
-        onSuccess={(requirement, saveResult) => {
+        onSuccess={(requirement, saveResult, { whatsappMessage } = {}) => {
+          // A request edited on its own match page stays there; every other submit
+          // (a new request from a match page too) follows the `redirect_to` flag.
+          const redirectTo = postSubmitRedirect({
+            flag: currentRedirectTo(),
+            pathname,
+            saveResult,
+          });
           // Ads conversion: Lead = successful buyer request (no PII in payload).
           // A repeat of the same phone is not a second conversion.
           // An edit of a saved request is not a new lead either.
           if (isNewBuyRequestConversion(saveResult || {})) {
-            trackBuyRequestSubmitted({ location: trackingLocation, city: requirement?.city });
+            trackBuyRequestSubmitted({
+              location: trackingLocation,
+              city: requirement?.city,
+              redirectTo,
+            });
+          }
+          if (redirectTo === REDIRECT_TO.WHATSAPP && whatsappMessage) {
+            // WhatsApp opens with the request written out (countdown screen below).
+            setWhatsappRedirectHref(whatsappFallbackHref(whatsappMessage));
+            return;
           }
           const qs = opportunityQueryFromRequirement({
             ...requirement,
@@ -361,6 +386,23 @@ export default function BuyRequestCta({
             matchRef={submitted.matchRef}
             trackingLocation={`${trackingLocation}_success`}
             showTitle={false}
+          />
+        ) : null}
+      </UnifiedDialog>
+      <UnifiedDialog
+        isOpen={Boolean(whatsappRedirectHref)}
+        onClose={() => setWhatsappRedirectHref("")}
+        title={translate("lenaqar.buyRequest.whatsappRedirectTitle")}
+        cancelLabel={translate("lenaqar.onboarding.successClose")}
+        closeOnEscape
+        closeOnOutsideClick
+        overlayClassName="!z-[70]"
+        dialogClassName="max-w-lg"
+      >
+        {whatsappRedirectHref ? (
+          <BuyRequestWhatsAppRedirect
+            href={whatsappRedirectHref}
+            trackingLocation={`${trackingLocation}_whatsapp_redirect`}
           />
         ) : null}
       </UnifiedDialog>
