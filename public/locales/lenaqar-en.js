@@ -682,6 +682,10 @@ export default {
     district: "District",
     subDistrict: "Neighborhood",
     paidAmount: "Amount paid",
+    remainingAmount: "Remaining balance",
+    installmentYears: "Installment term (years)",
+    remainingAmountInvalid: "Remaining balance must be above zero and at most price minus amount paid.",
+    installmentYearsInvalid: "Enter a number of years above zero.",
     errors: {
       save_failed: "We can't save the request right now. Try again.",
       rate_limited: "Too many requests in a short time. Try again later.",
