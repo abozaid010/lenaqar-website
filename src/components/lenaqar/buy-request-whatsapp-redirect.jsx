@@ -1,17 +1,17 @@
 "use client";
 
-import { CheckCircle2, MessageCircle } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import { useI18n } from "@/hooks/useI18n";
 import { useWhatsAppAutoRedirect } from "@/hooks/useWhatsAppAutoRedirect";
 import { trackWhatsAppClick } from "@/lib/analytics";
 
-const REDIRECT_DELAY_MS = 2000;
+// Long enough for the Lead pixel and GA hits to leave before the page goes.
+const REDIRECT_DELAY_MS = 1000;
 
 /**
- * `redirect_to=whatsapp`: the request is saved; WhatsApp opens with the request written
- * out after a short countdown. The countdown lets the Lead pixel and GA hits leave
- * before the page goes, and the button stays for a buyer who comes back from WhatsApp
- * or whose browser blocked the automatic open.
+ * `redirect_to=whatsapp`: the request is saved; the buyer is asked to confirm it on
+ * WhatsApp, which opens with the request written out after a 1 s countdown. The button
+ * stays for a buyer who comes back from WhatsApp or whose browser blocked the open.
  */
 export default function BuyRequestWhatsAppRedirect({
   href,
@@ -38,8 +38,7 @@ export default function BuyRequestWhatsAppRedirect({
       role="status"
       className="rounded-3xl border border-emerald-200 bg-emerald-50/70 p-5 text-center sm:p-6"
     >
-      <CheckCircle2 aria-hidden="true" className="mx-auto size-9 text-emerald-600" />
-      <p className="mt-2 text-sm text-black/70 sm:text-base">{t("whatsappRedirectBody")}</p>
+      <p className="text-base font-semibold text-primary sm:text-lg">{t("whatsappRedirectBody")}</p>
       <p className="mt-1 text-xs text-black/55 sm:text-sm">
         {t("whatsappRedirectCountdown").replace("{seconds}", String(secondsLeft))}
       </p>
@@ -54,6 +53,7 @@ export default function BuyRequestWhatsAppRedirect({
           <MessageCircle aria-hidden="true" className="size-5 shrink-0" />
           {t("whatsappRedirectCta")}
         </a>
+        <p className="mt-2 text-xs text-black/55">{t("whatsappRedirectHint")}</p>
       </div>
     </div>
   );
