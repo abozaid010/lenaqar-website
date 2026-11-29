@@ -5,9 +5,11 @@
  *   countdown on a "request received" screen.
  * - "matching": the match page `/requests/match/<ref>` (the experience before this flag).
  *
- * Set for the whole site with NEXT_PUBLIC_REDIRECT_TO (read at build time). One visit
- * can override it with `?redirect_to=matching` or `?redirect_to=whatsapp`, so both paths
- * can be checked on production. Phase 2 (A/B) assigns the value per visitor instead.
+ * The site value is the constant SITE_REDIRECT_TO below: a code change, reviewed in a
+ * PR. It is never read from an environment variable (a test enforces this), so no
+ * server setting can switch it silently. One visit can override it with
+ * `?redirect_to=matching` or `?redirect_to=whatsapp`, so both paths can be checked on
+ * production. Phase 2 (A/B) assigns the value per visitor instead.
  */
 
 export const REDIRECT_TO = Object.freeze({
@@ -18,6 +20,9 @@ export const REDIRECT_TO = Object.freeze({
 export const REDIRECT_TO_VALUES = Object.freeze(Object.values(REDIRECT_TO));
 
 export const DEFAULT_REDIRECT_TO = REDIRECT_TO.WHATSAPP;
+
+/** The site value. Change it here only; never from an environment variable. */
+export const SITE_REDIRECT_TO = REDIRECT_TO.WHATSAPP;
 
 /** The query parameter that overrides the site value for one visit. */
 export const REDIRECT_TO_PARAM = "redirect_to";
@@ -30,9 +35,9 @@ export function normalizeRedirectTo(value) {
 
 /**
  * The value for this submit: the URL override, else the site value, else the default.
- * @param {{ envValue?: string, search?: string }} [args] `search` is `location.search`.
+ * @param {{ siteValue?: string, search?: string }} [args] `search` is `location.search`.
  */
-export function resolveRedirectTo({ envValue, search } = {}) {
+export function resolveRedirectTo({ siteValue = SITE_REDIRECT_TO, search } = {}) {
   let override = "";
   if (search) {
     try {
@@ -41,7 +46,7 @@ export function resolveRedirectTo({ envValue, search } = {}) {
       override = "";
     }
   }
-  return override || normalizeRedirectTo(envValue) || DEFAULT_REDIRECT_TO;
+  return override || normalizeRedirectTo(siteValue) || DEFAULT_REDIRECT_TO;
 }
 
 /**
@@ -61,8 +66,7 @@ export function postSubmitRedirect({ flag, pathname, saveResult } = {}) {
 /** In the browser: the value for a submit made now. */
 export function currentRedirectTo() {
   return resolveRedirectTo({
-    // Written out in full so Next.js inlines it into the client bundle.
-    envValue: process.env.NEXT_PUBLIC_REDIRECT_TO,
+    siteValue: SITE_REDIRECT_TO,
     search: typeof window === "undefined" ? "" : window.location.search,
   });
 }

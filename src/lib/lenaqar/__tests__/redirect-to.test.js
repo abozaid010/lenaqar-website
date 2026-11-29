@@ -4,11 +4,13 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 import {
   DEFAULT_REDIRECT_TO,
   REDIRECT_TO,
   REDIRECT_TO_VALUES,
+  SITE_REDIRECT_TO,
   normalizeRedirectTo,
   postSubmitRedirect,
   resolveRedirectTo,
@@ -27,34 +29,34 @@ test("normalizeRedirectTo keeps known values only", () => {
   assert.equal(normalizeRedirectTo(undefined), "");
 });
 
-test("no env and no override: whatsapp", () => {
+test("no site value and no override: whatsapp", () => {
   assert.equal(resolveRedirectTo(), "whatsapp");
-  assert.equal(resolveRedirectTo({ envValue: "", search: "" }), "whatsapp");
+  assert.equal(resolveRedirectTo({ siteValue: "", search: "" }), "whatsapp");
 });
 
-test("the env value sets the site value", () => {
-  assert.equal(resolveRedirectTo({ envValue: "matching" }), "matching");
-  assert.equal(resolveRedirectTo({ envValue: "whatsapp" }), "whatsapp");
+test("the site value is used when the URL has no override", () => {
+  assert.equal(resolveRedirectTo({ siteValue: "matching" }), "matching");
+  assert.equal(resolveRedirectTo({ siteValue: "whatsapp" }), "whatsapp");
 });
 
-test("an unknown env value falls back to the default", () => {
-  assert.equal(resolveRedirectTo({ envValue: "sms" }), "whatsapp");
+test("an unknown site value falls back to the default", () => {
+  assert.equal(resolveRedirectTo({ siteValue: "sms" }), "whatsapp");
 });
 
-test("the URL override wins over the env value", () => {
+test("the URL override wins over the site value", () => {
   assert.equal(
-    resolveRedirectTo({ envValue: "whatsapp", search: "?redirect_to=matching" }),
+    resolveRedirectTo({ siteValue: "whatsapp", search: "?redirect_to=matching" }),
     "matching",
   );
   assert.equal(
-    resolveRedirectTo({ envValue: "matching", search: "?utm_source=fb&redirect_to=whatsapp" }),
+    resolveRedirectTo({ siteValue: "matching", search: "?utm_source=fb&redirect_to=whatsapp" }),
     "whatsapp",
   );
 });
 
 test("an unknown override is ignored", () => {
   assert.equal(
-    resolveRedirectTo({ envValue: "matching", search: "?redirect_to=nope" }),
+    resolveRedirectTo({ siteValue: "matching", search: "?redirect_to=nope" }),
     "matching",
   );
 });
@@ -92,4 +94,16 @@ test("an edit sent from anywhere else follows the flag", () => {
 
 test("an unknown flag falls back to whatsapp", () => {
   assert.equal(postSubmitRedirect({ flag: "x", pathname: "/" }), "whatsapp");
+});
+
+test("the site value is a code constant: whatsapp", () => {
+  assert.equal(SITE_REDIRECT_TO, "whatsapp");
+  assert.equal(resolveRedirectTo(), "whatsapp");
+});
+
+test("the flag is never read from an environment variable", () => {
+  const source = readFileSync(new URL("../redirect-to.js", import.meta.url), "utf8");
+  assert.equal(/process\.env/.test(source), false, "redirect-to.js must not read process.env");
+  const example = readFileSync(new URL("../../../../.env.example", import.meta.url), "utf8");
+  assert.equal(/REDIRECT_TO/.test(example), false, ".env.example must not list the flag");
 });
