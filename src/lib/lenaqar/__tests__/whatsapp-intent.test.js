@@ -159,3 +159,47 @@ test("form opener without a valid reference is the written request unchanged", (
   assert.equal(formRequestOpener("عايز اشترى شقة", ""), "عايز اشترى شقة");
   assert.equal(formRequestOpener("عايز اشترى شقة", "bad-ref"), "عايز اشترى شقة");
 });
+
+// ── Backend contract: the request reference is never read as a unit code ─────────────
+// Prod 2026-11-30: the form opener's MATCH-<ref> was read by the agent as a unit code and
+// every form buyer was shown the same 60M unit. LENAAI-Agent now drops the ref only when it
+// sits in `— MATCH-<ref>` (`extract_match_ref`, `src/utils/match_request.py`); a ref
+// anywhere else in the message would again look like a unit code. Mirror of the backend's
+// `_MARKER_RE` and `MATCH_REF_ALPHABET`: change them together.
+const BACKEND_MATCH_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+const BACKEND_MARKER_RE = new RegExp(`[—–-]\\s*MATCH(?:-([${BACKEND_MATCH_ALPHABET}]{8}))?(?![\\w-])`, "i");
+
+const REF = "3UDEHPBW";
+const OPENERS_WITH_REF = {
+  form: formRequestOpener("عايز اشترى شقة بالمواصفات دى\nالميزانية: 3,000,000\n\nمن lenaqar.com", REF),
+  agentChat: agentChatMessage(REF),
+  unitCard: withMatchRef(unitInquiryMessage({ code: "J6YDYHAJ", buildingType: "apartment" }), REF),
+  matchLink: matchRequestMessage(REF),
+};
+
+for (const [name, message] of Object.entries(OPENERS_WITH_REF)) {
+  test(`${name} opener: the backend reads the request reference from its MATCH marker`, () => {
+    assert.equal(message.match(BACKEND_MARKER_RE)?.[1], REF);
+  });
+
+  test(`${name} opener: the reference appears only once, always as MATCH-<ref>`, () => {
+    const bare = message.match(new RegExp(`(?<![A-Za-z0-9])${REF}(?![A-Za-z0-9])`, "g")) || [];
+    assert.equal(bare.length, 1);
+    assert.ok(message.includes(`MATCH-${REF}`));
+  });
+
+  test(`${name} opener: the MATCH marker is the last code in the message`, () => {
+    assert.ok(message.endsWith(`— MATCH-${REF}`));
+  });
+}
+
+test("every reference the backend can generate is accepted, and nothing else", () => {
+  for (const ch of BACKEND_MATCH_ALPHABET) {
+    assert.equal(normalizeMatchRef(ch.repeat(8)), ch.repeat(8));
+  }
+  for (const ch of "01OI") {
+    assert.equal(normalizeMatchRef(ch.repeat(8)), "");
+  }
+  assert.equal(normalizeMatchRef("3UDEHPB"), "");
+  assert.equal(normalizeMatchRef("3UDEHPBWX"), "");
+});
