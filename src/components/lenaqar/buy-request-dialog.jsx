@@ -21,6 +21,7 @@ import SubmitWhatsAppFallback from "@/components/lenaqar/submit-whatsapp-fallbac
 import { FORM_IDS } from "@/constants/analytics";
 import {
   buildPublicBuyRequirement,
+  buyerNoteFromLoaded,
   inferBuyRequestPaymentMode,
   normalizeBuyRequestPaymentMode,
   normalizeLoadedBuyRequest,
@@ -162,7 +163,8 @@ function mapLoadedRequirement(loaded) {
       paymentMode === "cash"
         ? "ready"
         : normalizeBuyRequestDelivery(raw.deliveryDate),
-    notes: notesFromLoaded(raw),
+    // The buyer's own words (additionalFeatures) before the public notes text.
+    notes: buyerNoteFromLoaded(raw),
     precise_location: loaded?.precise_location === true,
     // The stored required/preferred overrides: the tick comes back, and a later
     // submit sends only what changed.

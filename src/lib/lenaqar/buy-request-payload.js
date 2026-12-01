@@ -152,6 +152,28 @@ export function normalizeLoadedBuyRequest(raw) {
 }
 
 /**
+ * The returning buyer's own note, exactly as they typed it.
+ *
+ * The form stores the note as `additionalFeatures` (private). `notes` is the public
+ * feed's text (filtered, possibly written by the CRM), so it is only the fallback.
+ * The backend reads `additionalFeatures` back only while the buyer's form wrote it last
+ * (LENAAI-Agent `public_buy_request_router._own_form_note`).
+ * @param {Record<string, unknown> | null | undefined} raw
+ * @returns {string}
+ */
+export function buyerNoteFromLoaded(raw) {
+  if (!raw || typeof raw !== "object") return "";
+  const features = raw.additionalFeatures ?? raw.additional_features;
+  if (Array.isArray(features)) {
+    const own = features.map((item) => String(item || "").trim()).filter(Boolean).join("\n");
+    if (own) return own;
+  } else if (typeof features === "string" && features.trim()) {
+    return features.trim();
+  }
+  return typeof raw.notes === "string" ? raw.notes.trim() : "";
+}
+
+/**
  * The dialog sends the already-built requirement to the server action, which
  * re-validates it with `buildPublicBuyRequirement`. A built requirement has no
  * `paymentMode` and keeps notes under `additionalFeatures`, so re-validating it

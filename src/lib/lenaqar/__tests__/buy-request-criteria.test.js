@@ -9,6 +9,7 @@ import { readFileSync } from "node:fs";
 
 import {
   buildPublicBuyRequirement,
+  buyerNoteFromLoaded,
   formFromBuiltRequirement,
 } from "../buy-request-payload.js";
 import {
@@ -267,4 +268,22 @@ test("the explanation toast is shown the first 3 ticks only", () => {
 test("the draft keeps the tick only with a bedroom count", () => {
   assert.equal(cleanDraft({ form: { roomsCount: "3", roomsRequired: true } }).form.roomsRequired, true);
   assert.equal(cleanDraft({ form: { roomsRequired: true, notes: "x" } }).form.roomsRequired, undefined);
+});
+
+test("returning buyer: the note comes back exactly as typed, from additionalFeatures", () => {
+  const typed = "قريبة من المدارس\nدور أول أو تاني";
+  const stored = built({ ...INSTALLMENT, notes: typed });
+  assert.deepEqual(stored.additionalFeatures, [typed]);
+  // Readback carries the buyer's own note and the public (filtered) text.
+  const loaded = { ...stored, notes: "قريبة من المدارس" };
+  assert.equal(buyerNoteFromLoaded(loaded), typed);
+  // Re-submitting the prefilled note stores the same words.
+  assert.deepEqual(built({ ...INSTALLMENT, notes: buyerNoteFromLoaded(loaded) }).additionalFeatures, [typed]);
+});
+
+test("returning buyer: without their own note the public notes text is the fallback", () => {
+  assert.equal(buyerNoteFromLoaded({ notes: " ملاحظة " }), "ملاحظة");
+  assert.equal(buyerNoteFromLoaded({ additionalFeatures: ["", "  "], notes: "x" }), "x");
+  assert.equal(buyerNoteFromLoaded({ additional_features: "y" }), "y");
+  assert.equal(buyerNoteFromLoaded(null), "");
 });
