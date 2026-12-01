@@ -42,6 +42,11 @@ export function cleanDraft(raw) {
   const contactName = text(raw.contactName, SHORT_MAX);
   const phoneNumber = text(raw.phoneNumber, 32);
   if (!Object.keys(form).length && !contactName.trim() && !phoneNumber) return null;
+  // The "Required" tick next to the bedrooms (criteria feature), false included: a restored
+  // draft must keep an untick over a saved tick. Never ticked without a bedroom count.
+  if (typeof source.roomsRequired === "boolean") {
+    form.roomsRequired = source.roomsRequired && Boolean(form.roomsCount);
+  }
   return { form, contactName, phoneNumber };
 }
 

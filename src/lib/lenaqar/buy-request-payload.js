@@ -2,6 +2,10 @@ import { BUILDING_TYPE_VALUES } from "../../data/constants.js";
 import { normalizeToEnglishDigits } from "../../utils/parse-amount.js";
 import { normalizeBuyRequestDelivery } from "./buy-request-delivery.js";
 import {
+  criteriaModeLists,
+  roomsRequiredFrom,
+} from "./buy-request-criteria.js";
+import {
   MAX_REQUEST_PLACES,
   normalizePlaces,
   placesFromForm,
@@ -148,6 +152,28 @@ export function normalizeLoadedBuyRequest(raw) {
 }
 
 /**
+ * The returning buyer's own note, exactly as they typed it.
+ *
+ * The form stores the note as `additionalFeatures` (private). `notes` is the public
+ * feed's text (filtered, possibly written by the CRM), so it is only the fallback.
+ * The backend reads `additionalFeatures` back only while the buyer's form wrote it last
+ * (LENAAI-Agent `public_buy_request_router._own_form_note`).
+ * @param {Record<string, unknown> | null | undefined} raw
+ * @returns {string}
+ */
+export function buyerNoteFromLoaded(raw) {
+  if (!raw || typeof raw !== "object") return "";
+  const features = raw.additionalFeatures ?? raw.additional_features;
+  if (Array.isArray(features)) {
+    const own = features.map((item) => String(item || "").trim()).filter(Boolean).join("\n");
+    if (own) return own;
+  } else if (typeof features === "string" && features.trim()) {
+    return features.trim();
+  }
+  return typeof raw.notes === "string" ? raw.notes.trim() : "";
+}
+
+/**
  * The dialog sends the already-built requirement to the server action, which
  * re-validates it with `buildPublicBuyRequirement`. A built requirement has no
  * `paymentMode` and keeps notes under `additionalFeatures`, so re-validating it
@@ -172,6 +198,24 @@ export function formFromBuiltRequirement(payload) {
   // A request built from the place picker carries every place here.
   if (Array.isArray(payload.preferred_locations)) {
     form.places = payload.preferred_locations;
+  }
+  // Criteria fields (`payment_method`, `required_fields`, `preferred_fields`) are only
+  // in a request built with the feature on: keep the feature on and send them again.
+  // A field missing from both this and the builder is dropped silently (the notes bug).
+  const sentModes = {};
+  if (Array.isArray(payload.required_fields)) sentModes.required = payload.required_fields;
+  if (Array.isArray(payload.preferred_fields)) sentModes.preferred = payload.preferred_fields;
+  const hasModes = Object.keys(sentModes).length > 0;
+  // An explicit null is the buyer clearing a saved payment method: send it again.
+  const clearsPayment = "payment_method" in payload && payload.payment_method === null;
+  if (payload.payment_method != null || clearsPayment || hasModes) {
+    form.criteria = true;
+    if (payload.payment_method != null && payload.paymentMode == null) {
+      form.paymentMode = normalizeBuyRequestPaymentMode(payload.payment_method);
+    }
+    if (clearsPayment) form.clearPaymentMethod = true;
+    form.roomsRequired = roomsRequiredFrom(payload);
+    form.resendModes = hasModes ? sentModes : null;
   }
   return form;
 }
@@ -294,6 +338,25 @@ export function buildPublicBuyRequirement(form) {
   if (deliveryDate) requirement.deliveryDate = deliveryDate;
   // Public API stores free-text notes as additionalFeatures (string[]).
   if (notes) requirement.additionalFeatures = [notes];
+
+  // Criteria (behind SITE_CRITERIA_ENABLED / `?criteria=1`): off, none of these keys is
+  // added and the requirement is exactly what it was before the feature.
+  if (form?.criteria === true) {
+    if (paymentMode) {
+      requirement.payment_method = paymentMode;
+    } else if (form.clearPaymentMethod === true || form.loadedPaymentMethod) {
+      // The buyer un-picked a saved cash/installment: an explicit null clears it on the
+      // backend (LENAAI-Agent `CLEARABLE_FIELDS`); omitting it would keep the old restriction.
+      requirement.payment_method = null;
+    }
+    const lists = criteriaModeLists({
+      roomsRequired: form.roomsRequired === true,
+      roomsCount,
+      loadedModes: form.loadedModes || null,
+      resend: form.resendModes,
+    });
+    if (lists) Object.assign(requirement, lists);
+  }
 
   return { ok: true, requirement };
 }
