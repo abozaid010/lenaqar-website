@@ -267,7 +267,48 @@ test("the explanation toast is shown the first 3 ticks only", () => {
 
 test("the draft keeps the tick only with a bedroom count", () => {
   assert.equal(cleanDraft({ form: { roomsCount: "3", roomsRequired: true } }).form.roomsRequired, true);
-  assert.equal(cleanDraft({ form: { roomsRequired: true, notes: "x" } }).form.roomsRequired, undefined);
+  assert.equal(cleanDraft({ form: { roomsRequired: true, notes: "x" } }).form.roomsRequired, false);
+  // A tick alone is not a draft.
+  assert.equal(cleanDraft({ form: { roomsRequired: true } }), null);
+  assert.equal(cleanDraft({ form: { roomsRequired: false } }), null);
+});
+
+test("PR #86 review: a restored draft keeps an untick over a saved tick", () => {
+  const saved = { roomsCount: "3", roomsRequired: true, loadedModes: { required: ["rooms"], preferred: [] } };
+  const draft = cleanDraft({ form: { roomsCount: "3", roomsRequired: false } });
+  assert.equal(draft.form.roomsRequired, false);
+  // The dialog restores with `{ ...saved, ...draft.form }`.
+  const restored = { ...INSTALLMENT, ...saved, ...draft.form, criteria: true };
+  assert.equal(restored.roomsRequired, false);
+  assert.deepEqual(built(restored).required_fields, []);
+});
+
+test("PR #86 review: un-picking a saved payment method sends an explicit clear", () => {
+  const unpicked = {
+    ...INSTALLMENT,
+    paymentMode: "",
+    downPayment: "",
+    monthlyInstallment: "",
+    deliveryDate: "",
+    criteria: true,
+    loadedPaymentMethod: "cash",
+  };
+  const req = built(unpicked);
+  assert.equal("payment_method" in req, true);
+  assert.equal(req.payment_method, null);
+  assert.equal("loadedPaymentMethod" in req, false);
+  // The server re-validation keeps the clear (JSON keeps null).
+  const again = revalidated(JSON.parse(JSON.stringify(req)));
+  assert.equal(again.payment_method, null);
+  assert.deepEqual(again, req);
+});
+
+test("no clear is sent when nothing was saved, or with the feature off", () => {
+  const none = { ...INSTALLMENT, paymentMode: "", downPayment: "", monthlyInstallment: "", deliveryDate: "" };
+  assert.equal("payment_method" in built({ ...none, criteria: true }), false);
+  assert.equal("payment_method" in built({ ...none, loadedPaymentMethod: "cash" }), false);
+  // Keeping the saved choice sends it, never a clear.
+  assert.equal(built({ ...CASH, criteria: true, loadedPaymentMethod: "cash" }).payment_method, "cash");
 });
 
 test("returning buyer: the note comes back exactly as typed, from additionalFeatures", () => {

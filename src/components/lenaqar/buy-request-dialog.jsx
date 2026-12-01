@@ -170,6 +170,8 @@ function mapLoadedRequirement(loaded) {
     // submit sends only what changed.
     roomsRequired: roomsRequiredFrom(loaded),
     loadedModes: loadedModesFrom(loaded),
+    // The stored payment method: un-picking it on the form sends an explicit clear.
+    loadedPaymentMethod: raw?.payment_method ? normalizeBuyRequestPaymentMode(raw.payment_method) : "",
   };
 }
 

@@ -206,11 +206,14 @@ export function formFromBuiltRequirement(payload) {
   if (Array.isArray(payload.required_fields)) sentModes.required = payload.required_fields;
   if (Array.isArray(payload.preferred_fields)) sentModes.preferred = payload.preferred_fields;
   const hasModes = Object.keys(sentModes).length > 0;
-  if (payload.payment_method != null || hasModes) {
+  // An explicit null is the buyer clearing a saved payment method: send it again.
+  const clearsPayment = "payment_method" in payload && payload.payment_method === null;
+  if (payload.payment_method != null || clearsPayment || hasModes) {
     form.criteria = true;
     if (payload.payment_method != null && payload.paymentMode == null) {
       form.paymentMode = normalizeBuyRequestPaymentMode(payload.payment_method);
     }
+    if (clearsPayment) form.clearPaymentMethod = true;
     form.roomsRequired = roomsRequiredFrom(payload);
     form.resendModes = hasModes ? sentModes : null;
   }
@@ -339,7 +342,13 @@ export function buildPublicBuyRequirement(form) {
   // Criteria (behind SITE_CRITERIA_ENABLED / `?criteria=1`): off, none of these keys is
   // added and the requirement is exactly what it was before the feature.
   if (form?.criteria === true) {
-    if (paymentMode) requirement.payment_method = paymentMode;
+    if (paymentMode) {
+      requirement.payment_method = paymentMode;
+    } else if (form.clearPaymentMethod === true || form.loadedPaymentMethod) {
+      // The buyer un-picked a saved cash/installment: an explicit null clears it on the
+      // backend (LENAAI-Agent `CLEARABLE_FIELDS`); omitting it would keep the old restriction.
+      requirement.payment_method = null;
+    }
     const lists = criteriaModeLists({
       roomsRequired: form.roomsRequired === true,
       roomsCount,
