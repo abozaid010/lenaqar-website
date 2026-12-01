@@ -585,6 +585,12 @@ export default {
     project: "المشروع",
     selectProject: "اختار المشروع فقط لو مهتم بمشروع معيّن",
     roomsCount: "عدد الغرف",
+    required: "مطلوب",
+    requiredHint: "مطلوب: الوحدة اللي عدد غرفها أقل مش هتظهر كطلب مطابق. من غير العلامة، عدد الغرف بيرتّب الوحدات بس.",
+    requiredNeedsValue: "اختار عدد الغرف الأول",
+    requiredHintToast: "علّمت «مطلوب»: هنوريك بس الوحدات اللي فيها العدد ده أو أكتر كوحدات مطابقة. شيل العلامة لو العدد مرن.",
+    // Written after a required count in the WhatsApp text; the agent reads it as required.
+    requiredMarker: "لازم",
     propertySection: "العقار",
     loadFailed: "مش قادرين نحمّل طلبك دلوقتي.",
     saveFailed: "مش قادرين نحفظ الطلب دلوقتي. جرّب تاني.",

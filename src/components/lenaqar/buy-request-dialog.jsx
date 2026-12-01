@@ -7,6 +7,12 @@ import LenaTextField from "@/components/ui/inputs/lena-text-field";
 import LenaTextarea from "@/components/ui/inputs/lena-textarea";
 import SearchableDropdownSelect from "@/components/ui/inputs/searchable-dropdown-select";
 import ChoiceChips from "@/components/lenaqar/choice-chips";
+import RequiredCheckbox from "@/components/lenaqar/required-checkbox";
+import {
+  currentCriteriaEnabled,
+  loadedModesFrom,
+  roomsRequiredFrom,
+} from "@/lib/lenaqar/buy-request-criteria";
 import { roomOptionsFor } from "@/lib/lenaqar/room-choices";
 import UnifiedDialog from "@/components/ui/UnifiedDialog";
 import { PhoneField } from "@/components/phone/PhoneField";
@@ -131,13 +137,18 @@ function createEmptyForm(initialValues = {}) {
         : normalizeBuyRequestDelivery(initial.deliveryDate),
     notes: notesFromLoaded(initial),
     precise_location: initial.precise_location === true,
+    // "Required" next to the bedrooms (criteria feature only).
+    roomsRequired: false,
   };
 }
 
 function mapLoadedRequirement(loaded) {
   // API returns preferred_locations / preferred_property_types (CRM shape).
   const raw = normalizeLoadedBuyRequest(loaded);
-  const paymentMode = inferBuyRequestPaymentMode(raw);
+  // The stored payment method when the backend returns it, else inferred as before.
+  const paymentMode = raw?.payment_method
+    ? normalizeBuyRequestPaymentMode(raw.payment_method)
+    : inferBuyRequestPaymentMode(raw);
   return {
     paymentMode,
     // Every saved place, not only the newest one.
@@ -153,6 +164,10 @@ function mapLoadedRequirement(loaded) {
         : normalizeBuyRequestDelivery(raw.deliveryDate),
     notes: notesFromLoaded(raw),
     precise_location: loaded?.precise_location === true,
+    // The stored required/preferred overrides: the tick comes back, and a later
+    // submit sends only what changed.
+    roomsRequired: roomsRequiredFrom(loaded),
+    loadedModes: loadedModesFrom(loaded),
   };
 }
 
@@ -277,6 +292,12 @@ export default function BuyRequestDialog({
   // The optional block starts expanded; the buyer can still fold it away.
   const [detailsOpen, setDetailsOpen] = useState(true);
   const [fieldErrors, setFieldErrors] = useState({});
+  // Criteria feature (Required box + payment_method): the site constant or `?criteria=`.
+  // Read after mount so the server render and the first client render agree.
+  const [criteriaOn, setCriteriaOn] = useState(false);
+  useEffect(() => {
+    setCriteriaOn(currentCriteriaEnabled());
+  }, []);
   const [contactName, setContactName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [phonePayload, setPhonePayload] = useState(null);
@@ -437,7 +458,12 @@ export default function BuyRequestDialog({
   const handleFieldChange = (e) => {
     const { name, value } = e.target;
     const nextValue = normalizeNumericField(name, value);
-    setForm((prev) => ({ ...prev, [name]: nextValue }));
+    setForm((prev) => ({
+      ...prev,
+      [name]: nextValue,
+      // Bedrooms without a value cannot be required.
+      ...(name === "roomsCount" && !nextValue ? { roomsRequired: false } : {}),
+    }));
     if (fieldErrors[name]) {
       setFieldErrors((prev) => {
         const next = { ...prev };
@@ -547,8 +573,15 @@ export default function BuyRequestDialog({
         buildingType: form.buildingType
           ? tr(`buildingTypes.${form.buildingType}`, form.buildingType)
           : "",
-        // The chips are floors ("3+"), and so is matching.
-        roomsCount: form.roomsCount ? `${form.roomsCount}+` : "",
+        // The chips are floors ("3+"), and so is matching. A required count says so in
+        // the buyer's own words ("(لازم)"), which the agent's evidence gate accepts.
+        roomsCount: form.roomsCount
+          ? `${form.roomsCount}+${
+              criteriaOn && form.roomsRequired
+                ? ` (${tr("lenaqar.buyRequest.requiredMarker", "لازم")})`
+                : ""
+            }`
+          : "",
         paymentMode: paymentLabel,
         max_price: formatPrice(form.max_price),
         downPayment: formatPrice(form.downPayment),
@@ -583,7 +616,7 @@ export default function BuyRequestDialog({
     if (!userId && !showContactFields) return;
 
     // Check everything at once, so every empty required field is marked together.
-    const built = buildPublicBuyRequirement(form);
+    const built = buildPublicBuyRequirement({ ...form, criteria: criteriaOn });
     const gaps = {};
     if (askContact) {
       if (!contactName.trim()) gaps.contact_name = true;
@@ -788,6 +821,22 @@ export default function BuyRequestDialog({
               value={form.roomsCount}
               onChange={setFieldValue("roomsCount")}
               error={compactError("roomsCount")}
+              endSlot={
+                criteriaOn ? (
+                  <RequiredCheckbox
+                    checked={form.roomsRequired === true}
+                    enabled={Boolean(form.roomsCount)}
+                    onChange={(next) =>
+                      setForm((prev) => ({ ...prev, roomsRequired: next }))
+                    }
+                    label={tr("lenaqar.buyRequest.required", "Required")}
+                    title={tr("lenaqar.buyRequest.requiredHint")}
+                    disabledTitle={tr("lenaqar.buyRequest.requiredNeedsValue")}
+                    hintToast={tr("lenaqar.buyRequest.requiredHintToast")}
+                    testId="rooms-required"
+                  />
+                ) : null
+              }
             />
           </div>
 

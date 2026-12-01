@@ -583,6 +583,12 @@ export default {
     project: "Project",
     selectProject: "Optional — select project",
     roomsCount: "Rooms",
+    required: "Required",
+    requiredHint: "Required: a unit with fewer rooms is never shown as a match. Unticked, the rooms only rank units.",
+    requiredNeedsValue: "Pick the rooms first",
+    requiredHintToast: "Marked required: only units with this many rooms or more count as matches. Untick it if the number is flexible.",
+    // Written after a required count in the WhatsApp text; the agent reads it as required.
+    requiredMarker: "required",
     propertySection: "Property",
     loadFailed: "We can't load your request right now.",
     saveFailed: "We can't save the request right now. Try again.",

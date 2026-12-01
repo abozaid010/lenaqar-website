@@ -35,6 +35,8 @@ export function cleanDraft(raw) {
     const value = text(source[field], SHORT_MAX);
     if (value) form[field] = value;
   }
+  // The "Required" tick next to the bedrooms (criteria feature): kept only when set.
+  if (source.roomsRequired === true && form.roomsCount) form.roomsRequired = true;
   const notes = text(source.notes, NOTES_MAX);
   if (notes.trim()) form.notes = notes;
   const places = normalizePlaces(source.places);

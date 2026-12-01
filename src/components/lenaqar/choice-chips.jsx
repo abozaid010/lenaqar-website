@@ -21,7 +21,11 @@ const chipOn = "border-primary bg-primary text-white";
  *   required?: boolean,
  *   hint?: string,
  *   error?: string,
+ *   endSlot?: import("react").ReactNode,
  * }} props
+ *
+ * `endSlot` (e.g. a "Required" checkbox) joins the chip row: one shared border, the
+ * chips on the start side and the slot on the end side. Without it, nothing changes.
  */
 export default function ChoiceChips({
   label,
@@ -32,7 +36,27 @@ export default function ChoiceChips({
   required = false,
   hint,
   error,
+  endSlot = null,
 }) {
+  const chips = (
+    <div className="-mx-1 flex flex-nowrap gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {options.map((option) => {
+        const selected = isSelected(option, value);
+        return (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={selected}
+            onClick={() => onChange(selected ? "" : option.value)}
+            className={`${chipBase} ${selected ? chipOn : chipOff}`}
+          >
+            {selected ? <Check aria-hidden="true" className="size-4 shrink-0" /> : null}
+            {option.label}
+          </button>
+        );
+      })}
+    </div>
+  );
   return (
     <fieldset className="min-w-0 space-y-2" aria-invalid={error ? true : undefined}>
       <legend className="text-sm font-medium text-gray-800">
@@ -40,23 +64,14 @@ export default function ChoiceChips({
         {required ? <span className="text-red-600"> *</span> : null}
       </legend>
       {hint ? <p className="text-xs text-gray-600">{hint}</p> : null}
-      <div className="-mx-1 flex flex-nowrap gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {options.map((option) => {
-          const selected = isSelected(option, value);
-          return (
-            <button
-              key={option.value}
-              type="button"
-              aria-pressed={selected}
-              onClick={() => onChange(selected ? "" : option.value)}
-              className={`${chipBase} ${selected ? chipOn : chipOff}`}
-            >
-              {selected ? <Check aria-hidden="true" className="size-4 shrink-0" /> : null}
-              {option.label}
-            </button>
-          );
-        })}
-      </div>
+      {endSlot ? (
+        <div className="flex items-stretch rounded-md border border-gray-300 bg-white focus-within:border-primary">
+          <div className="min-w-0 flex-1 px-2 pt-2">{chips}</div>
+          {endSlot}
+        </div>
+      ) : (
+        chips
+      )}
       {error ? <p className="text-xs text-red-600">{error}</p> : null}
     </fieldset>
   );

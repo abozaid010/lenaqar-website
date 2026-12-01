@@ -2,6 +2,10 @@ import { BUILDING_TYPE_VALUES } from "../../data/constants.js";
 import { normalizeToEnglishDigits } from "../../utils/parse-amount.js";
 import { normalizeBuyRequestDelivery } from "./buy-request-delivery.js";
 import {
+  criteriaModeLists,
+  roomsRequiredFrom,
+} from "./buy-request-criteria.js";
+import {
   MAX_REQUEST_PLACES,
   normalizePlaces,
   placesFromForm,
@@ -173,6 +177,21 @@ export function formFromBuiltRequirement(payload) {
   if (Array.isArray(payload.preferred_locations)) {
     form.places = payload.preferred_locations;
   }
+  // Criteria fields (`payment_method`, `required_fields`, `preferred_fields`) are only
+  // in a request built with the feature on: keep the feature on and send them again.
+  // A field missing from both this and the builder is dropped silently (the notes bug).
+  const sentModes = {};
+  if (Array.isArray(payload.required_fields)) sentModes.required = payload.required_fields;
+  if (Array.isArray(payload.preferred_fields)) sentModes.preferred = payload.preferred_fields;
+  const hasModes = Object.keys(sentModes).length > 0;
+  if (payload.payment_method != null || hasModes) {
+    form.criteria = true;
+    if (payload.payment_method != null && payload.paymentMode == null) {
+      form.paymentMode = normalizeBuyRequestPaymentMode(payload.payment_method);
+    }
+    form.roomsRequired = roomsRequiredFrom(payload);
+    form.resendModes = hasModes ? sentModes : null;
+  }
   return form;
 }
 
@@ -294,6 +313,19 @@ export function buildPublicBuyRequirement(form) {
   if (deliveryDate) requirement.deliveryDate = deliveryDate;
   // Public API stores free-text notes as additionalFeatures (string[]).
   if (notes) requirement.additionalFeatures = [notes];
+
+  // Criteria (behind SITE_CRITERIA_ENABLED / `?criteria=1`): off, none of these keys is
+  // added and the requirement is exactly what it was before the feature.
+  if (form?.criteria === true) {
+    if (paymentMode) requirement.payment_method = paymentMode;
+    const lists = criteriaModeLists({
+      roomsRequired: form.roomsRequired === true,
+      roomsCount,
+      loadedModes: form.loadedModes || null,
+      resend: form.resendModes,
+    });
+    if (lists) Object.assign(requirement, lists);
+  }
 
   return { ok: true, requirement };
 }
