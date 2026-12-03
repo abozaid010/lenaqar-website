@@ -7,6 +7,7 @@ import {
   requestSuggestion,
   requestSummary,
   unknownFields,
+  withoutShown,
 } from "./request-matches";
 import { toPublicOpportunity } from "./to-public-opportunity";
 import { isListableOpportunity } from "./validate-unit";
@@ -39,7 +40,7 @@ async function toMatchCards(rows) {
  *
  * @param {string} ref the request's match reference from the page URL
  * @returns {Promise<
- *   | {status: "ok", matchRef: string, matches: object[], closest: object[], summary: object, suggestion: object | null}
+ *   | {status: "ok", matchRef: string, matches: object[], closest: object[], fallback: object[], summary: object, suggestion: object | null}
  *   | {status: "not_found"}
  *   | {status: "unavailable", matchRef: string}
  * >} Never throws: the page always has something to show.
@@ -71,9 +72,12 @@ export async function fetchRequestMatches(ref) {
     if (!data || typeof data !== "object" || !Array.isArray(data.matches)) {
       return { status: "unavailable", matchRef };
     }
-    const [matches, closest] = await Promise.all([
+    // `fallback` (backend 2026-12-03): units from the buyer's place that top the
+    // list up to three. An older backend sends none.
+    const [matches, closest, fallback] = await Promise.all([
       toMatchCards(data.matches),
       toMatchCards(data.closest),
+      toMatchCards(data.fallback),
     ]);
     const summary = requestSummary(data.requirement);
     return {
@@ -81,6 +85,7 @@ export async function fetchRequestMatches(ref) {
       matchRef,
       matches,
       closest,
+      fallback: withoutShown(fallback, [...matches, ...closest]),
       summary: { ...summary, places: summary.places.map(withArabicLabel) },
       suggestion: requestSuggestion(data.suggestion),
     };

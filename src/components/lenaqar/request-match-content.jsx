@@ -164,6 +164,8 @@ export default function RequestMatchContent({ result }) {
   }
 
   const { matches, closest, summary, suggestion } = result;
+  // An older backend sends no fallback list.
+  const fallback = Array.isArray(result.fallback) ? result.fallback : [];
   const egp = translate("lenaqar.unit.egp");
   const amount = (value) => `${formatEgpNumber(value)} ${egp}`;
   const placeName = (place) => {
@@ -190,7 +192,12 @@ export default function RequestMatchContent({ result }) {
 
   const badge = (unit) => (
     <div className="flex flex-col items-start gap-1">
-      {unit.match?.kind === "closest" ? (
+      {unit.match?.kind === "fallback" && unit.match.role ? (
+        <p className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
+          {t(`fallbackRole.${unit.match.role}`)}
+        </p>
+      ) : null}
+      {unit.match?.kind === "closest" || unit.match?.kind === "fallback" ? (
         unit.match.badges.map((match) => (
           <p
             key={match.labelKey}
@@ -352,6 +359,16 @@ export default function RequestMatchContent({ result }) {
           </h2>
           <p className="mt-1 text-sm text-black/70">{t("closestHint")}</p>
           <div className="mt-4">{grid(closest)}</div>
+        </section>
+      ) : null}
+
+      {fallback.length ? (
+        <section aria-labelledby="match-fallback-title" className="mt-10">
+          <h2 id="match-fallback-title" className="lq-display text-xl font-bold text-primary">
+            {t("fallbackTitle")}
+          </h2>
+          <p className="mt-1 text-sm text-black/70">{t("fallbackHint")}</p>
+          <div className="mt-4">{grid(fallback)}</div>
         </section>
       ) : null}
 
