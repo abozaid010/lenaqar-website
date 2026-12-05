@@ -72,6 +72,7 @@ export function toPublicOpportunity(raw) {
     bathroomCount: pickNumber(raw.bathroomCount, raw.bathroom_count),
     landArea: pickNumber(raw.landArea, raw.land_area, raw.area),
     floor: pickString(raw.floor) || pickNumber(raw.floor),
+    floorType: pickString(raw.floorType),
     finishing: pickString(raw.finishing),
     view: pickString(raw.view),
     totalPrice: pickNumber(raw.totalPrice, raw.total_price),

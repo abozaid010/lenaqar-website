@@ -1,6 +1,7 @@
 import { BUILDING_TYPE_VALUES } from "../../data/constants.js";
 import { normalizeToEnglishDigits } from "../../utils/parse-amount.js";
 import { normalizeBuyRequestDelivery } from "./buy-request-delivery.js";
+import { floorTypeValues } from "./floor-types.js";
 import {
   criteriaModeLists,
   roomsRequiredFrom,
@@ -338,6 +339,12 @@ export function buildPublicBuyRequirement(form) {
   if (deliveryDate) requirement.deliveryDate = deliveryDate;
   // Public API stores free-text notes as additionalFeatures (string[]).
   if (notes) requirement.additionalFeatures = [notes];
+  // The floors the buyer accepts (ground / typical / top). A saved choice the buyer
+  // un-picked is sent as [] so the backend clears it.
+  const floorTypes = floorTypeValues(form?.floor_types);
+  if (floorTypes.length || floorTypeValues(form?.loadedFloorTypes).length) {
+    requirement.floor_types = floorTypes;
+  }
 
   // Criteria (behind SITE_CRITERIA_ENABLED / `?criteria=1`): off, none of these keys is
   // added and the requirement is exactly what it was before the feature.

@@ -110,8 +110,11 @@ export function requirementToUnitsFilter(requirement, clientId) {
   const bathrooms = toPositiveInt(requirement.bathroomCount);
   if (bathrooms != null) filters.bathrooms = bathrooms;
 
-  const floor = toPositiveInt(requirement.floor);
-  if (floor != null) filters.floor = floor;
+  // Floor 0 is the ground floor, a real filter (not "not set").
+  const floor = Number(requirement.floor);
+  if (requirement.floor !== "" && requirement.floor != null && Number.isInteger(floor) && floor >= 0) {
+    filters.floor = floor;
+  }
 
   const deliveryDate = requirement.deliveryDate;
   if (deliveryDate) filters.delivery_date = String(deliveryDate).trim();

@@ -222,6 +222,11 @@ export default {
     removeFilter: "إزالة الفلتر",
     clearRequestFilters: "امسح الكل",
   },
+  floorType: {
+    ground: "أرضي",
+    typical: "متكرر",
+    top: "أخير",
+  },
   unit: {
     egp: "ج.م",
     cashRequired: "الكاش المطلوب دلوقتي",
@@ -253,6 +258,7 @@ export default {
     resale: "إعادة بيع",
     rooms: "الغرف",
     bathrooms: "الحمامات",
+    floor: "الدور",
     meter: "م²",
     offer: "عرض",
     overPrice: "الاوفر",
@@ -604,6 +610,7 @@ export default {
     project: "المشروع",
     selectProject: "اختار المشروع فقط لو مهتم بمشروع معيّن",
     roomsCount: "عدد الغرف",
+    floorTypes: "الدور المناسب",
     required: "مطلوب",
     requiredHint: "مطلوب: الوحدة اللي عدد غرفها أقل مش هتظهر كطلب مطابق. من غير العلامة، عدد الغرف بيرتّب الوحدات بس.",
     requiredNeedsValue: "اختار عدد الغرف الأول",

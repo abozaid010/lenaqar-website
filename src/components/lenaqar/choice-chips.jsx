@@ -16,7 +16,7 @@ const chipOn = "border-primary bg-primary text-white";
  *   label: string,
  *   options: { value: string, label: string }[],
  *   value: string,
- *   onChange: (value: string) => void,
+ *   onChange: (value: string, option: { value: string }) => void,
  *   isSelected?: (option: { value: string }, value: string) => boolean,
  *   required?: boolean,
  *   hint?: string,
@@ -47,7 +47,7 @@ export default function ChoiceChips({
             key={option.value}
             type="button"
             aria-pressed={selected}
-            onClick={() => onChange(selected ? "" : option.value)}
+            onClick={() => onChange(selected ? "" : option.value, option)}
             className={`${chipBase} ${selected ? chipOn : chipOff}`}
           >
             {selected ? <Check aria-hidden="true" className="size-4 shrink-0" /> : null}

@@ -28,6 +28,7 @@ import { SITE } from "@/config/site";
 import EgpAmount from "@/components/lenaqar/egp-amount";
 import OpportunityUnitActions from "@/components/lenaqar/opportunity-unit-actions";
 import UnitVideo from "@/components/lenaqar/unit-video";
+import { unitFloorText } from "@/lib/lenaqar/floor-types";
 import UnitViewTracker from "@/components/lenaqar/unit-view-tracker";
 
 const ROWS = "mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm";
@@ -66,6 +67,8 @@ export default function OpportunityDetailContent({
   const paperStatus = unitPaperStatus(unit);
   const verificationLevel = unitVerificationLevel(unit);
   const meterPrice = pricePerMeter(unit.totalPrice, unit.landArea);
+  // Floor 0 is the ground floor; typical / top come from the backend's floorType.
+  const floorText = unitFloorText(unit.floor, unit.floorType, translate);
   const multipleLabel = formatCashMultiple(unit.cashMultiple);
   const showMoneySplit = mayShowMoneySplit(unit);
   const indexable = isOpportunityIndexable(unit);
@@ -234,7 +237,7 @@ export default function OpportunityDetailContent({
         </Section>
       ) : null}
 
-      {typeLabel || unit.roomsCount > 0 || unit.bathroomCount != null || unit.landArea != null ? (
+      {typeLabel || unit.roomsCount > 0 || unit.bathroomCount != null || unit.landArea != null || floorText ? (
         <Section id="unit-specs" title={translate("lenaqar.unit.sections.specs")}>
           <dl className={ROWS}>
             {typeLabel ? (
@@ -252,6 +255,12 @@ export default function OpportunityDetailContent({
               <div className={ROW}>
                 <dt className="text-black/60">{translate("lenaqar.unit.bathrooms")}</dt>
                 <dd className="tabular-nums">{unit.bathroomCount}</dd>
+              </div>
+            ) : null}
+            {floorText ? (
+              <div className={ROW}>
+                <dt className="text-black/60">{translate("lenaqar.unit.floor")}</dt>
+                <dd>{floorText}</dd>
               </div>
             ) : null}
             {unit.landArea != null ? (

@@ -29,6 +29,7 @@ export function composeBuyRequestWhatsAppMessage({
   pushLine(lines, labels.project, form.project);
   pushLine(lines, labels.buildingType, form.buildingType);
   pushLine(lines, labels.roomsCount, form.roomsCount);
+  pushLine(lines, labels.floorTypes, form.floorTypes);
   pushLine(lines, labels.paymentMode, form.paymentMode);
   pushLine(lines, labels.maxPrice, form.max_price);
   pushLine(lines, labels.downPayment, form.downPayment);

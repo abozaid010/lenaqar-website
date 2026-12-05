@@ -221,6 +221,11 @@ export default {
     removeFilter: "Remove filter",
     clearRequestFilters: "Clear all",
   },
+  floorType: {
+    ground: "Ground floor",
+    typical: "Typical floor",
+    top: "Top floor",
+  },
   unit: {
     egp: "EGP",
     cashRequired: "Cash required now",
@@ -252,6 +257,7 @@ export default {
     resale: "Resale",
     rooms: "Rooms",
     bathrooms: "Bathrooms",
+    floor: "Floor",
     meter: "m²",
     offer: "Offer",
     overPrice: "Over-price",
@@ -602,6 +608,7 @@ export default {
     project: "Project",
     selectProject: "Optional — select project",
     roomsCount: "Rooms",
+    floorTypes: "Floor",
     required: "Required",
     requiredHint: "Required: a unit with fewer rooms is never shown as a match. Unticked, the rooms only rank units.",
     requiredNeedsValue: "Pick the rooms first",
