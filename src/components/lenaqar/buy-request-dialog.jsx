@@ -7,6 +7,7 @@ import LenaTextField from "@/components/ui/inputs/lena-text-field";
 import LenaTextarea from "@/components/ui/inputs/lena-textarea";
 import SearchableDropdownSelect from "@/components/ui/inputs/searchable-dropdown-select";
 import ChoiceChips from "@/components/lenaqar/choice-chips";
+import { FLOOR_TYPES, floorTypeValues, toggleFloorType } from "@/lib/lenaqar/floor-types";
 import RequiredCheckbox from "@/components/lenaqar/required-checkbox";
 import {
   currentCriteriaEnabled,
@@ -140,6 +141,7 @@ function createEmptyForm(initialValues = {}) {
     precise_location: initial.precise_location === true,
     // "Required" next to the bedrooms (criteria feature only).
     roomsRequired: false,
+    floor_types: floorTypeValues(initial.floor_types),
   };
 }
 
@@ -170,6 +172,9 @@ function mapLoadedRequirement(loaded) {
     // submit sends only what changed.
     roomsRequired: roomsRequiredFrom(loaded),
     loadedModes: loadedModesFrom(loaded),
+    floor_types: floorTypeValues(raw.floor_types),
+    // A saved choice the buyer un-picks is sent as [] (clears it).
+    loadedFloorTypes: floorTypeValues(raw.floor_types),
     // The stored payment method: un-picking it on the form sends an explicit clear.
     loadedPaymentMethod: raw?.payment_method ? normalizeBuyRequestPaymentMode(raw.payment_method) : "",
   };
@@ -586,6 +591,10 @@ export default function BuyRequestDialog({
                 : ""
             }`
           : "",
+        // In words the agent reads as a floor wish (أرضي / متكرر / أخير).
+        floorTypes: (form.floor_types || [])
+          .map((type) => tr(`lenaqar.floorType.${type}`))
+          .join(" أو "),
         paymentMode: paymentLabel,
         max_price: formatPrice(form.max_price),
         downPayment: formatPrice(form.downPayment),
@@ -605,6 +614,7 @@ export default function BuyRequestDialog({
         project: tr("lenaqar.buyRequest.project"),
         buildingType: tr("lenaqar.buyRequest.buildingType"),
         roomsCount: tr("lenaqar.buyRequest.roomsCount"),
+        floorTypes: tr("lenaqar.buyRequest.floorTypes"),
         maxPrice: tr("lenaqar.buyRequest.maxPrice"),
         downPayment: tr("lenaqar.buyRequest.downPayment"),
         monthlyInstallment: tr("lenaqar.buyRequest.monthlyInstallment"),
@@ -840,6 +850,25 @@ export default function BuyRequestDialog({
                     testId="rooms-required"
                   />
                 ) : null
+              }
+            />
+          </div>
+
+          {/* Any number of floors: each tap adds or removes one. */}
+          <div data-field="floor_types">
+            <ChoiceChips
+              label={tr("lenaqar.buyRequest.floorTypes", "Floor")}
+              options={FLOOR_TYPES.map((type) => ({
+                value: type,
+                label: tr(`lenaqar.floorType.${type}`),
+              }))}
+              value={form.floor_types}
+              isSelected={(option, current) => (current || []).includes(option.value)}
+              onChange={(_value, option) =>
+                setForm((prev) => ({
+                  ...prev,
+                  floor_types: toggleFloorType(prev.floor_types, option.value),
+                }))
               }
             />
           </div>
