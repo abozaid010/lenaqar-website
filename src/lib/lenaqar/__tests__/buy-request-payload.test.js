@@ -250,6 +250,7 @@ test("converts Arabic digits in money and rooms before API payload", () => {
 });
 
 import { formFromBuiltRequirement } from "../buy-request-payload.js";
+import { MAX_REQUEST_PLACES } from "../request-places.js";
 
 const INSTALLMENT_FORM = {
   paymentMode: "installment",
@@ -399,9 +400,9 @@ test("place picker: an empty list and an over-long list are rejected", () => {
     buildPublicBuyRequirement({ ...PICKED, places: [] }).errors.places,
     "placeRequired",
   );
-  const six = ["a", "b", "c", "d", "e", "f"].map((city) => ({ city }));
+  const tooMany = Array.from({ length: MAX_REQUEST_PLACES + 1 }, (_, i) => ({ city: `city ${i}` }));
   assert.equal(
-    buildPublicBuyRequirement({ ...PICKED, places: six }).errors.places,
+    buildPublicBuyRequirement({ ...PICKED, places: tooMany }).errors.places,
     "placesLimit",
   );
 });

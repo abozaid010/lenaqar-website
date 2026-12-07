@@ -9,15 +9,19 @@ import {
   DEFAULT_REQUEST_PLACES,
   MAX_REQUEST_PLACES,
   addPlace,
+  addPlaces,
   cleanPlace,
+  isChipSelected,
   isCoveredByCity,
   normalizePlaces,
   placesFromRequirement,
   primaryPlace,
   searchPlaces,
+  toggleChip,
   togglePlace,
   typedPlace,
 } from "../request-places.js";
+import { knownPlaceAr } from "../listing-seo.js";
 
 const NEW_CAIRO = { city: "new cairo" };
 const MADINATY = { city: "new cairo", district: "madinaty" };
@@ -160,4 +164,69 @@ test("typed text becomes a place of its own", () => {
   assert.deepEqual(typedPlace("  بيت  الوطن "), { project: "بيت الوطن" });
   assert.equal(typedPlace("ب"), null);
   assert.equal(typedPlace("x".repeat(81)), null);
+});
+
+const chip = (labelKey) => DEFAULT_REQUEST_PLACES.find((place) => place.labelKey === labelKey);
+const CAIRO_CHIP = chip("cairo");
+const NEW_CAIRO_CHIP = chip("newCairo");
+
+test("city chips select their preset districts (owner 2026-12-07)", () => {
+  assert.deepEqual(
+    CAIRO_CHIP.preset.map((place) => place.district),
+    ["nasr city", "heliopolis", "badr city", "el shorouk city"],
+  );
+  assert.deepEqual(
+    NEW_CAIRO_CHIP.preset.map((place) => place.district),
+    ["first settlement", "third settlement", "fifth settlement", "mostaqbal city", "madinaty"],
+  );
+  for (const place of [...CAIRO_CHIP.preset, ...NEW_CAIRO_CHIP.preset]) {
+    assert.deepEqual(cleanPlace(place), place);
+  }
+  // Both presets fit together.
+  assert.ok(CAIRO_CHIP.preset.length + NEW_CAIRO_CHIP.preset.length <= MAX_REQUEST_PLACES);
+});
+
+test("tapping a city chip adds its districts, not the whole city", () => {
+  const { places, error } = toggleChip([], CAIRO_CHIP);
+  assert.equal(error, "");
+  assert.deepEqual(places, CAIRO_CHIP.preset);
+  assert.equal(isChipSelected(places, CAIRO_CHIP), true);
+  // The Shorouk chip is one of them, so it shows on.
+  assert.equal(isChipSelected(places, chip("shorouk")), true);
+
+  const both = toggleChip(places, NEW_CAIRO_CHIP).places;
+  assert.equal(both.length, 9);
+  assert.equal(isChipSelected(both, NEW_CAIRO_CHIP), true);
+});
+
+test("the buyer can remove one district, and a second tap removes the rest", () => {
+  const places = toggleChip([], CAIRO_CHIP).places;
+  const withoutShorouk = toggleChip(places, chip("shorouk")).places;
+  assert.equal(withoutShorouk.length, 3);
+  // Not every preset district is on any more: the chip shows off, a tap fills it again.
+  assert.equal(isChipSelected(withoutShorouk, CAIRO_CHIP), false);
+  assert.equal(toggleChip(withoutShorouk, CAIRO_CHIP).places.length, 4);
+  // On: a tap removes only its preset places.
+  const kept = { city: "6 october" };
+  assert.deepEqual(toggleChip([...places, kept], CAIRO_CHIP).places, [kept]);
+});
+
+test("an older request with the whole city keeps the chip on and a tap clears it", () => {
+  const whole = [{ city: "cairo" }];
+  assert.equal(isChipSelected(whole, CAIRO_CHIP), true);
+  assert.deepEqual(toggleChip(whole, CAIRO_CHIP).places, []);
+});
+
+test("a preset that does not fit leaves the selection as it was", () => {
+  const full = Array.from({ length: MAX_REQUEST_PLACES - 2 }, (_, i) => ({ city: `city ${i}` }));
+  const result = toggleChip(full, CAIRO_CHIP);
+  assert.equal(result.error, "placesLimit");
+  assert.deepEqual(result.places, full);
+  assert.deepEqual(addPlaces(full, [MADINATY]).places, [...full, MADINATY]);
+});
+
+test("every preset district has an Arabic name without the catalog", () => {
+  for (const place of [...CAIRO_CHIP.preset, ...NEW_CAIRO_CHIP.preset]) {
+    assert.notEqual(knownPlaceAr(place.district), "", place.district);
+  }
 });

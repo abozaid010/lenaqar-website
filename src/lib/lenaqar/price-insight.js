@@ -31,10 +31,16 @@ function firstLocation(requirement) {
   const locations = Array.isArray(requirement.preferred_locations)
     ? requirement.preferred_locations
     : [];
-  const stored = locations.find(
+  const located = locations.filter(
     (place) => place && typeof place === "object" && cleanToken(place.city),
   );
-  return stored || requirement;
+  const stored = located[0];
+  if (!stored) return requirement;
+  // Several places in that same city (a city chip picks 4–5 districts): the
+  // buyer asked about the city, not its first district.
+  const city = cleanToken(stored.city);
+  const sameCity = located.filter((place) => cleanToken(place.city) === city);
+  return sameCity.length > 1 ? { city } : stored;
 }
 
 function firstPropertyType(requirement) {

@@ -658,7 +658,7 @@ export default {
     detailsOptional: "Optional",
     errors: {
       placeRequired: "Pick at least one place.",
-      placesLimit: "You can pick up to 5 places.",
+      placesLimit: "You can pick up to 10 places.",
       placeInvalid: "That place name is too long or unclear.",
       save_failed: "We can't save the request right now. Try again.",
       load_failed: "We can't load your request right now.",
