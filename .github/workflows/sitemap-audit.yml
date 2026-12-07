@@ -1,0 +1,69 @@
+name: Weekly sitemap + privacy audit
+
+# Full crawl of www.lenaqar.com's sitemap (scripts/sitemap-audit.mjs, Search
+# Console plan v7 W6). Every sitemap URL is 200, indexable and self-canonical;
+# no internal link 404s or redirects; the 12 guides indexed on 2026-12-07 are in
+# the sitemap; no unit page leaks an owner/contact field or a phone number.
+#
+# Weekly, not per deploy: one run is ~1,500 read-only GETs (concurrency 4,
+# ~5-10 min). Unit pages render from the website's in-memory catalogue, so a
+# run costs 0 Firestore reads. The daily "Production SEO health" job covers
+# the key pages within 24 h of any release; this job covers every page.
+# A FAIL fails the job; GitHub then notifies per the repo's Actions settings.
+on:
+  schedule:
+    - cron: "0 5 * * 1" # Monday 05:00 UTC = 07:00 or 08:00 Cairo (DST), after the 04:30 health check
+  workflow_dispatch: # run it by hand after a big release
+    inputs:
+      base:
+        description: "Origin to audit"
+        default: "https://www.lenaqar.com"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sitemap-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Sitemap + privacy audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # No npm install: the script only uses Node built-ins.
+      - name: Audit
+        # `shell: bash` adds pipefail, so a FAIL (exit 1) survives the tee.
+        shell: bash
+        env:
+          BASE: ${{ inputs.base || 'https://www.lenaqar.com' }}
+        run: node scripts/sitemap-audit.mjs --base "$BASE" --out sitemap-audit.json | tee sitemap-audit.txt
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## Sitemap + privacy audit"
+            echo '```'
+            cat sitemap-audit.txt 2>/dev/null || echo "no output"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sitemap-audit-${{ github.run_id }}
+          path: |
+            sitemap-audit.json
+            sitemap-audit.txt
+          retention-days: 90
+          if-no-files-found: ignore

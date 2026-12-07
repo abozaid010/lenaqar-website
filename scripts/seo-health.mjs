@@ -71,12 +71,8 @@ const T_SET = [
   { path: "/guides/madinaty/prices-2026", expectIndex: true, types: ["Article", "BreadcrumbList", "FAQPage"], facts: [/<h1[\s>]/, /جنيه/, /"dateModified"/, /عقارماب/], softLabel: "LenAqar inventory table", softFacts: [/id="guide-inventory"/, /طريقة الحساب/] },
   { path: "/guides/el-shorouk/prices-2026", expectIndex: true, types: ["Article", "BreadcrumbList", "FAQPage"], facts: [/<h1[\s>]/, /جنيه/, /"dateModified"/] },
   { path: "/guides/buying/contract-registration-checklist", expectIndex: true, types: ["Article", "BreadcrumbList", "FAQPage"], facts: [/<h1[\s>]/, /"dateModified"/, /gov\.eg/], softLabel: "total cost section", softFacts: [/التكاليف اللي غير سعر الشقة/, /eta\.gov\.eg/, /"acceptedAnswer":\{"@type":"Answer","text":"[^"]/] },
-  {
-    path: "/guides/buying/buying-resale-step-by-step",
-    expectIndex: false,
-    note: "intentional noindex: legal steps still marked «تحت المراجعة» (REPORT/seo-release-2026-11-03/excluded-guides-triage.json)",
-    facts: [/<h1[\s>]/],
-  },
+  // Indexed since 2026-12-07 (Search Console plan v7, PR #89): its last «تحت المراجعة» placeholder was resolved.
+  { path: "/guides/buying/buying-resale-step-by-step", expectIndex: true, types: ["Article", "BreadcrumbList", "FAQPage"], facts: [/<h1[\s>]/, /"dateModified"/] },
   { path: "/verified-prices", expectIndex: true, facts: [/<h1[\s>]/], types: ["BreadcrumbList", "FAQPage"] },
   { path: "/before-you-pay", expectIndex: true, facts: [/<h1[\s>]/], types: ["FAQPage", "HowTo"] },
 ];
