@@ -21,6 +21,7 @@ import {
   togglePlace,
   typedPlace,
 } from "../request-places.js";
+import { knownPlaceAr } from "../listing-seo.js";
 
 const NEW_CAIRO = { city: "new cairo" };
 const MADINATY = { city: "new cairo", district: "madinaty" };
@@ -222,4 +223,10 @@ test("a preset that does not fit leaves the selection as it was", () => {
   assert.equal(result.error, "placesLimit");
   assert.deepEqual(result.places, full);
   assert.deepEqual(addPlaces(full, [MADINATY]).places, [...full, MADINATY]);
+});
+
+test("every preset district has an Arabic name without the catalog", () => {
+  for (const place of [...CAIRO_CHIP.preset, ...NEW_CAIRO_CHIP.preset]) {
+    assert.notEqual(knownPlaceAr(place.district), "", place.district);
+  }
 });

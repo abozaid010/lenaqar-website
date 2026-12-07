@@ -219,3 +219,17 @@ test("a country-wide figure is labelled Egypt, never the city the buyer asked fo
   assert.equal(view.level, "country");
   assert.deepEqual(view.place, { en: "egypt", ar: "مصر" });
 });
+
+test("several districts of one city ask for the city's prices", () => {
+  const query = priceInsightQuery({
+    preferred_locations: [
+      { city: "cairo", district: "nasr city" },
+      { city: "cairo", district: "heliopolis" },
+      { city: "new cairo", district: "fifth settlement" },
+    ],
+    preferred_property_types: ["apartment"],
+  });
+  assert.equal(query.city, "cairo");
+  assert.equal(query.district, undefined);
+  assert.equal(query.property_type, "apartment");
+});

@@ -52,6 +52,8 @@ const PLACES_AR = {
   "sixth of october": "6 أكتوبر",
   maadi: "المعادي",
   "nasr city": "مدينة نصر",
+  heliopolis: "مصر الجديدة",
+  "badr city": "مدينة بدر",
   "sheraton": "شيراتون",
   "mostakbal city": "مدينة المستقبل",
   "mostaqbal city": "مدينة المستقبل", // the units' spelling

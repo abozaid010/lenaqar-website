@@ -660,7 +660,7 @@ export default {
     detailsOptional: "اختياري",
     errors: {
       placeRequired: "اختار مكان واحد على الأقل.",
-      placesLimit: "تقدر تختار لحد 5 أماكن.",
+      placesLimit: "تقدر تختار لحد 10 أماكن.",
       placeInvalid: "اسم المكان طويل أو مش واضح.",
       save_failed: "مش قادرين نحفظ الطلب دلوقتي. جرّب تاني.",
       load_failed: "مش قادرين نحمّل طلبك دلوقتي.",
