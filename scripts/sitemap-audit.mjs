@@ -145,8 +145,10 @@ await pool(urls, async (url) => {
 });
 
 const offSitemap = [...allLinks.keys()].filter((l) => !l.startsWith("http") && !inSitemap.has(norm(l)));
-const external = [...allLinks.keys()].filter((l) => l.startsWith("http"));
-await pool([...offSitemap, ...external], async (link) => {
+// pageFacts keeps only LenaQar links: relative ones, plus absolute apex/other-scheme LenaQar URLs (e.g. an
+// https://lenaqar.com/… link that 301s to www). Third-party links (wa.me, maps, …) never reach this check.
+const absoluteSelf = [...allLinks.keys()].filter((l) => l.startsWith("http"));
+await pool([...offSitemap, ...absoluteSelf], async (link) => {
   const res = await get(link.startsWith("http") ? link : `${BASE}${link}`);
   if (res.status === 404 || res.status === 410) fail("internal-link-404", link, `on ${allLinks.get(link)}`);
   else if (res.status >= 300 && res.status < 400) fail("internal-link-redirect", link, `${res.status} → ${res.headers.get("location")} on ${allLinks.get(link)}`);
@@ -156,7 +158,7 @@ for (const guide of GSC_GUIDES) if (!inSitemap.has(norm(guide))) fail("gsc-guide
 
 const byCheck = fails.reduce((acc, f) => ({ ...acc, [f.check]: (acc[f.check] || 0) + 1 }), {});
 console.log(`unit pages scanned for privacy: ${unitPages}`);
-console.log(`internal links outside the sitemap checked: ${offSitemap.length + external.length}`);
+console.log(`internal links outside the sitemap checked: ${offSitemap.length + absoluteSelf.length}`);
 console.log(fails.length ? `FAIL ${JSON.stringify(byCheck)}` : "PASS: all checks");
 for (const f of fails.slice(0, 30)) console.log(`  ${f.check} ${f.url} ${f.detail ?? ""}`);
 if (OUT) {
