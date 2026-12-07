@@ -68,3 +68,23 @@ test("selectRealUnits matches the place by city/district token, priced units onl
   const zayed = realUnitsConfigForGuide("/guides/sheikh-zayed/real-units");
   assert.deepEqual(selectRealUnits([{ code: "Z1", city: "Sheikh Zayed", district: "new zayed", totalPrice: 7 }], zayed).map((u) => u.code), ["Z1"]);
 });
+
+/** Owner decision 2026-12-07: index every guide. A guide that is not ready stays out of content/guides. */
+function allGuideFiles(dir = CONTENT_ROOT, rel = "") {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    if (entry.name.startsWith("_")) return [];
+    const next = rel ? `${rel}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) return allGuideFiles(path.join(dir, entry.name), next);
+    return entry.name.endsWith(".md") ? [next.slice(0, -3)] : [];
+  });
+}
+
+test("every guide is published and indexable", () => {
+  const files = allGuideFiles();
+  assert.ok(files.length >= 54, `found ${files.length} guides`);
+  const notIndexed = files.filter((rel) => {
+    const guide = readGuide(rel);
+    return guide.status !== "published" || !isSearchIndexable(guide);
+  });
+  assert.deepEqual(notIndexed, []);
+});

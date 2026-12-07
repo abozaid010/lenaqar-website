@@ -399,11 +399,11 @@
     {
       "id": "B32",
       "title": "Search Console indexing fixes (pointer: seo-feature-progress.json SEO-20)",
-      "status": "in_progress",
-      "evidence": "Branch fix/gsc-indexing + LENAAI-Agent feat/public-listing-state. Task state lives in SEO-20.",
-      "note": "After both merges: verify /api/version SHA, run node scripts/seo-health.mjs and node scripts/sitemap-audit.mjs on production.",
+      "status": "done",
+      "evidence": "Merged #89 + LENAAI-Agent#377 on 2026-12-07; /api/version 61c079d; sitemap-audit PASS on production. Task state lives in SEO-20.",
+      "note": "Search Console steps are owner-only (sign-in). sitemap-audit now runs weekly (.github/workflows/sitemap-audit.yml).",
       "pr": "https://github.com/abozaid010/lenaqar-website/pull/89",
-      "production_sha": null
+      "production_sha": "61c079d"
     }
   ],
   "next_step": "Owner: G3 (minimum records per hub page) and G2 for listings (B10); Search Console re-login; Bing Webmaster + IndexNow (B13) and request indexing of /projects; grouped unit count for the remaining tenants; GBP video verification (B25); lawyer identity + scope. Assistant next: hubs with real listings and requests (B30) once G3 is set; refresh the project snapshot (npm run snapshot:projects) on a schedule to be agreed; B3, B4; panel round 2 with a clean Claude account. E3 stays at 46% because hubs and door pages have no real date source.",
