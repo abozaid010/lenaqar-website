@@ -402,7 +402,7 @@
       "status": "in_progress",
       "evidence": "Branch fix/gsc-indexing + LENAAI-Agent feat/public-listing-state. Task state lives in SEO-20.",
       "note": "After both merges: verify /api/version SHA, run node scripts/seo-health.mjs and node scripts/sitemap-audit.mjs on production.",
-      "pr": null,
+      "pr": "https://github.com/abozaid010/lenaqar-website/pull/89",
       "production_sha": null
     }
   ],

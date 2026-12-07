@@ -281,7 +281,7 @@
       "status": "ready_for_review",
       "owner": "lead",
       "branch": "fix/gsc-indexing",
-      "pr": null,
+      "pr": "https://github.com/abozaid010/lenaqar-website/pull/89",
       "tested_sha": null,
       "production_sha": null,
       "evidence": ["assistant/handoff/2026-12-06-lenaqar-gsc-indexing-plan.md", "src/lib/lenaqar/listing-state.js", "src/lib/lenaqar/opportunities.server.js", "src/lib/guides/real-units.js", "scripts/sitemap-audit.mjs", "src/lib/__tests__/gsc-guides-indexable.test.js", "src/lib/lenaqar/__tests__/listing-state.test.js"],
