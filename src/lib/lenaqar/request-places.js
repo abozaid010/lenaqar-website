@@ -10,7 +10,8 @@
  * never a filter.
  */
 
-export const MAX_REQUEST_PLACES = 5;
+// 10 so both city presets fit together (owner 2026-12-07).
+export const MAX_REQUEST_PLACES = 10;
 export const MAX_PLACE_TEXT_LENGTH = 80;
 const MIN_SEARCH_LENGTH = 2;
 
@@ -18,10 +19,34 @@ const MIN_SEARCH_LENGTH = 2;
  * The areas offered as one-tap chips, in display order. Tokens audited against
  * the live catalog on 2026-11-19: five are cities, four are districts.
  * `labelKey` is under `lenaqar.buyRequest.placeChips`.
+ *
+ * A chip with `preset` selects those places instead of its whole city (owner
+ * 2026-12-07); each shows as its own chip the buyer can remove. District tokens
+ * checked against the live catalog on 2026-12-07. Mostakbal City is not in
+ * the catalog yet, so it goes as typed text: saved for the team, never a filter.
  */
 export const DEFAULT_REQUEST_PLACES = [
-  { labelKey: "cairo", city: "cairo" },
-  { labelKey: "newCairo", city: "new cairo" },
+  {
+    labelKey: "cairo",
+    city: "cairo",
+    preset: [
+      { city: "cairo", district: "nasr city" },
+      { city: "cairo", district: "heliopolis" },
+      { city: "cairo", district: "badr city" },
+      { city: "cairo", district: "el shorouk city" },
+    ],
+  },
+  {
+    labelKey: "newCairo",
+    city: "new cairo",
+    preset: [
+      { city: "new cairo", district: "first settlement" },
+      { city: "new cairo", district: "third settlement" },
+      { city: "new cairo", district: "fifth settlement" },
+      { project: "مدينة المستقبل" },
+      { city: "new cairo", district: "madinaty" },
+    ],
+  },
   { labelKey: "sheikhZayed", city: "sheikh zayed" },
   { labelKey: "october", city: "6 october" },
   { labelKey: "madinaty", city: "new cairo", district: "madinaty" },
@@ -132,6 +157,47 @@ export function togglePlace(selected, place) {
     return { places: removePlace(selected, place), error: "" };
   }
   return addPlace(selected, place);
+}
+
+/** Add several places at once; nothing changes when they do not all fit. */
+export function addPlaces(selected, raws) {
+  const before = normalizePlaces(selected);
+  let places = before;
+  for (const raw of raws) {
+    const result = addPlace(places, raw);
+    if (result.error) return { places: before, error: result.error };
+    places = result.places;
+  }
+  return { places, error: "" };
+}
+
+/**
+ * A default chip is on when its place is selected; a preset chip also when
+ * every place of its preset is (an older request may hold the whole city).
+ */
+export function isChipSelected(selected, chip) {
+  if (isSelected(selected, chip)) return true;
+  if (!Array.isArray(chip?.preset)) return false;
+  return chip.preset.every((place) => isSelected(selected, place));
+}
+
+/**
+ * Tap on a default chip. A preset chip adds its preset places; when it is
+ * already on it removes them, or the whole city an older request held.
+ */
+export function toggleChip(selected, chip) {
+  if (!Array.isArray(chip?.preset)) return togglePlace(selected, chip);
+  if (isSelected(selected, chip)) {
+    return { places: removePlace(selected, chip), error: "" };
+  }
+  if (isChipSelected(selected, chip)) {
+    const keys = new Set(chip.preset.map(placeKey));
+    return {
+      places: normalizePlaces(selected).filter((place) => !keys.has(placeKey(place))),
+      error: "",
+    };
+  }
+  return addPlaces(selected, chip.preset);
 }
 
 /**

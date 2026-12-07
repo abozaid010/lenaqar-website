@@ -11,12 +11,13 @@ import {
   DEFAULT_REQUEST_PLACES,
   MAX_REQUEST_PLACES,
   addPlace,
+  isChipSelected,
   isCoveredByCity,
   isSelected,
   placeKey,
   removePlace,
   searchPlaces,
-  togglePlace,
+  toggleChip,
   typedPlace,
 } from "@/lib/lenaqar/request-places";
 
@@ -106,7 +107,7 @@ export default function RequestPlacePicker({
 
       <div className="flex flex-wrap gap-2">
         {DEFAULT_REQUEST_PLACES.map((place) => {
-          const selected = isSelected(value, place);
+          const selected = isChipSelected(value, place);
           const covered = !selected && isCoveredByCity(value, place);
           return (
             <button
@@ -114,7 +115,7 @@ export default function RequestPlacePicker({
               type="button"
               aria-pressed={selected || covered}
               disabled={covered}
-              onClick={() => apply(togglePlace(value, place))}
+              onClick={() => apply(toggleChip(value, place))}
               className={`${chipBase} ${selected ? chipOn : covered ? chipCovered : chipOff}`}
             >
               {selected || covered ? (
