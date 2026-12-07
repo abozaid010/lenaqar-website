@@ -16,7 +16,7 @@ social_post_ids:
   - G-CANCEL
 sources:
   - name: حاسبة لينا عقار
-    url: 'https://lenaqar.com/calculator'
+    url: 'https://www.lenaqar.com/calculator'
     date: '2026-10-26'
     type: internal
 faq:

@@ -18,7 +18,8 @@ import {
   applyCatalogApiFilters,
   hasCatalogApiFilters,
 } from "./catalog-api-filters.js";
-import { isExplicitUnitNotFound, normalizeOpportunityCode } from "./unit-lookup.js";
+import { normalizeOpportunityCode } from "./unit-lookup.js";
+import { decideListingState, isLenaqarInventory } from "./listing-state.js";
 import {
   marketplaceCitiesMatch,
   resolveMarketplaceCityToken,
@@ -279,43 +280,128 @@ function sortFeed(units) {
   return [...units].sort((a, b) => (b.cashMultiple ?? 0) - (a.cashMultiple ?? 0));
 }
 
-/** The whole public catalogue: one walk, no API filters. */
-async function buildCatalog(memoKey) {
-  const startedAt = Date.now();
-  const [raw, nameMaps] = await Promise.all([
-    fetchBoundedPages(),
-    getArabicLabelMaps(),
-  ]);
+function toCatalog(rawUnits, nameMaps) {
   const seen = new Set();
   const validated = [];
-
-  for (const row of raw) {
+  for (const row of rawUnits) {
     const item = toFeedItem(row);
     if (!item || seen.has(item.code)) continue;
     seen.add(item.code);
-    validated.push(
-      applyArabicLabels(item, { ...nameMaps, placeAr: catalogPlaceAr }),
-    );
+    validated.push(applyArabicLabels(item, { ...nameMaps, placeAr: catalogPlaceAr }));
   }
-
-  console.info(
-    "[lenaqar] catalog loaded",
-    memoKey,
-    `${validated.length} units in ${Date.now() - startedAt}ms`,
-  );
   return sortFeed(validated);
 }
 
-/** Matches the page's `revalidate`: a catalogue older than this is refreshed. */
-const CATALOG_FRESH_MS = 15 * 60 * 1000;
-/** Past this a catalogue is too old to serve while refreshing; visitors wait. */
-const CATALOG_MAX_STALE_MS = 24 * 60 * 60 * 1000;
+/**
+ * One GET of the backend's public catalogue (Redis on the backend: 0 Firestore
+ * reads), scoped to the LenaQar tenant. With the last ETag a quiet poll is a 304.
+ * Returns { notModified } | { etag, units } | null on any failure.
+ */
+async function fetchCatalogFeed(etag) {
+  if (!PUBLIC_X_API_KEY) return null;
+  const qs = new URLSearchParams({ client_id: SITE.clientId });
+  try {
+    const response = await bffFetch(`${API_BASE_URL}/public/listings/catalog?${qs}`, {
+      headers: {
+        accept: "application/json",
+        "X-API-Key": PUBLIC_X_API_KEY,
+        ...(etag ? { "If-None-Match": etag } : {}),
+      },
+      next: { internal: true },
+    });
+    if (response.status === 304) return { notModified: true };
+    if (!response.ok) {
+      console.error("[lenaqar] catalogue feed failed", response.status);
+      return null;
+    }
+    const body = await response.json();
+    if (!Array.isArray(body?.units)) {
+      console.error("[lenaqar] catalogue feed did not match its contract");
+      return null;
+    }
+    return { etag: response.headers.get("etag"), units: body.units };
+  } catch (error) {
+    console.error("[lenaqar] catalogue feed failed", error?.message || error);
+    return null;
+  }
+}
+
+/** The catalogue the last poll built, and when the cursor walk last ran (per process). */
+function feedState() {
+  const slot = Symbol.for("lenaqar.catalog-feed-state");
+  if (!globalThis[slot]) globalThis[slot] = { etag: null, catalog: null, lastWalkAt: 0 };
+  return globalThis[slot];
+}
+
+/** Poll interval: a CRM change reaches the site within this. */
+const CATALOG_FRESH_MS = 5 * 60 * 1000;
+/** With the feed down, the last complete catalogue is served this long. */
+const CATALOG_MAX_STALE_MS = 72 * 60 * 60 * 1000;
+/** The cursor walk (≈1,150 Firestore reads) runs only when the feed failed and the catalogue is older than this… */
+const WALK_FALLBACK_AFTER_MS = 12 * 60 * 60 * 1000;
+/** …and at most this often; with no catalogue at all, at most every 15 min. */
+const WALK_MIN_INTERVAL_MS = 12 * 60 * 60 * 1000;
+const WALK_MIN_INTERVAL_EMPTY_MS = 15 * 60 * 1000;
+
+/**
+ * Whether the old cursor walk may run now (feed already failed). Exported for tests.
+ * @param {{ hasCatalog: boolean, catalogAgeMs: number, sinceWalkMs: number }} args
+ */
+export function mayWalkCatalog({ hasCatalog, catalogAgeMs, sinceWalkMs }) {
+  if (hasCatalog && catalogAgeMs < WALK_FALLBACK_AFTER_MS) return false;
+  return sinceWalkMs >= (hasCatalog ? WALK_MIN_INTERVAL_MS : WALK_MIN_INTERVAL_EMPTY_MS);
+}
+
+/**
+ * The LenaQar catalogue: the backend feed (ETag/304), else the last complete
+ * catalogue, else, rarely, the old cursor walk. A failed load throws and never
+ * replaces the last complete catalogue (swr-memo).
+ */
+async function buildCatalog(memoKey) {
+  const state = feedState();
+  const startedAt = Date.now();
+  const feed = await fetchCatalogFeed(state.catalog ? state.etag : null);
+  if (feed?.notModified && state.catalog) return state.catalog;
+  if (feed?.units) {
+    const nameMaps = await getArabicLabelMaps();
+    const inventory = feed.units.filter((unit) => isLenaqarInventory(unit, SITE.inventory));
+    const catalog = toCatalog(inventory, nameMaps);
+    state.etag = feed.etag;
+    state.catalog = catalog;
+    console.info(
+      "[lenaqar] catalog loaded",
+      memoKey,
+      `feed ${state.etag}: ${catalog.length} units in ${Date.now() - startedAt}ms`,
+    );
+    return catalog;
+  }
+
+  const current = catalogMemo.peek(FULL_CATALOG_KEY);
+  const hasCatalog = Boolean(current?.hasValue);
+  const walk = mayWalkCatalog({
+    hasCatalog,
+    catalogAgeMs: hasCatalog ? Date.now() - current.fetchedAt : Infinity,
+    sinceWalkMs: Date.now() - state.lastWalkAt,
+  });
+  if (!walk) throw new Error("catalogue feed unavailable; serving the last complete catalogue");
+  state.lastWalkAt = Date.now();
+  const [raw, nameMaps] = await Promise.all([fetchBoundedPages(), getArabicLabelMaps()]);
+  const catalog = toCatalog(raw, nameMaps);
+  state.etag = null;
+  state.catalog = catalog;
+  console.warn(
+    "[lenaqar] catalog loaded by cursor walk (feed down)",
+    memoKey,
+    `${catalog.length} units in ${Date.now() - startedAt}ms`,
+  );
+  return catalog;
+}
 
 /**
  * The assembled unfiltered catalogue, stale-while-revalidate. Filtered views
  * are derived from it in process (catalog-api-filters.js), so a new filter
- * set never waits on a walk of its own.
- * A walk that fails (IncompleteCatalogError, bad page) never replaces the last
+ * set never waits on a load of its own.
+ * A load that fails (feed down, bad walk page) never replaces the last
  * complete catalogue and is never cached; with no catalogue yet it throws.
  */
 const catalogMemo = sharedSwrMemo("opportunity-catalog", {
@@ -448,24 +534,32 @@ export async function fetchOpportunities({
   });
 }
 
-export async function fetchOpportunityByCode(code) {
+/**
+ * /opportunities/{code}: { state: "live", unit } | { state: "removed", location } | { state: "not_found" }.
+ * Throws when neither the catalogue nor the backend can say (the page then
+ * answers an uncached 5xx, never a 404 or a redirect). One answer per render.
+ */
+export const resolveOpportunity = cache(async (code) => {
   const needle = normalizeOpportunityCode(code);
-  if (!needle) return null;
-
-  const json = await publicApiGet(
-    `/public/unit-by-code/${encodeURIComponent(needle)}`
-  );
-  // /public/unit-by-code/{code} returns the unit itself at `data`,
-  // not the `data.units[]` envelope the list endpoint uses.
-  const item = json?.data ? toFeedItem(json.data) : null;
-  if (item) return enrichLabeled(item);
-
-  // The backend answered "no such public unit" (HTTP 200, body code 404):
-  // answer not-found directly instead of crawling the whole catalog, which can
-  // only fail or come back empty for this code.
-  if (isExplicitUnitNotFound(json)) return null;
-
-  // Lookup failed, or the single-unit shape was rejected: try the catalog.
-  const units = await fetchOpportunities();
-  return units.find((unit) => unit.code === needle) ?? null;
-}
+  let catalog = null;
+  if (needle && SITE.feed.enabled) {
+    try {
+      catalog = await fetchOpportunities();
+    } catch (error) {
+      console.error("[lenaqar] catalogue unavailable for a unit page", error?.message || error);
+    }
+  }
+  const qs = new URLSearchParams({ client_id: SITE.clientId });
+  return decideListingState({
+    code: needle,
+    catalog,
+    // Redis on the backend; uncached, so a failure is never cached as an answer.
+    lookupState: (value) =>
+      publicApiGet(`/public/listing/${encodeURIComponent(value)}?${qs}`, { dataCache: false }),
+    toUnit: async (raw) => {
+      if (!isLenaqarInventory(raw, SITE.inventory)) return null;
+      const item = toFeedItem(raw);
+      return item ? enrichLabeled(item) : null;
+    },
+  });
+});

@@ -4,6 +4,7 @@ import GuideWhatsAppCta from "./GuideWhatsAppCta";
 import GuideStickyWhatsApp from "./GuideStickyWhatsApp";
 import GuideShareButtons from "./GuideShareButtons";
 import GuideInventorySummary from "./GuideInventorySummary";
+import GuideRealUnits from "./GuideRealUnits";
 import { normalizeSlug } from "@/lib/guides/load";
 import { answeredFaq, hasUnverifiedMarkers } from "@/lib/guides/seo-trust";
 import { actionButtonClass } from "@/components/ui/action-button-class";
@@ -30,6 +31,7 @@ export default function GuideArticleLayout({
   related = [],
   preview = false,
   inventorySummary = null,
+  realUnits = null,
 }) {
   const slug = normalizeSlug(guide.slug);
   const updated = formatArDate(guide.date_updated || guide.date_published);
@@ -85,6 +87,8 @@ export default function GuideArticleLayout({
         <GuideMarkdown content={guide.body} />
 
         <GuideInventorySummary summary={inventorySummary} />
+
+        <GuideRealUnits realUnits={realUnits} />
 
         {faq.length > 0 ? (
           <section className="mt-12 space-y-4" aria-labelledby="guide-faq">
