@@ -1,6 +1,6 @@
 {
   "feature": "AI-search visibility (ChatGPT Search, Claude web search, Gemini)",
-  "updated_at": "2026-11-24",
+  "updated_at": "2026-12-07",
   "goal": "Make LenAqar a frequently cited and accurately recommended property service for relevant Egyptian real-estate questions across ChatGPT, Claude, Gemini and other answer engines, and the first recommendation for specific buyer needs where LenAqar has strong evidence; turn that into qualified WhatsApp inquiries. No universal #1 promise.",
   "rules": [
     "Update this file at the end of every step: item status, PR, evidence, next_step, history.",
@@ -395,6 +395,15 @@
       "note": "Privacy: allowlisted project facts only (names, developer, place, finishing, unit types); no description, images, map link, payment-plan text, author or client. Unit data appears only as aggregates; a type or rooms row needs 5 or more units; a project needs 10 or more. Prices are labelled developer list prices on their dates, not sale prices, never 'verified'. dateModified = newest unit-record change behind the summary. 149 of 431 projects have no unit record changed since 2026-09-01; owner decided on 2026-11-24 to keep them with the dates shown (G2-PROJECTS). Refresh: npm run snapshot:projects (about 30 minutes), then commit the file; not automated yet. After merge: verify deployed SHA, seo-health, audit. Review finding P1 on PR #63 (2026-11-24, after merge): robots.txt still listed `projects` as a retired CRM path, so `Disallow: /projects` blocked the index and every project page for Googlebot, Bingbot and the AI search agents (0 of 432 allowed on production). Fix in a separate PR (branch fix/robots-allow-projects): rule removed, explicit Allow added, rules moved to a tested module; 432 of 432 allowed for 7 agents on the branch. Merged 2026-11-24 (main 4f6d5ff7); pages answer 200 on production but stay blocked by robots.txt until PR #64 is merged. PR #64 also caps the project meta description at 170 characters. PR #64 merged 2026-11-24 (main e7386045): project pages are crawlable (432/432) and the meta description is 157 characters on the sampled page.",
       "pr": "https://github.com/abozaid010/lenaqar-website/pull/63",
       "production_sha": "e7386045c15bbbb0688d12380ac5deae5aa33601"
+    },
+    {
+      "id": "B32",
+      "title": "Search Console indexing fixes (pointer: seo-feature-progress.json SEO-20)",
+      "status": "in_progress",
+      "evidence": "Branch fix/gsc-indexing + LENAAI-Agent feat/public-listing-state. Task state lives in SEO-20.",
+      "note": "After both merges: verify /api/version SHA, run node scripts/seo-health.mjs and node scripts/sitemap-audit.mjs on production.",
+      "pr": null,
+      "production_sha": null
     }
   ],
   "next_step": "Owner: G3 (minimum records per hub page) and G2 for listings (B10); Search Console re-login; Bing Webmaster + IndexNow (B13) and request indexing of /projects; grouped unit count for the remaining tenants; GBP video verification (B25); lawyer identity + scope. Assistant next: hubs with real listings and requests (B30) once G3 is set; refresh the project snapshot (npm run snapshot:projects) on a schedule to be agreed; B3, B4; panel round 2 with a clean Claude account. E3 stays at 46% because hubs and door pages have no real date source.",
@@ -528,6 +537,10 @@
     {
       "at": "2026-11-24T21:40:00+02:00",
       "event": "PR #64 merged at the owner's request (main e7386045, Vercel production deployment success). Production: robots.txt allows all 432 project URLs; seo-health 129/3/0; audit 96.7 provisional (94.4 before the day's work, 40.0 while /projects was blocked)."
+    },
+    {
+      "at": "2026-12-07T03:00:00+02:00",
+      "event": "B32 opened: Search Console fixes built (SEO-20). Waits on the backend PR merge, then the website PR."
     }
   ],
   "owner_confirmed_facts": {

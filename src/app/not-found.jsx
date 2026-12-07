@@ -2,7 +2,11 @@ import Link from "next/link";
 
 export const metadata = {
   title: "الصفحة دي مش موجودة",
-  robots: { index: false, follow: true },
+  // Next adds the one `robots: noindex` meta to every 404 itself. `null` clears the
+  // root layout's `index, follow` (a second robots value here doubled the meta),
+  // and a 404 must not inherit the layout's canonical (the homepage).
+  robots: null,
+  alternates: { canonical: null },
 };
 
 /**

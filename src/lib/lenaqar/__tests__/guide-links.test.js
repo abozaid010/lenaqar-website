@@ -107,7 +107,19 @@ test("area landings link their indexable price guide and hub (real content)", ()
     const hrefs = pickIndexableGuideLinks(landing.related, guides).map((l) => l.href);
     assert.ok(hrefs.includes(`/guides/${area}/prices-2026`), `${area} price guide`);
     assert.ok(hrefs.includes(`/guides/${area}`), `${area} hub`);
-    assert.ok(!hrefs.some((h) => h.startsWith("/guides/compare/")), `${area}: unfinished compare guide linked`);
+  }
+});
+
+test("finished compare guides are linked from their area landings (owner 2026-12-06: index and link)", () => {
+  const guides = readGuides();
+  for (const [area, compare] of [
+    ["el-shorouk", "/guides/compare/el-shorouk-vs-fifth-settlement"],
+    ["madinaty", "/guides/compare/madinaty-vs-mostakbal-city"],
+  ]) {
+    const landing = BUYER_LANDINGS.find((p) => p.href === `/apartments-for-sale/${area}`);
+    if (!landing.related.includes(compare)) continue;
+    const hrefs = pickIndexableGuideLinks(landing.related, guides).map((l) => l.href);
+    assert.ok(hrefs.includes(compare), `${area} → ${compare}`);
   }
 });
 

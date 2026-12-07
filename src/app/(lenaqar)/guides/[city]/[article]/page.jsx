@@ -10,7 +10,7 @@ import { guideMetadata } from "@/lib/guides/metadata";
 import { guideJsonLdScripts } from "@/lib/guides/schema";
 import GuideArticleLayout from "@/components/guides/GuideArticleLayout";
 import GuideJsonLd from "@/components/guides/GuideJsonLd";
-import { loadGuideInventorySummary } from "@/lib/guides/inventory-summary.server";
+import { loadGuideInventorySummary, loadGuideRealUnits } from "@/lib/guides/inventory-summary.server";
 
 // Price guides carry a live LenAqar asking-price table (GuideInventorySummary);
 // refresh it hourly instead of only on deploy.
@@ -64,7 +64,10 @@ export default async function CityArticlePage({ params }) {
   ];
 
   const blocks = guideJsonLdScripts(guide, { breadcrumbs, city: cityMeta });
-  const inventorySummary = await loadGuideInventorySummary(guide.slug);
+  const [inventorySummary, realUnits] = await Promise.all([
+    loadGuideInventorySummary(guide.slug),
+    loadGuideRealUnits(guide.slug),
+  ]);
 
   return (
     <>
@@ -74,6 +77,7 @@ export default async function CityArticlePage({ params }) {
         breadcrumbs={breadcrumbs}
         related={related}
         inventorySummary={inventorySummary}
+        realUnits={realUnits}
       />
     </>
   );

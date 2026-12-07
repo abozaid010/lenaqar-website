@@ -3,7 +3,7 @@
   "requirements": "seo-feature-req.json",
   "plan": "SEO-PLAN.md",
   "phase_summary": "feature-progress.json",
-  "updated_at": "2026-11-15T08:30:00+02:00",
+  "updated_at": "2026-12-07T03:00:00+02:00",
   "status": "merged_partially_verified",
   "target_date": "2026-11-03",
   "timezone": "Africa/Cairo",
@@ -274,6 +274,19 @@
       "evidence": ["src/lib/guides/inventory-summary.js", "src/lib/guides/inventory-summary.server.js", "src/components/guides/GuideInventorySummary.jsx", "src/lib/lenaqar/__tests__/guide-inventory-summary.test.js"],
       "blocker": null,
       "updated_at": "2026-11-15T06:30:00+02:00"
+    },
+    {
+      "id": "SEO-20",
+      "title": "Search Console fixes (plan v7): 12 guides indexed and linked, real-units guides from the live catalogue, removed units 308 automatically, 404 hygiene, sitemap + privacy audit",
+      "status": "ready_for_review",
+      "owner": "lead",
+      "branch": "fix/gsc-indexing",
+      "pr": null,
+      "tested_sha": null,
+      "production_sha": null,
+      "evidence": ["assistant/handoff/2026-12-06-lenaqar-gsc-indexing-plan.md", "src/lib/lenaqar/listing-state.js", "src/lib/lenaqar/opportunities.server.js", "src/lib/guides/real-units.js", "scripts/sitemap-audit.mjs", "src/lib/__tests__/gsc-guides-indexable.test.js", "src/lib/lenaqar/__tests__/listing-state.test.js"],
+      "blocker": "LENAAI-Agent PR feat/public-listing-state must merge and deploy first; owner reviews the Arabic copy of the 12 guides",
+      "updated_at": "2026-12-07T03:00:00+02:00"
     }
   ],
   "history": [
@@ -304,6 +317,10 @@
     {
       "at": "2026-11-04T21:00:00.000Z",
       "event": "Fixed listing 500s (no-store label fetch inside ISR route -> next.revalidate 3600; explicit API not-found short-circuit; param decode) and site-wide soft 404s (removed root/opportunities loading.jsx Suspense boundaries). Verified locally: unknown listing/guide/page 404, runtime-rendered and all 613 prerendered listings 200. Tests 149/149, build exit 0. Uncommitted, not deployed. Report section 9."
+    },
+    {
+      "at": "2026-12-07T03:00:00+02:00",
+      "event": "SEO-20 built on fix/gsc-indexing: the 12 guides pass isSearchIndexable; unit pages read the backend catalogue feed (ETag/304) and listing state (308 for removed units); cursor walk only as a fallback, at most every 12 h; node tests 468/468."
     }
   ],
   "release_policy": "Single review PR; user explicitly prohibits merge and production deployment.",

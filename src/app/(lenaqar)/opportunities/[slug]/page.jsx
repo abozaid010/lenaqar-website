@@ -1,8 +1,10 @@
 import { BRAND } from "@/config/brand";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { listingShareImages } from "@/lib/lenaqar/listing-og-image";
 import { SITE } from "@/config/site";
-import { fetchOpportunities, fetchOpportunityByCode } from "@/lib/lenaqar/opportunities.server";
+import { fetchOpportunities, resolveOpportunity } from "@/lib/lenaqar/opportunities.server";
+import { removedUnitPath } from "@/lib/lenaqar/listing-state";
+import { getPublicProject } from "@/lib/lenaqar/projects.server";
 import {
   buildListingDescription,
   buildListingHeadline,
@@ -30,7 +32,13 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const unit = await fetchOpportunityByCode(slug);
+  const listing = await resolveOpportunity(slug);
+  const unit = listing.state === "live" ? listing.unit : null;
+  // Removed (308) and not-found (404) pages carry no canonical and stay noindex.
+  if (!unit) {
+    // Next adds the one robots noindex to a 404; clear the layout's robots and canonical.
+    return { title: "الوحدة غير متاحة", robots: null, alternates: { canonical: null } };
+  }
   const title = unit
     ? buildListingHeadline(unit)
     : "الوحدة غير متاحة";
@@ -73,8 +81,14 @@ export async function generateMetadata({ params }) {
 
 export default async function OpportunityDetailPage({ params }) {
   const { slug } = await params;
-  const unit = await fetchOpportunityByCode(slug);
-  if (!unit) notFound();
+  // Throws when the state is unknown: an uncached 5xx, never a 404 or a redirect.
+  const listing = await resolveOpportunity(slug);
+  if (listing.state === "removed") {
+    // Sold or hidden in the CRM: send visitors and crawlers to the closest live page.
+    permanentRedirect(removedUnitPath(listing.location, getPublicProject));
+  }
+  if (listing.state !== "live") notFound();
+  const { unit } = listing;
   const guideLinks = getIndexableGuideLinks(areaGuideHrefsForUnit(unit));
   // «قبل ما تشتري» reuses the approved /before-you-pay copy; no new claims.
   const buyChecks = getDoor("before-you-pay")?.bullets || [];
