@@ -69,7 +69,14 @@ const PUBLIC_OPPORTUNITY_QUERY_KEYS = [
 ];
 
 function opportunityQueryFromRequirement(requirement) {
-  const filters = requirementToUnitsFilter(requirement, SITE.clientId);
+  // The flat fields name only the first place; with several (a city chip picks
+  // 4–5 districts) browse that place's city, not its first district.
+  const places = requirement?.preferred_locations;
+  const browse =
+    Array.isArray(places) && places.length > 1
+      ? { ...requirement, district: undefined, sub_district: undefined, project: undefined }
+      : requirement;
+  const filters = requirementToUnitsFilter(browse, SITE.clientId);
   const params = new URLSearchParams();
   for (const key of PUBLIC_OPPORTUNITY_QUERY_KEYS) {
     const value = filters[key];

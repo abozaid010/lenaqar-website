@@ -54,6 +54,8 @@ const PLACES_AR = {
   "nasr city": "مدينة نصر",
   "sheraton": "شيراتون",
   "mostakbal city": "مدينة المستقبل",
+  "mostaqbal city": "مدينة المستقبل", // the units' spelling
+  "third settlement": "التجمع الثالث",
   "badya": "بادية",
   "fifth settlement": "التجمع الخامس",
   "6 october": "6 أكتوبر",

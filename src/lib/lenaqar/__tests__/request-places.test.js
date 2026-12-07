@@ -175,8 +175,8 @@ test("city chips select their preset districts (owner 2026-12-07)", () => {
     ["nasr city", "heliopolis", "badr city", "el shorouk city"],
   );
   assert.deepEqual(
-    NEW_CAIRO_CHIP.preset.map((place) => place.district || place.project),
-    ["first settlement", "third settlement", "fifth settlement", "مدينة المستقبل", "madinaty"],
+    NEW_CAIRO_CHIP.preset.map((place) => place.district),
+    ["first settlement", "third settlement", "fifth settlement", "mostaqbal city", "madinaty"],
   );
   for (const place of [...CAIRO_CHIP.preset, ...NEW_CAIRO_CHIP.preset]) {
     assert.deepEqual(cleanPlace(place), place);

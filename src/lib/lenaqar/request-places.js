@@ -17,13 +17,14 @@ const MIN_SEARCH_LENGTH = 2;
 
 /**
  * The areas offered as one-tap chips, in display order. Tokens audited against
- * the live catalog on 2026-11-19: five are cities, four are districts.
+ * the live catalog on 2026-11-19: five name cities, four districts.
  * `labelKey` is under `lenaqar.buyRequest.placeChips`.
  *
- * A chip with `preset` selects those places instead of its whole city (owner
- * 2026-12-07); each shows as its own chip the buyer can remove. District tokens
- * checked against the live catalog on 2026-12-07. Mostakbal City is not in
- * the catalog yet, so it goes as typed text: saved for the team, never a filter.
+ * A chip with `preset` selects those districts instead of its whole city (owner
+ * 2026-12-07); each shows as its own chip the buyer can remove, and turning the
+ * city chip off removes all of them. District tokens checked on 2026-12-07
+ * against the live catalog; `mostaqbal city` is not in it but is the spelling
+ * live projects and units carry (see guide-inventory-summary).
  */
 export const DEFAULT_REQUEST_PLACES = [
   {
@@ -43,7 +44,7 @@ export const DEFAULT_REQUEST_PLACES = [
       { city: "new cairo", district: "first settlement" },
       { city: "new cairo", district: "third settlement" },
       { city: "new cairo", district: "fifth settlement" },
-      { project: "مدينة المستقبل" },
+      { city: "new cairo", district: "mostaqbal city" },
       { city: "new cairo", district: "madinaty" },
     ],
   },
