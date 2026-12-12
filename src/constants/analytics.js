@@ -39,7 +39,6 @@ export const META_PIXEL = {
   // Lena Agent account has no access to. 846747935139647 is the LenaAI pixel, stays on lenaai.net.
   PIXEL_ID: '2373227956826089',
   SCRIPT_URL: 'https://connect.facebook.net/en_US/fbevents.js',
-  NOSCRIPT_BASE: 'https://www.facebook.com/tr',
   /**
    * Buyer-intent routes that fire ViewContent for Meta ads optimization.
    * Keep aligned with indexable landing pages in sitemap.ts.
@@ -66,12 +65,6 @@ export const META_PIXEL = {
 export const getMetaPixelId = () => META_PIXEL.PIXEL_ID;
 
 export const isMetaPixelEnabled = () => Boolean(getMetaPixelId());
-
-export const getMetaPixelNoscriptUrl = () => {
-  const id = getMetaPixelId();
-  if (!id) return null;
-  return `${META_PIXEL.NOSCRIPT_BASE}?id=${id}&ev=PageView&noscript=1`;
-};
 
 // Helper function to get GA script URL
 export const getGAScriptUrl = () => `${ANALYTICS.GTM_SCRIPT_URL}${ANALYTICS.MEASUREMENT_ID}`;

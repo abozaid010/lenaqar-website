@@ -7,11 +7,10 @@ import { defaultMetadata } from "./metadata";
 import OrganizationSchema from "@/components/schema/OrganizationSchema";
 import LocalBusinessSchema from "@/components/schema/LocalBusinessSchema";
 import WebSiteSchema from "@/components/schema/WebSiteSchema";
-import { getGAScriptUrl, getGAConfig } from '@/constants/analytics';
-import MetaPixelNoscript from "@/components/analytics/MetaPixelNoscript";
+import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
+import ConsentBanner from "@/components/analytics/ConsentBanner";
 import MetaPixelProvider from "@/components/analytics/MetaPixelProvider";
 import ClickTracker from "@/components/analytics/ClickTracker";
-import Script from "next/script";
 import { SITE } from "@/config/site";
 
 const montserrat = Montserrat({
@@ -69,33 +68,17 @@ export default function RootLayout({ children }) {
       className={`${montserrat.variable} ${quicksand.variable} ${cairoLogo.variable} ${cairo.className}`}
       dir={SITE.dir}
     >
-      <head>
-        <Script
-          src={getGAScriptUrl()}
-          strategy="afterInteractive"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){window.dataLayer.push(arguments);}
-            window.gtag = gtag;
-            gtag('js', new Date());
-            gtag('config', '${getGAConfig()}', {
-              page_location: window.location.href
-            });
-          `}
-        </Script>
-      </head>
       <body>
-        <MetaPixelNoscript />
         <OrganizationSchema />
         <LocalBusinessSchema />
         <WebSiteSchema />
         <I18nProvider initialLocal="ar">
           <Toaster position="top-center" reverseOrder={false} />
           <TanStackQueryProvider>
+            <GoogleAnalytics />
             <ClickTracker />
             <MetaPixelProvider>{children}</MetaPixelProvider>
+            <ConsentBanner />
           </TanStackQueryProvider>
         </I18nProvider>
       </body>

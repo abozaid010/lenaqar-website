@@ -8,6 +8,7 @@ import { SITE } from "@/config/site";
 import { LENAQAR_CONTACT } from "@/config/lenaqar-contact";
 import { buyerPageCtaHref, sellerCtaHref } from "@/lib/lenaqar/whatsapp";
 import { DOORS } from "@/lib/lenaqar/doors";
+import { openConsentSettings } from "@/lib/consent";
 import Image from "next/image";
 import { BRAND } from "@/config/brand";
 
@@ -173,6 +174,13 @@ export default function LenaqarFooter() {
               <Link href="/privacy" className="hover:text-white/80">
                 {translate("lenaqar.footer.privacy")}
               </Link>
+              <button
+                type="button"
+                onClick={openConsentSettings}
+                className="text-start hover:text-white/80"
+              >
+                {translate("lenaqar.consent.settings")}
+              </button>
             </nav>
             <p className="text-white/70 pt-2">{translate("lenaqar.footer.siblingLine")}</p>
             <p className="text-white/60 text-xs">{translate("lenaqar.footer.attribution")}</p>
