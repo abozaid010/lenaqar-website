@@ -10,6 +10,7 @@ const SECTIONS = [
   "owners",
   "guarantee",
   "data",
+  "cookies",
 ];
 
 export default function PrivacyPageContent() {
@@ -25,7 +26,7 @@ export default function PrivacyPageContent() {
       </p>
 
       {SECTIONS.map((section) => (
-        <section key={section} className="mt-10">
+        <section key={section} id={section} className="mt-10 scroll-mt-24">
           <h2 className="text-xl font-bold text-primary mb-3">
             {translate(`lenaqar.privacy.${section}Title`)}
           </h2>

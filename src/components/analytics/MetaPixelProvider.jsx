@@ -1,6 +1,8 @@
 'use client';
 
 import { META_PIXEL, isMetaPixelEnabled } from '@/constants/analytics';
+import { useConsent } from '@/hooks/useConsent';
+import { isTrackingAllowed } from '@/lib/consent';
 import {
   initMetaPixel,
   trackMetaPageView,
@@ -17,15 +19,17 @@ function pathnameMatchesViewContent(pathname) {
 
 export default function MetaPixelProvider({ children }) {
   const pathname = usePathname();
+  // Re-runs the effects when the visitor accepts, so the current page is counted.
+  const consent = useConsent();
   const lastTrackedPath = useRef(null);
 
   useEffect(() => {
-    if (!isMetaPixelEnabled()) return;
+    if (!isMetaPixelEnabled() || !isTrackingAllowed()) return;
     initMetaPixel();
-  }, []);
+  }, [consent]);
 
   useEffect(() => {
-    if (!isMetaPixelEnabled() || !pathname) return;
+    if (!isMetaPixelEnabled() || !isTrackingAllowed() || !pathname) return;
     if (lastTrackedPath.current === pathname) return;
     lastTrackedPath.current = pathname;
 
@@ -34,7 +38,7 @@ export default function MetaPixelProvider({ children }) {
     if (pathnameMatchesViewContent(pathname)) {
       trackMetaViewContent({ content_name: pathname });
     }
-  }, [pathname]);
+  }, [pathname, consent]);
 
   return children;
 }

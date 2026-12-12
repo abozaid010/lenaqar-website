@@ -9,6 +9,7 @@ import {
   trackMetaLead,
 } from "@/lib/meta-pixel";
 import { getPageType, sanitizeParams } from "@/lib/analytics-utils";
+import { isTrackingAllowed } from "@/lib/consent";
 
 const digits = (value) => String(value || "").replace(/\D/g, "");
 
@@ -20,7 +21,7 @@ export const OWN_WHATSAPP = {
 
 const DEBUG = process.env.NEXT_PUBLIC_ANALYTICS_DEBUG === "1";
 
-// Used only if a click happens before layout.jsx has defined window.gtag.
+// Used only if a click happens before GoogleAnalytics.jsx has defined window.gtag.
 function queuedGtag() {
   // eslint-disable-next-line prefer-rest-params
   (window.dataLayer = window.dataLayer || []).push(arguments);
@@ -29,6 +30,8 @@ function queuedGtag() {
 /** Send one GA4 event. Adds page_type + page_location, strips PII keys. */
 export function trackGa(name, params = {}) {
   if (typeof window === "undefined" || !name) return;
+  // Dropped, not queued: a later "accept" must not send what happened before it.
+  if (!isTrackingAllowed()) return;
   const payload = {
     ...sanitizeParams(params),
     page_type: getPageType(window.location.pathname),

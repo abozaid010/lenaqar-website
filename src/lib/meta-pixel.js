@@ -5,8 +5,12 @@ import {
   getMetaPixelId,
   isMetaPixelEnabled,
 } from '@/constants/analytics';
+import { isTrackingAllowed } from '@/lib/consent';
 
 const INIT_FLAG = '__lenaMetaPixelInitialized';
+
+/** Pixel configured and tracking allowed for this visitor (see src/lib/consent.js). */
+const canTrack = () => isMetaPixelEnabled() && isTrackingAllowed();
 
 function runFbq(...args) {
   if (typeof window === 'undefined' || typeof window.fbq !== 'function') return;
@@ -18,7 +22,7 @@ function runFbq(...args) {
  * Load Meta Pixel base script once (client-only). Safe to call multiple times.
  */
 export function initMetaPixel() {
-  if (typeof window === 'undefined' || !isMetaPixelEnabled()) {
+  if (typeof window === 'undefined' || !canTrack()) {
     return Promise.resolve();
   }
 
@@ -60,37 +64,37 @@ export function initMetaPixel() {
 }
 
 export async function trackMetaPageView() {
-  if (!isMetaPixelEnabled()) return;
+  if (!canTrack()) return;
   await initMetaPixel();
   runFbq('track', META_PIXEL.EVENTS.PAGE_VIEW);
 }
 
 export async function trackMetaViewContent(params = {}) {
-  if (!isMetaPixelEnabled()) return;
+  if (!canTrack()) return;
   await initMetaPixel();
   runFbq('track', META_PIXEL.EVENTS.VIEW_CONTENT, params);
 }
 
 export async function trackMetaContact(params = {}) {
-  if (!isMetaPixelEnabled()) return;
+  if (!canTrack()) return;
   await initMetaPixel();
   runFbq('track', META_PIXEL.EVENTS.CONTACT, params);
 }
 
 export async function trackMetaLead(params = {}) {
-  if (!isMetaPixelEnabled()) return;
+  if (!canTrack()) return;
   await initMetaPixel();
   runFbq('track', META_PIXEL.EVENTS.LEAD, params);
 }
 
 export async function trackMetaCustom(name, params = {}) {
-  if (!isMetaPixelEnabled()) return;
+  if (!canTrack()) return;
   await initMetaPixel();
   runFbq('trackCustom', name, params);
 }
 
 export async function trackMetaCompleteRegistration(params = {}) {
-  if (!isMetaPixelEnabled()) return;
+  if (!canTrack()) return;
   await initMetaPixel();
   runFbq('track', META_PIXEL.EVENTS.COMPLETE_REGISTRATION, params);
 }
