@@ -1,12 +1,10 @@
 /**
  * Tracking consent (Google Analytics + Meta Pixel).
  *
- * Visitors in Europe and the UK are asked first: nothing loads and no event is sent or
- * queued until they accept. Everyone else keeps the behaviour from before this file.
- *
- * Where the visitor is comes from the device time zone, because pages are served from a
- * shared cache and the server sends no country. An unreadable time zone counts as
- * Europe, so a doubt never turns into tracking without consent.
+ * Every visitor is asked first, and nothing loads or is sent until they accept. The one
+ * exception is a visitor who is clearly in Egypt: the device clock AND the internet
+ * address both say so. One signal alone is not enough, because a phone in Europe can be
+ * left on Cairo time. Any doubt (no answer, error, slow network) means we ask.
  */
 
 export const CONSENT = Object.freeze({ GRANTED: "granted", DENIED: "denied" });
@@ -14,6 +12,8 @@ export const CONSENT = Object.freeze({ GRANTED: "granted", DENIED: "denied" });
 /** What the UI shows. SERVER = not known yet (server HTML and hydration). */
 export const CONSENT_STATE = Object.freeze({
   SERVER: "server",
+  /** Cairo clock; waiting for the internet address check. Nothing is loaded or sent. */
+  CHECKING: "checking",
   NOT_REQUIRED: "not_required",
   ASK: "ask",
   GRANTED: CONSENT.GRANTED,
@@ -26,29 +26,11 @@ export const CONSENT_VERSION = 1;
 /** An answer is asked again after six months. */
 export const CONSENT_MAX_AGE_MS = 182 * 24 * 60 * 60 * 1000;
 
-/** EU / EEA / UK places whose time zone name does not start with "Europe/". */
-const EXTRA_CONSENT_ZONES = new Set([
-  "Africa/Ceuta",
-  "America/Cayenne",
-  "America/Guadeloupe",
-  "America/Marigot",
-  "America/Martinique",
-  "Arctic/Longyearbyen",
-  "Asia/Famagusta",
-  "Asia/Nicosia",
-  "Atlantic/Azores",
-  "Atlantic/Canary",
-  "Atlantic/Madeira",
-  "Atlantic/Reykjavik",
-  "Indian/Mayotte",
-  "Indian/Reunion",
-]);
+const REGION_URL = "/api/region";
+const REGION_TIMEOUT_MS = 4000;
+const MAX_WAITING = 50;
 
-export function zoneNeedsConsent(timeZone) {
-  const zone = typeof timeZone === "string" ? timeZone.trim() : "";
-  if (!zone) return true;
-  return zone.startsWith("Europe/") || EXTRA_CONSENT_ZONES.has(zone);
-}
+export const isEgyptTimeZone = (timeZone) => timeZone === "Africa/Cairo" || timeZone === "Egypt";
 
 /** A stored answer → "granted" | "denied", or "" when missing, old or unreadable. */
 export function parseStoredConsent(raw, now = Date.now()) {
@@ -64,9 +46,15 @@ export function parseStoredConsent(raw, now = Date.now()) {
   }
 }
 
-// The answer for this page view: covers private mode, where storage can throw.
+// Used only when storage cannot be written (private mode): the answer for this page view.
 let memoryAnswer = "";
+/** true / false once the internet address was checked, null before. */
+let addressInEgypt = null;
+let regionCheck = null;
+/** Events that happened while CHECKING. Kept in memory, sent or dropped when it ends. */
+let waiting = [];
 const listeners = new Set();
+const notify = () => listeners.forEach((listener) => listener());
 
 function deviceTimeZone() {
   try {
@@ -76,7 +64,9 @@ function deviceTimeZone() {
   }
 }
 
+// Read on every call, so an answer given in another tab counts here at once.
 function readAnswer() {
+  // Set only when the newest answer could not be saved, so it beats an older saved one.
   if (memoryAnswer) return memoryAnswer;
   try {
     return parseStoredConsent(window.localStorage.getItem(CONSENT_STORAGE_KEY));
@@ -87,37 +77,88 @@ function readAnswer() {
 
 export function getConsentState() {
   if (typeof window === "undefined") return CONSENT_STATE.SERVER;
-  // A saved "no" is respected everywhere, also after the visitor leaves Europe.
   const answer = readAnswer();
   if (answer) return answer;
-  return zoneNeedsConsent(deviceTimeZone()) ? CONSENT_STATE.ASK : CONSENT_STATE.NOT_REQUIRED;
+  if (!isEgyptTimeZone(deviceTimeZone())) return CONSENT_STATE.ASK;
+  if (addressInEgypt === null) return CONSENT_STATE.CHECKING;
+  return addressInEgypt ? CONSENT_STATE.NOT_REQUIRED : CONSENT_STATE.ASK;
 }
 
 export const getServerConsentState = () => CONSENT_STATE.SERVER;
 
-/** The single gate every tracker checks before it loads or sends anything. */
 export function isTrackingAllowed() {
   const state = getConsentState();
   return state === CONSENT_STATE.GRANTED || state === CONSENT_STATE.NOT_REQUIRED;
 }
 
+/**
+ * The single gate every tracker goes through: run `send` now when tracking is allowed,
+ * hold it while the address is being checked, drop it otherwise. Dropped means dropped:
+ * a later "accept" never sends what happened before it.
+ */
+export function whenTrackingAllowed(send) {
+  if (isTrackingAllowed()) send();
+  else if (getConsentState() === CONSENT_STATE.CHECKING && waiting.length < MAX_WAITING) {
+    waiting.push(send);
+  }
+}
+
+async function fetchAddressInEgypt() {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REGION_TIMEOUT_MS);
+  try {
+    const response = await fetch(REGION_URL, { cache: "no-store", signal: controller.signal });
+    return response.ok && (await response.json())?.egypt === true;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Check the internet address, once per page load and only when it can change the result. */
+export function checkRegion() {
+  if (getConsentState() !== CONSENT_STATE.CHECKING) return Promise.resolve();
+  regionCheck ??= fetchAddressInEgypt().then((inEgypt) => {
+    addressInEgypt = inEgypt;
+    const held = waiting;
+    waiting = [];
+    if (isTrackingAllowed()) held.forEach((send) => send());
+    notify();
+  });
+  return regionCheck;
+}
+
+/** Calls `listener` when the answer changes, in this tab or in another one. */
 export function subscribeConsent(listener) {
+  const onStorage = (event) => {
+    // key is null when the whole storage was cleared
+    if (event.key === null || event.key === CONSENT_STORAGE_KEY) listener();
+  };
   listeners.add(listener);
-  return () => listeners.delete(listener);
+  window.addEventListener("storage", onStorage);
+  // A page restored by the back button got no storage events while it was frozen.
+  window.addEventListener("pageshow", listener);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("storage", onStorage);
+    window.removeEventListener("pageshow", listener);
+  };
 }
 
 export function saveConsent(value) {
   if (typeof window === "undefined" || !Object.values(CONSENT).includes(value)) return;
-  memoryAnswer = value;
+  waiting = [];
+  memoryAnswer = "";
   try {
     window.localStorage.setItem(
       CONSENT_STORAGE_KEY,
       JSON.stringify({ value, version: CONSENT_VERSION, at: Date.now() })
     );
   } catch {
-    // private mode / quota: the answer holds for this page view
+    memoryAnswer = value;
   }
-  listeners.forEach((listener) => listener());
+  notify();
 }
 
 const TRACKER_COOKIE = /^(_ga|_gid|_gat|_gcl|_fbp|_fbc)/;

@@ -5,12 +5,9 @@ import {
   getMetaPixelId,
   isMetaPixelEnabled,
 } from '@/constants/analytics';
-import { isTrackingAllowed } from '@/lib/consent';
+import { isTrackingAllowed, whenTrackingAllowed } from '@/lib/consent';
 
 const INIT_FLAG = '__lenaMetaPixelInitialized';
-
-/** Pixel configured and tracking allowed for this visitor (see src/lib/consent.js). */
-const canTrack = () => isMetaPixelEnabled() && isTrackingAllowed();
 
 function runFbq(...args) {
   if (typeof window === 'undefined' || typeof window.fbq !== 'function') return;
@@ -22,7 +19,7 @@ function runFbq(...args) {
  * Load Meta Pixel base script once (client-only). Safe to call multiple times.
  */
 export function initMetaPixel() {
-  if (typeof window === 'undefined' || !canTrack()) {
+  if (typeof window === 'undefined' || !isMetaPixelEnabled() || !isTrackingAllowed()) {
     return Promise.resolve();
   }
 
@@ -63,38 +60,40 @@ export function initMetaPixel() {
   return window[INIT_FLAG];
 }
 
-export async function trackMetaPageView() {
-  if (!canTrack()) return;
-  await initMetaPixel();
-  runFbq('track', META_PIXEL.EVENTS.PAGE_VIEW);
+/** Every pixel event goes through here, and so through the consent gate. */
+function send(...args) {
+  if (!isMetaPixelEnabled()) return;
+  whenTrackingAllowed(() => {
+    initMetaPixel();
+    runFbq(...args);
+  });
 }
 
-export async function trackMetaViewContent(params = {}) {
-  if (!canTrack()) return;
-  await initMetaPixel();
-  runFbq('track', META_PIXEL.EVENTS.VIEW_CONTENT, params);
+/** Silence or wake a pixel that is already on the page. */
+export function setMetaPixelConsent(allowed) {
+  runFbq('consent', allowed ? 'grant' : 'revoke');
 }
 
-export async function trackMetaContact(params = {}) {
-  if (!canTrack()) return;
-  await initMetaPixel();
-  runFbq('track', META_PIXEL.EVENTS.CONTACT, params);
+export function trackMetaPageView() {
+  send('track', META_PIXEL.EVENTS.PAGE_VIEW);
 }
 
-export async function trackMetaLead(params = {}) {
-  if (!canTrack()) return;
-  await initMetaPixel();
-  runFbq('track', META_PIXEL.EVENTS.LEAD, params);
+export function trackMetaViewContent(params = {}) {
+  send('track', META_PIXEL.EVENTS.VIEW_CONTENT, params);
 }
 
-export async function trackMetaCustom(name, params = {}) {
-  if (!canTrack()) return;
-  await initMetaPixel();
-  runFbq('trackCustom', name, params);
+export function trackMetaContact(params = {}) {
+  send('track', META_PIXEL.EVENTS.CONTACT, params);
 }
 
-export async function trackMetaCompleteRegistration(params = {}) {
-  if (!canTrack()) return;
-  await initMetaPixel();
-  runFbq('track', META_PIXEL.EVENTS.COMPLETE_REGISTRATION, params);
+export function trackMetaLead(params = {}) {
+  send('track', META_PIXEL.EVENTS.LEAD, params);
+}
+
+export function trackMetaCustom(name, params = {}) {
+  send('trackCustom', name, params);
+}
+
+export function trackMetaCompleteRegistration(params = {}) {
+  send('track', META_PIXEL.EVENTS.COMPLETE_REGISTRATION, params);
 }

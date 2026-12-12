@@ -1,6 +1,6 @@
 "use client";
 
-import { ANALYTICS } from "@/constants/analytics";
+import { ANALYTICS, getGAConfig } from "@/constants/analytics";
 import { LENAQAR_CONTACT } from "@/config/lenaqar-contact";
 import {
   trackMetaCompleteRegistration,
@@ -9,7 +9,7 @@ import {
   trackMetaLead,
 } from "@/lib/meta-pixel";
 import { getPageType, sanitizeParams } from "@/lib/analytics-utils";
-import { isTrackingAllowed } from "@/lib/consent";
+import { whenTrackingAllowed } from "@/lib/consent";
 
 const digits = (value) => String(value || "").replace(/\D/g, "");
 
@@ -21,24 +21,40 @@ export const OWN_WHATSAPP = {
 
 const DEBUG = process.env.NEXT_PUBLIC_ANALYTICS_DEBUG === "1";
 
-// Used only if a click happens before GoogleAnalytics.jsx has defined window.gtag.
-function queuedGtag() {
-  // eslint-disable-next-line prefer-rest-params
-  (window.dataLayer = window.dataLayer || []).push(arguments);
+/**
+ * Define window.gtag and configure the property, once. It runs before the first event, so
+ * no event can enter the queue ahead of its configuration. gtag.js itself is loaded by
+ * components/analytics/GoogleAnalytics.jsx.
+ */
+export function initGoogleAnalytics() {
+  if (typeof window.gtag === "function") return;
+  window.dataLayer = window.dataLayer || [];
+  // gtag.js needs the real `arguments` object, not an array.
+  window.gtag = function gtag() {
+    window.dataLayer.push(arguments);
+  };
+  window.gtag("js", new Date());
+  window.gtag("config", getGAConfig(), { page_location: window.location.href });
+}
+
+/** Google's own off switch, for a gtag.js that is already on the page. */
+export function setGoogleAnalyticsConsent(allowed) {
+  window[`ga-disable-${getGAConfig()}`] = !allowed;
 }
 
 /** Send one GA4 event. Adds page_type + page_location, strips PII keys. */
 export function trackGa(name, params = {}) {
   if (typeof window === "undefined" || !name) return;
-  // Dropped, not queued: a later "accept" must not send what happened before it.
-  if (!isTrackingAllowed()) return;
   const payload = {
     ...sanitizeParams(params),
     page_type: getPageType(window.location.pathname),
     page_location: window.location.href,
   };
   if (DEBUG) console.info("[analytics:ga]", name, payload);
-  (typeof window.gtag === "function" ? window.gtag : queuedGtag)("event", name, payload);
+  whenTrackingAllowed(() => {
+    initGoogleAnalytics();
+    window.gtag("event", name, payload);
+  });
 }
 
 export function trackWhatsAppClick({

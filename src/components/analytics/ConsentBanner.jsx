@@ -8,11 +8,13 @@ import { useI18n } from "@/hooks/useI18n";
 import {
   CONSENT,
   CONSENT_STATE,
+  checkRegion,
   clearTrackerCookies,
-  isTrackingAllowed,
   onOpenConsentSettings,
   saveConsent,
 } from "@/lib/consent";
+import { setGoogleAnalyticsConsent } from "@/lib/analytics";
+import { setMetaPixelConsent } from "@/lib/meta-pixel";
 
 /**
  * Asks before Google Analytics and the Meta Pixel load. Accept and reject have the same
@@ -26,17 +28,26 @@ export default function ConsentBanner() {
 
   useEffect(() => onOpenConsentSettings(() => setReopened(true)), []);
 
+  useEffect(() => {
+    if (state === CONSENT_STATE.CHECKING) checkRegion();
+    // Also runs when the answer came from another tab: trackers already on this page are
+    // silenced in place, so a half-filled form is not lost to a reload.
+    if (state === CONSENT_STATE.DENIED || state === CONSENT_STATE.ASK) {
+      setGoogleAnalyticsConsent(false);
+      setMetaPixelConsent(false);
+      clearTrackerCookies();
+    }
+    if (state === CONSENT_STATE.GRANTED || state === CONSENT_STATE.NOT_REQUIRED) {
+      setGoogleAnalyticsConsent(true);
+      setMetaPixelConsent(true);
+    }
+  }, [state]);
+
   if (state !== CONSENT_STATE.ASK && !reopened) return null;
 
   const answer = (value) => {
-    const wasTracking = isTrackingAllowed();
     saveConsent(value);
     setReopened(false);
-    if (value === CONSENT.DENIED) {
-      clearTrackerCookies();
-      // Scripts that already run can only be stopped by a fresh page.
-      if (wasTracking) window.location.reload();
-    }
   };
 
   const buttonClass = actionButtonClass({ variant: "secondary", className: "w-full" });
