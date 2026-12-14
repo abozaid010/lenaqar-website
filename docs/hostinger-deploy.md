@@ -18,7 +18,7 @@ Moved from Vercel on 2026-11-28 (Vercel returned `402 DEPLOYMENT_DISABLED`).
 ## Deploy
 Merging to `main` is enough. GitHub runs nothing (0 billed minutes): the server's `lenaai-deployer.timer` looks at
 `main` every minute (code and runbook: LenaAI-Agent `ops/deploy/`), takes the source with a read-only key and runs
-`.deploy/hostinger-lenaqar-deploy.sh`: build on the VPS under
+`.deploy/hostinger-lenaqar-deploy.sh`: build on the VPS → take
 `/opt/lenaai/.deploy.lock` → start the inactive color → `/api/version` must report the SHA →
 `/api/ready` must answer 200 (the color holds the full opportunity catalogue, ~35 s walk) →
 switch the upstream → check through nginx → stop the old color → keep 3 images.

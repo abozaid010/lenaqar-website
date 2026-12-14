@@ -29,34 +29,34 @@ compose() { # compose <color> <image> <args...>
     docker compose -p "lenaqar-$c" -f "$COMPOSE" "$@"
 }
 
-# Same lock as the lenaai deploys: one docker build at a time on this 2-vCPU box.
-# the deployer already holds it; by hand, this script takes it itself.
-if [ "${DEPLOY_LOCK_HELD:-0}" != 1 ]; then
-  exec 9>"$ROOT/.deploy.lock"
-  if ! flock -w 900 9; then
-    echo "Another deploy holds $ROOT/.deploy.lock"
-    exit 1
-  fi
-fi
-
 [ -f "$ENV_FILE" ] || { echo "Missing $ENV_FILE" >&2; exit 1; }
 [ -d "$SRC" ] || { echo "Missing source $SRC" >&2; exit 1; }
 install -m 644 "$SRC/.deploy/docker-compose.lenaqar.yml" "$COMPOSE"
+IMAGE="lenaqar-web:$TAG"
+
+# ---- 1. build (env file is a BuildKit secret: never stored in a layer) ----
+# dockerbuild.slice: builds get the CPU the live apps leave, and a memory limit (LenaAI-Agent ops/deploy/systemd).
+echo "==> docker build $IMAGE"
+DOCKER_BUILDKIT=1 docker build --cgroup-parent dockerbuild.slice \
+  --secret id=env,src="$ENV_FILE" \
+  --build-arg GIT_SHA="$GIT_SHA" \
+  --build-arg BUILT_AT="$(date -u +%FT%TZ)" \
+  -t "$IMAGE" "$SRC"
+
+# One roll at a time: every deploy script reads the live color, switches nginx and stops a color. The build runs before
+# the lock, so two repos can build side by side. Read the live color only after this line.
+echo "==> wait for the deploy lock"
+exec 9>"$ROOT/.deploy.lock"
+if ! flock -w 900 9; then
+  echo "Another deploy holds $ROOT/.deploy.lock"
+  exit 1
+fi
 
 ACTIVE="$(tr -d '[:space:]' <"$STATE" 2>/dev/null || true)"
 case "$ACTIVE" in blue|green) ;; *) ACTIVE="" ;; esac
 INACTIVE="$(other_color "${ACTIVE:-green}")"
 PORT="$(port_of "$INACTIVE")"
-IMAGE="lenaqar-web:$TAG"
 echo "Active=${ACTIVE:-none}  ->  deploying $IMAGE to $INACTIVE (:$PORT)"
-
-# ---- 1. build (env file is a BuildKit secret: never stored in a layer) ----
-echo "==> docker build $IMAGE"
-DOCKER_BUILDKIT=1 docker build \
-  --secret id=env,src="$ENV_FILE" \
-  --build-arg GIT_SHA="$GIT_SHA" \
-  --build-arg BUILT_AT="$(date -u +%FT%TZ)" \
-  -t "$IMAGE" "$SRC"
 
 # ---- 2. start inactive color ----
 echo "==> start lenaqar-web-$INACTIVE"
