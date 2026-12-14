@@ -1,9 +1,10 @@
 name: SEO Audit
 
-# On PRs that are ready for review: GitHub bills every run, and a merge to main repeats what its PR already checked.
+# On releases (PRs into main that are ready for review): GitHub bills every run. A PR into develop runs the same
+# commands on the Mac.
 on:
   pull_request:
-    branches: [main, master, develop]
+    branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]
     paths-ignore: ["docs/**", "**/*.md", ".deploy/**"]
 

@@ -1,29 +1,13 @@
-# LenaQar marketplace — production image for the Hostinger VPS.
-# Multi-stage standalone build: deps -> build -> slim runner.
-#
-# Env at BUILD time: pass the production env file as a BuildKit secret so
-# NEXT_PUBLIC_* are inlined and prerendered pages can call the backend,
-# without any value landing in an image layer:
-#   docker build --secret id=env,src=/opt/lenaai/secrets/lenaqar.env \
-#     --build-arg GIT_SHA=<sha> -t lenaqar-web:<tag> .
-# Env at RUN time: compose `env_file:` (server-only values such as X_API_KEY).
-
-FROM node:20-bookworm-slim AS deps
+# Production image of lenaqar.com. It compiles nothing: GitHub builds the site (.github/workflows/deploy-hostinger.yml)
+# and sends this file with the finished package (app/); the VPS only copies the package onto this base.
+# Env at RUN time: compose `env_file:` (server-only values such as X_API_KEY). None of it is in the package.
+FROM node:20-bookworm-slim
 WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci --ignore-scripts=false --include=optional
-
-FROM node:20-bookworm-slim AS build
-WORKDIR /app
-ENV NEXT_TELEMETRY_DISABLED=1
-COPY --from=deps /app/node_modules ./node_modules
-COPY . .
-# `next build` loads .env.production; it exists only for this RUN step.
-RUN --mount=type=secret,id=env,target=/app/.env.production \
-    npm run build
-
-FROM node:20-bookworm-slim AS runner
-WORKDIR /app
+COPY --chown=node:node app/ ./
+# Catalogue snapshots (src/lib/lenaqar/snapshot-store.js). Compose mounts the
+# shared `lenaqar-cache` volume here; created owned by node so the empty
+# volume inherits a writable directory.
+RUN mkdir -p /app/.lenaqar-cache && chown node:node /app/.lenaqar-cache
 ARG GIT_SHA=unknown
 ARG BUILT_AT=unknown
 ENV NODE_ENV=production \
@@ -34,15 +18,6 @@ ENV NODE_ENV=production \
     LENAQAR_CACHE_DIR=/app/.lenaqar-cache \
     GIT_SHA=$GIT_SHA \
     BUILT_AT=$BUILT_AT
-COPY --from=build --chown=node:node /app/.next/standalone ./
-COPY --from=build --chown=node:node /app/.next/static ./.next/static
-COPY --from=build --chown=node:node /app/public ./public
-# Guides + project snapshot are read from process.cwd() at runtime.
-COPY --from=build --chown=node:node /app/content ./content
-# Catalogue snapshots (src/lib/lenaqar/snapshot-store.js). Compose mounts the
-# shared `lenaqar-cache` volume here; created owned by node so the empty
-# volume inherits a writable directory.
-RUN mkdir -p /app/.lenaqar-cache && chown node:node /app/.lenaqar-cache
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \

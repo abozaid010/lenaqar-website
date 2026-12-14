@@ -7,7 +7,7 @@
     "dev": "NODE_OPTIONS='--max-old-space-size=4096 --no-deprecation' next dev --turbopack",
     "dev:trace-deprecations": "NODE_OPTIONS='--trace-deprecation' next dev",
     "prebuild": "npm rebuild lightningcss",
-    "build": "NODE_OPTIONS='--max-old-space-size=1536' next build",
+    "build": "next build",
     "start": "NODE_OPTIONS='--max-old-space-size=512' next start",
     "lint": "eslint .",
     "lint:seo": "node scripts/check-seo.js",

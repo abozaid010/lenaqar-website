@@ -86,7 +86,7 @@ Never edit in `workspace/lenaqar`: it stays on a clean `main`.
 git -C ../lenaqar fetch origin
 git -C ../lenaqar worktree add ../lenaqar-<task> -b <type>/<task> origin/develop
 cd ../lenaqar-<task>
-ln -s ../lenaqar/.env .env && ln -s ../lenaqar/.env.local .env.local && ln -s ../lenaqar/node_modules node_modules
+ln -s ../lenaqar/.env .env && ln -s ../lenaqar/.env.local .env.local && cp -cR ../lenaqar/node_modules node_modules  # a symlink breaks the Turbopack build
 ```
 A worktree's own dev server uses a free port (`npm run dev -- -p 3002`; the CRM dev server holds :3000). Unfinished work → push + draft PR.
 After the PR merges: `git -C ../lenaqar worktree remove ../lenaqar-<task> && git -C ../lenaqar branch -d <type>/<task>`.

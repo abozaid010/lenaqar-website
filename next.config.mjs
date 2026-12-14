@@ -10,9 +10,6 @@ const nextConfig = {
   // Self-contained server bundle for the Docker image on the Hostinger VPS.
   output: "standalone",
   experimental: {
-    // Production builds run on the shared 2-vCPU VPS: one worker keeps the
-    // build's memory low. Local `next dev` uses all CPUs.
-    ...(process.env.NODE_ENV === "development" ? {} : { cpus: 1 }),
     serverActions: {
       // Body size limit for server actions (matches max image upload size in src/config/imageUpload.js)
       bodySizeLimit: '10mb',

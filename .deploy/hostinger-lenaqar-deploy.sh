@@ -1,25 +1,48 @@
 #!/usr/bin/env bash
-# Runs ON the Hostinger VPS (started by the deployer, LenaAI-Agent ops/deploy, or by hand). Blue/green roll for lenaqar.com:
-#   1. build lenaqar-web:<TAG> from /opt/lenaai/src/lenaqar
+# Runs ON the Hostinger VPS. Blue/green roll of lenaqar.com; no other app is touched.
+#   TAG=<date>-<sha> bash hostinger-lenaqar-deploy.sh     inside the release folder GitHub uploaded
+#                                                         (.github/workflows/deploy-hostinger.yml)
+#   /opt/lenaai/deployer/lenaqar-deploy.sh rollback       back to the image that was live before
+# Steps:
+#   1. copy the finished package into lenaqar-web:<TAG> (nothing is compiled on this server)
 #   2. start the INACTIVE color (blue=127.0.0.1:3010, green=127.0.0.1:3011)
-#   3. health-check /api/version (must report GIT_SHA), wait for /api/ready
-#      (catalogue loaded), switch the nginx upstream,
-#      verify through nginx, stop the old color, keep the last 3 images
-# It never touches the lenaai containers, their active_color or switch-traffic.sh.
-# If any check fails before the switch, the live color is untouched.
+#   3. health-check /api/version (must report the sha), wait for /api/ready (catalogue loaded), switch the nginx
+#      upstream, verify through nginx, stop the old color
+# If a check fails, the version that was live keeps running. Telegram gets the result.
 set -Eeuo pipefail
 
 ROOT=/opt/lenaai
-SRC="$ROOT/src/lenaqar"
-TAG="${TAG:?TAG is required, e.g. TAG=202611281200-abc1234}"
-GIT_SHA="${GIT_SHA:?GIT_SHA is required (full or short commit sha)}"
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ENV_FILE="$ROOT/secrets/lenaqar.env"
 COMPOSE="$ROOT/compose/docker-compose.lenaqar.yml"
 STATE="$ROOT/lenaqar_active_color"
+PREVIOUS="$ROOT/releases/lenaqar.previous"
 UPSTREAM=/etc/nginx/conf.d/lenaqar_upstream.conf
 SITE=/etc/nginx/sites-enabled/lenaqar
 CERT=/etc/letsencrypt/live/lenaqar.com/fullchain.pem
-KEEP="${KEEP:-3}"
+MIN_DISK_MB=3000
+
+if [ "${1:-}" = rollback ]; then
+  IMAGE="$(cat "$PREVIOUS" 2>/dev/null)" || { echo "ERROR no earlier image is recorded"; exit 1; }
+  TAG="${IMAGE#*:}"
+else
+  TAG="${TAG:?TAG is required, e.g. TAG=202611281200-abc1234}"
+  IMAGE="lenaqar-web:$TAG"
+fi
+GIT_SHA="${TAG##*-}"
+
+finish() {
+  local code=$? state=LIVE
+  [ "$code" = 0 ] || state=FAILED
+  # A version that did not go live must not keep its memory.
+  if [ "$code" != 0 ] && [ -n "${INACTIVE:-}" ] && [ "$(cat "$STATE" 2>/dev/null)" != "$INACTIVE" ]; then
+    docker stop "lenaqar-web-$INACTIVE" >/dev/null 2>&1 || true
+  fi
+  case "$HERE" in "$ROOT"/incoming/*) rm -rf "$HERE" ;; esac
+  PYTHONPATH="$ROOT/monitoring" python3 -c 'import sys; from perf_common import send_telegram; send_telegram(sys.argv[1])' \
+    "[deploy] $state lenaqar-website $GIT_SHA (production)" || echo "WARN: Telegram message not sent"
+}
+trap finish EXIT
 
 port_of() { case "$1" in blue) echo 3010 ;; green) echo 3011 ;; *) return 1 ;; esac; }
 other_color() { case "$1" in blue) echo green ;; *) echo blue ;; esac; }
@@ -29,33 +52,28 @@ compose() { # compose <color> <image> <args...>
     docker compose -p "lenaqar-$c" -f "$COMPOSE" "$@"
 }
 
-[ -f "$ENV_FILE" ] || { echo "Missing $ENV_FILE" >&2; exit 1; }
-[ -d "$SRC" ] || { echo "Missing source $SRC" >&2; exit 1; }
-install -m 644 "$SRC/.deploy/docker-compose.lenaqar.yml" "$COMPOSE"
-IMAGE="lenaqar-web:$TAG"
+[ -f "$ENV_FILE" ] || { echo "ERROR missing $ENV_FILE"; exit 1; }
+disk_mb="$(df -Pm "$ROOT" | awk 'NR==2 {print $4}')"
+[ "$disk_mb" -ge "$MIN_DISK_MB" ] || { echo "ERROR only $disk_mb MB of disk free, a deploy needs $MIN_DISK_MB"; exit 1; }
 
-# ---- 1. build (env file is a BuildKit secret: never stored in a layer) ----
-# dockerbuild.slice: builds get the CPU the live apps leave, and a memory limit (LenaAI-Agent ops/deploy/systemd).
-echo "==> docker build $IMAGE"
-DOCKER_BUILDKIT=1 docker build --cgroup-parent dockerbuild.slice \
-  --secret id=env,src="$ENV_FILE" \
-  --build-arg GIT_SHA="$GIT_SHA" \
-  --build-arg BUILT_AT="$(date -u +%FT%TZ)" \
-  -t "$IMAGE" "$SRC"
+# ---- 1. package ----
+if [ "${1:-}" != rollback ]; then
+  install -m 644 "$HERE/docker-compose.lenaqar.yml" "$COMPOSE"
+  echo "==> package $IMAGE"
+  docker build --cgroup-parent dockerbuild.slice --build-arg GIT_SHA="$GIT_SHA" \
+    --build-arg BUILT_AT="$(date -u +%FT%TZ)" -t "$IMAGE" "$HERE"
+fi
 
-# One roll at a time: every deploy script reads the live color, switches nginx and stops a color. The build runs before
-# the lock, so two repos can build side by side. Read the live color only after this line.
+# One roll at a time, the other apps included: every roll rewrites nginx. Read the live color only after this line.
 echo "==> wait for the deploy lock"
 exec 9>"$ROOT/.deploy.lock"
-if ! flock -w 900 9; then
-  echo "Another deploy holds $ROOT/.deploy.lock"
-  exit 1
-fi
+flock -w 900 9 || { echo "ERROR another deploy holds $ROOT/.deploy.lock"; exit 1; }
 
 ACTIVE="$(tr -d '[:space:]' <"$STATE" 2>/dev/null || true)"
 case "$ACTIVE" in blue|green) ;; *) ACTIVE="" ;; esac
 INACTIVE="$(other_color "${ACTIVE:-green}")"
 PORT="$(port_of "$INACTIVE")"
+OLD_IMAGE="$(docker inspect -f '{{.Config.Image}}' "lenaqar-web-${ACTIVE:-none}" 2>/dev/null || true)"
 echo "Active=${ACTIVE:-none}  ->  deploying $IMAGE to $INACTIVE (:$PORT)"
 
 # ---- 2. start inactive color ----
@@ -141,21 +159,18 @@ if [ -e "$SITE" ]; then
   echo "post-switch check OK through nginx"
 fi
 echo "$INACTIVE" >"$STATE"
+if [ -n "$OLD_IMAGE" ] && [ "$OLD_IMAGE" != "$IMAGE" ]; then
+  mkdir -p "$ROOT/releases"
+  echo "$OLD_IMAGE" >"$PREVIOUS"
+fi
 
-# ---- 5. stop old color (rollback: start it again + rerun with the old TAG, or
-#      write the old port into $UPSTREAM and reload nginx) ----
+# ---- 5. stop the old color ----
 if [ -n "$ACTIVE" ]; then
   echo "==> stop old color $ACTIVE"
   compose "$ACTIVE" "unused" stop || true
 fi
 
-# ---- 6. keep the newest $KEEP lenaqar-web builds plus any image a container uses ----
-in_use="$(docker ps -a --format '{{.Image}}' | sort -u)"
-docker images lenaqar-web --format '{{.Repository}}:{{.Tag}}' \
-  | { grep -vE ':(local|latest|<none>)$' || true; } \
-  | tail -n +"$((KEEP + 1))" \
-  | while read -r img; do
-      grep -qxF "$img" <<<"$in_use" || { echo "remove $img"; docker rmi "$img" >/dev/null || true; }
-    done
-docker image prune -f >/dev/null || true
-echo "DEPLOYED $IMAGE on $INACTIVE (sha $GIT_SHA)"
+# ---- 6. keep this script for a rollback, delete old images ----
+if [ "${1:-}" != rollback ]; then install -m 755 "${BASH_SOURCE[0]}" "$ROOT/deployer/lenaqar-deploy.sh"; fi
+"$ROOT/deployer/cleanup.sh" || echo "WARN: cleanup failed"
+echo "DEPLOYED $IMAGE on $INACTIVE"

@@ -6,8 +6,7 @@ Moved from Vercel on 2026-11-28 (Vercel returned `402 DEPLOYMENT_DISABLED`).
 | What | Where |
 | --- | --- |
 | VPS | `root@76.13.144.250` (srv2029194.hstgr.cloud), shared with lenaai.net |
-| Source | `/opt/lenaai/src/lenaqar` (previous: `lenaqar.prev`) |
-| Env (build + runtime) | `/opt/lenaai/secrets/lenaqar.env` (600) |
+| Env (build on GitHub + runtime) | `/opt/lenaai/secrets/lenaqar.env` (600) |
 | Compose | `/opt/lenaai/compose/docker-compose.lenaqar.yml` (copy of `.deploy/`) |
 | Containers | `lenaqar-web-blue` → 127.0.0.1:3010, `lenaqar-web-green` → 127.0.0.1:3011 |
 | Live color | `/opt/lenaai/lenaqar_active_color` |
@@ -16,26 +15,24 @@ Moved from Vercel on 2026-11-28 (Vercel returned `402 DEPLOYMENT_DISABLED`).
 | DNS | Namecheap: `@` A and `www` A → 76.13.144.250. MX/SPF (Private Email) untouched |
 
 ## Deploy
-Merging to `main` is enough. GitHub runs nothing (0 billed minutes): the server's `lenaai-deployer.timer` looks at
-`main` every minute (code and runbook: LenaAI-Agent `ops/deploy/`), takes the source with a read-only key and runs
-`.deploy/hostinger-lenaqar-deploy.sh`: build on the VPS → take
-`/opt/lenaai/.deploy.lock` → start the inactive color → `/api/version` must report the SHA →
-`/api/ready` must answer 200 (the color holds the full opportunity catalogue, ~35 s walk) →
-switch the upstream → check through nginx → stop the old color → keep 3 images.
-If the catalogue does not load within 180 s (API down), the deploy stops and the live color keeps
-serving; `SKIP_CATALOG_READY=1` skips this gate in an emergency.
+Merging to `main` is enough. `.github/workflows/deploy-hostinger.yml` builds the site on GitHub (the VPS never compiles
+it) and sends the finished package over SSH to `/opt/lenaai/incoming/`. There `.deploy/hostinger-lenaqar-deploy.sh` runs:
+`docker build` (copies files only) → take `/opt/lenaai/.deploy.lock` → start the inactive color → `/api/version` must
+report the SHA → `/api/ready` must answer 200 (the color holds the full opportunity catalogue, ~35 s walk) → switch the
+upstream → check through nginx → stop the old color → clean up old images.
+If the catalogue does not load within 180 s (API down), the deploy stops and the live color keeps serving;
+`SKIP_CATALOG_READY=1` skips this gate in an emergency.
 
-Telegram gets the final state: `[deploy] LIVE`, `FAILED`, `TIMEOUT` (45 min) or `SKIPPED` (docs, tests or CI files
-only). Logs: `/opt/lenaai/logs/deploys/` (30 days).
+The build calls the API with the private keys of `lenaqar.env`. The workflow reads that file over SSH, masks its values
+in the log, and `.deploy/package.sh` removes it from the package. Nothing of the build is cached or uploaded on GitHub.
 
-One command (from any checkout):
+Docs, designs and CI changes do not deploy. Telegram gets `[deploy] LIVE` or `FAILED`; the log is the GitHub run.
+
 ```bash
-npm run deploy                  # the server deploys origin/main again, waits until live
-npm run deploy -- --local       # build this checkout's HEAD on the VPS from this Mac (no CI)
-npm run deploy -- --local REF   # a branch, tag or sha
+npm run deploy                  # GitHub deploys main again; waits until live
+npm run deploy -- --rollback    # back to the version that was live before (seconds)
 npm run deploy -- --status      # live sha, build time, color
 ```
-`scripts/deploy-hostinger.sh` ends by checking `https://www.lenaqar.com/api/version` reports the new sha.
 Vercel auto-deploys are off (`vercel.json` `git.deploymentEnabled: false`).
 
 Verify: `curl -s https://www.lenaqar.com/api/version` and `node scripts/seo-health.mjs`.
@@ -49,12 +46,8 @@ background. Files are keyed by the Next build id, so a new release never reads a
 Container log: `[lenaqar] catalog loaded all <n> units in <ms>ms` on every walk.
 
 ## Rollback (seconds)
-```bash
-# on the VPS: OLD = the color that is not in lenaqar_active_color
-docker start lenaqar-web-$OLD
-sed -i "s/127.0.0.1:30[0-9][0-9]/127.0.0.1:$PORT_OF_OLD/" /etc/nginx/conf.d/lenaqar_upstream.conf  # blue 3010, green 3011
-nginx -t && systemctl reload nginx && echo $OLD > /opt/lenaai/lenaqar_active_color
-```
+`npm run deploy -- --rollback`, or on the VPS `/opt/lenaai/deployer/lenaqar-deploy.sh rollback`. It starts the previous
+image (name in `/opt/lenaai/releases/lenaqar.previous`) with the same checks as a deploy. It holds until the next deploy.
 
 ## Env changes
 Edit `/opt/lenaai/secrets/lenaqar.env`. `NEXT_PUBLIC_*` are inlined at build: redeploy (re-run the
