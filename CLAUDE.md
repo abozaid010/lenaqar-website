@@ -72,13 +72,21 @@ For the approved 2026-11-03 P0/P1 continuation, read `SEO-PLAN.md` and `seo-feat
 ## AI-search visibility
 Goal, rules, owner decisions and step status live in `ai-visibility-feature-progress.json` (authoritative for this feature; SEO-17+ in `seo-feature-progress.json` only point to it). Read it first, work its `next_step`, and update it in every step's PR. After each merge: verify the deployed SHA and run `node scripts/seo-health.mjs` on production, then continue.
 
+## Branches: `develop` collects, `main` releases (owner, 2026-12-14)
+
+A merge to `main` deploys to production, so work is collected on `develop` and released together.
+- Feature branches start from `origin/develop`; every PR targets `develop` (`gh pr create --base develop`). Prefer one large PR per session over several small ones.
+- Release = one PR `develop` → `main`, opened only when the owner asks to release. Merge it with "Create a merge commit", never squash or rebase, and never delete `develop`.
+- Urgent production fix: branch from `origin/main`, PR to `main`, then merge `main` back into `develop` the same day.
+- Never merge any PR without the owner's yes.
+
 ## Git worktrees (every feature — see workspace/CLAUDE.md §12)
 Never edit in `workspace/lenaqar`: it stays on a clean `main`.
 ```bash
 git -C ../lenaqar fetch origin
-git -C ../lenaqar worktree add ../lenaqar-<task> -b <type>/<task> origin/main
+git -C ../lenaqar worktree add ../lenaqar-<task> -b <type>/<task> origin/develop
 cd ../lenaqar-<task>
-ln -s ../lenaqar/.env .env && ln -s ../lenaqar/.env.local .env.local && ln -s ../lenaqar/node_modules node_modules
+ln -s ../lenaqar/.env .env && ln -s ../lenaqar/.env.local .env.local && cp -cR ../lenaqar/node_modules node_modules  # a symlink breaks the Turbopack build
 ```
 A worktree's own dev server uses a free port (`npm run dev -- -p 3002`; the CRM dev server holds :3000). Unfinished work → push + draft PR.
 After the PR merges: `git -C ../lenaqar worktree remove ../lenaqar-<task> && git -C ../lenaqar branch -d <type>/<task>`.

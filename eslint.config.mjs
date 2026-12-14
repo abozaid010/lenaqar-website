@@ -11,7 +11,7 @@ const compat = new FlatCompat({
 
 const eslintConfig = [
   // Next.js 16 removed `next lint`; ignore build output the way next lint did.
-  { ignores: [".next/**", "node_modules/**", "out/**", "build/**", "REPORT/**"] },
+  { ignores: [".next/**", "release/**", "node_modules/**", "out/**", "build/**", "REPORT/**"] },
   ...compat.extends("next/core-web-vitals"),
 ];
 

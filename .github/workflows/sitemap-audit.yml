@@ -65,5 +65,5 @@ jobs:
           path: |
             sitemap-audit.json
             sitemap-audit.txt
-          retention-days: 90
+          retention-days: 30
           if-no-files-found: ignore

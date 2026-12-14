@@ -58,5 +58,5 @@ jobs:
           path: |
             seo-health.json
             seo-health.txt
-          retention-days: 30
+          retention-days: 7
           if-no-files-found: ignore

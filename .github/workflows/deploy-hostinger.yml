@@ -1,0 +1,84 @@
+# Builds lenaqar.com here and sends only the finished package to the VPS, which never compiles the site.
+# One job: a second one would cost another billed minute and an artifact upload. A newer merge cancels a run that is still
+# waiting; a run that has started finishes, because stopping it halfway through the switch is not safe.
+name: Deploy to Hostinger
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "designs/**", ".claude/**", ".github/workflows/s*.yml", "**/*.md"]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'  # "Run workflow" offers every branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VPS: ${{ secrets.HOSTINGER_SSH_USER }}@${{ secrets.HOSTINGER_HOST }}
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"  # as the Dockerfile
+          cache: npm
+
+      - name: Configure SSH
+        env:
+          SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+          HOST: ${{ secrets.HOSTINGER_HOST }}
+        run: |
+          install -d -m 700 ~/.ssh
+          (umask 077; printf '%s\n' "$SSH_KEY" > ~/.ssh/hostinger)
+          echo "$HOST ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPoJMsCwXHGK6vKmd/Ga88s92jBxEUXa8VOXPIc9Xz2k" > ~/.ssh/known_hosts
+          echo "SSH=ssh -i $HOME/.ssh/hostinger -o IdentitiesOnly=yes -o BatchMode=yes -o ServerAliveInterval=30 $VPS" >> "$GITHUB_ENV"
+
+      # The build calls the API to prerender the pages, so it needs the keys. They exist only in this file on this
+      # machine, masked in the log; package.sh keeps the file out of the package.
+      - name: Read the build settings from the server
+        run: |
+          set -Eeuo pipefail
+          umask 077
+          $SSH cat /opt/lenaai/secrets/lenaqar.env > .env.production
+          python3 - <<'PY'
+          import re
+          for line in open(".env.production"):
+              name, _, value = line.strip().partition("=")
+              value = value.strip("\"'")
+              if value and not re.match(r"#|NEXT_PUBLIC_|API_BASE_URL$", name):
+                  print(f"::add-mask::{value}")
+          PY
+          grep -q '^X_API_KEY=.' .env.production || { echo "::error::lenaqar.env has no X_API_KEY"; exit 1; }
+
+      - run: npm ci --include=optional --no-audit --no-fund
+
+      # No cache of the build output: it was made with the private keys in memory, and the Turbopack compile takes seconds.
+      - run: npm run build
+
+      - run: bash .deploy/package.sh
+
+      - name: Send the package and switch to it
+        run: |
+          set -Eeuo pipefail
+          TAG="$(date -u +%Y%m%d%H%M)-${GITHUB_SHA::7}"
+          DIR="/opt/lenaai/incoming/lenaqar-$TAG"
+          tar -C release -c . | zstd -T0 -3 | $SSH "set -e; mkdir -p $DIR; zstd -dc | tar -x --no-same-owner -C $DIR"
+          $SSH "TAG=$TAG bash $DIR/hostinger-lenaqar-deploy.sh"
+
+      - name: Check the live site
+        run: |
+          for _ in $(seq 1 10); do
+            if curl -fsS --max-time 15 https://www.lenaqar.com/api/version | grep -q "\"sha\":\"${GITHUB_SHA::7}\""; then exit 0; fi
+            sleep 6
+          done
+          echo "::error::https://www.lenaqar.com/api/version does not report ${GITHUB_SHA::7}"
+          exit 1
