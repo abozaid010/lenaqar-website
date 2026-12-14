@@ -31,6 +31,12 @@ else
 fi
 GIT_SHA="${TAG##*-}"
 
+# GitHub reads this output over SSH. If that connection drops, the release still finishes, and its log stays here.
+mkdir -p -m 700 "$ROOT/logs/deploys"
+LOG="$ROOT/logs/deploys/lenaqar-website-$TAG.log"
+install -m 600 /dev/null "$LOG"
+exec > >(tee -p "$LOG") 2>&1
+
 finish() {
   local code=$? state=LIVE
   [ "$code" = 0 ] || state=FAILED
@@ -54,7 +60,7 @@ compose() { # compose <color> <image> <args...>
 
 [ -f "$ENV_FILE" ] || { echo "ERROR missing $ENV_FILE"; exit 1; }
 disk_mb="$(df -Pm "$ROOT" | awk 'NR==2 {print $4}')"
-[ "$disk_mb" -ge "$MIN_DISK_MB" ] || { echo "ERROR only $disk_mb MB of disk free, a deploy needs $MIN_DISK_MB"; exit 1; }
+[ "${1:-}" = rollback ] || [ "$disk_mb" -ge "$MIN_DISK_MB" ] || { echo "ERROR only $disk_mb MB of disk free, a deploy needs $MIN_DISK_MB"; exit 1; }
 
 # ---- 1. package ----
 if [ "${1:-}" != rollback ]; then
