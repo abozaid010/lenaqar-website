@@ -16,18 +16,21 @@ Moved from Vercel on 2026-11-28 (Vercel returned `402 DEPLOYMENT_DISABLED`).
 | DNS | Namecheap: `@` A and `www` A → 76.13.144.250. MX/SPF (Private Email) untouched |
 
 ## Deploy
-Merging `main` runs `.github/workflows/deploy-hostinger.yml`: upload `git archive` → build on the VPS
-under `/opt/lenaai/.deploy.lock` → start the inactive color → `/api/version` must report the SHA →
+Merging to `main` is enough. GitHub runs nothing (0 billed minutes): the server's `lenaai-deployer.timer` looks at
+`main` every minute (code and runbook: LenaAI-Agent `ops/deploy/`), takes the source with a read-only key and runs
+`.deploy/hostinger-lenaqar-deploy.sh`: build on the VPS under
+`/opt/lenaai/.deploy.lock` → start the inactive color → `/api/version` must report the SHA →
 `/api/ready` must answer 200 (the color holds the full opportunity catalogue, ~35 s walk) →
 switch the upstream → check through nginx → stop the old color → keep 3 images.
 If the catalogue does not load within 180 s (API down), the deploy stops and the live color keeps
 serving; `SKIP_CATALOG_READY=1` skips this gate in an emergency.
 
-Repo secrets: `HOSTINGER_HOST`, `HOSTINGER_SSH_USER`, `HOSTINGER_SSH_KEY`.
+Telegram gets the final state: `[deploy] LIVE`, `FAILED`, `TIMEOUT` (45 min) or `SKIPPED` (docs, tests or CI files
+only). Logs: `/opt/lenaai/logs/deploys/` (30 days).
 
 One command (from any checkout):
 ```bash
-npm run deploy                  # GitHub Actions deploy of origin/main, waits until live
+npm run deploy                  # the server deploys origin/main again, waits until live
 npm run deploy -- --local       # build this checkout's HEAD on the VPS from this Mac (no CI)
 npm run deploy -- --local REF   # a branch, tag or sha
 npm run deploy -- --status      # live sha, build time, color
