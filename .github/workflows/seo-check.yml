@@ -1,14 +1,20 @@
 name: SEO Audit
 
+# On PRs that are ready for review: GitHub bills every run, and a merge to main repeats what its PR already checked.
 on:
   pull_request:
     branches: [main, master, develop]
-  push:
-    branches: [main, master, develop]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore: ["docs/**", "**/*.md", ".deploy/**"]
+
+concurrency:
+  group: seo-audit-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   seo-audit:
     name: SEO Metadata Check
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
 
     steps:
@@ -22,27 +28,21 @@ jobs:
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Run Node regression tests
         run: node --test src/lib/lenaqar/__tests__/*.test.js src/lib/__tests__/*.test.js
 
       - name: Run ESLint
         run: npm run lint
-        continue-on-error: false
 
-      - name: Run SEO Check
-        run: npm run lint:seo
-        continue-on-error: false
+      - name: SEO metadata check
         env:
           NEXT_PUBLIC_SITE_URL: https://lenaqar.com
-
-      - name: SEO Check Summary
-        if: always()
         run: |
-          echo "## SEO Audit Results" >> $GITHUB_STEP_SUMMARY
-          npm run lint:seo 2>&1 | tee seo-output.txt
-          echo "\n### Full Output" >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
-          cat seo-output.txt >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
+          set +e
+          npm run lint:seo > seo-output.txt 2>&1
+          code=$?
+          cat seo-output.txt
+          { echo "## SEO Audit Results"; echo '```'; cat seo-output.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"

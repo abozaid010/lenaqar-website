@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Runs ON the Hostinger VPS (piped over SSH by .github/workflows/deploy-hostinger.yml,
-# or by hand). Blue/green roll for lenaqar.com:
+# Runs ON the Hostinger VPS (started by the deployer, LenaAI-Agent ops/deploy, or by hand). Blue/green roll for lenaqar.com:
 #   1. build lenaqar-web:<TAG> from /opt/lenaai/src/lenaqar
 #   2. start the INACTIVE color (blue=127.0.0.1:3010, green=127.0.0.1:3011)
 #   3. health-check /api/version (must report GIT_SHA), wait for /api/ready
@@ -31,10 +30,13 @@ compose() { # compose <color> <image> <args...>
 }
 
 # Same lock as the lenaai deploys: one docker build at a time on this 2-vCPU box.
-exec 9>"$ROOT/.deploy.lock"
-if ! flock -w 900 9; then
-  echo "Another deploy holds $ROOT/.deploy.lock"
-  exit 1
+# the deployer already holds it; by hand, this script takes it itself.
+if [ "${DEPLOY_LOCK_HELD:-0}" != 1 ]; then
+  exec 9>"$ROOT/.deploy.lock"
+  if ! flock -w 900 9; then
+    echo "Another deploy holds $ROOT/.deploy.lock"
+    exit 1
+  fi
 fi
 
 [ -f "$ENV_FILE" ] || { echo "Missing $ENV_FILE" >&2; exit 1; }
@@ -62,12 +64,12 @@ compose "$INACTIVE" "$IMAGE" up -d --force-recreate --remove-orphans
 
 # ---- 3. health-check: right build answering, home page renders ----
 ok=0
-for _ in $(seq 1 30); do
+for _ in $(seq 1 75); do
   if curl -fsS --max-time 5 "http://127.0.0.1:$PORT/api/version" | grep -q "\"sha\":\"$GIT_SHA\"" \
     && curl -fsS -o /dev/null --max-time 30 "http://127.0.0.1:$PORT/"; then
     ok=1; break
   fi
-  sleep 5
+  sleep 2
 done
 if [ "$ok" != 1 ]; then
   echo "Health check FAILED - traffic NOT switched. ${ACTIVE:-nothing} is still live."

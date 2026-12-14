@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Deploy lenaqar.com to the Hostinger VPS (production). Vercel is no longer used.
 #
-#   npm run deploy                 # run the GitHub Actions deploy for origin/main and wait for it
+#   npm run deploy                 # have the server deploy origin/main again, and wait for it
 #   npm run deploy -- --local      # deploy this checkout's HEAD straight from this Mac over SSH
 #   npm run deploy -- --local REF  # deploy a branch/tag/sha straight from this Mac
 #   npm run deploy -- --status     # show what is live (sha, build time, color)
@@ -14,8 +14,6 @@
 #                LENAQAR_VPS_KEY (default ~/workspace/LENAAI-Agent/migration/id_hostinger_lenaai)
 set -Eeuo pipefail
 
-REPO="abozaid010/lenaqar-website"
-WORKFLOW="deploy-hostinger.yml"
 SITE="https://www.lenaqar.com"
 VPS="${LENAQAR_VPS:-root@76.13.144.250}"
 KEY="${LENAQAR_VPS_KEY:-$HOME/workspace/LENAAI-Agent/migration/id_hostinger_lenaai}"
@@ -44,25 +42,12 @@ status() {
   fi
 }
 
-deploy_ci() {
-  command -v gh >/dev/null || die "GitHub CLI (gh) is required"
+deploy_main() {
+  [ -f "$KEY" ] || die "SSH key not found: $KEY (set LENAQAR_VPS_KEY)"
   git fetch -q origin main
   local sha; sha="$(git rev-parse origin/main | cut -c1-7)"
-  echo "==> GitHub Actions deploy of origin/main ($sha)"
-  local before; before="$(gh run list -R "$REPO" -w "$WORKFLOW" -L 1 --json databaseId -q '.[0].databaseId' 2>/dev/null || true)"
-  gh workflow run "$WORKFLOW" -R "$REPO" --ref main
-  local run=""
-  for _ in $(seq 1 20); do
-    sleep 3
-    run="$(gh run list -R "$REPO" -w "$WORKFLOW" -L 1 --json databaseId -q '.[0].databaseId')"
-    [ -n "$run" ] && [ "$run" != "$before" ] && break
-  done
-  [ -n "$run" ] && [ "$run" != "$before" ] || die "could not find the new workflow run"
-  echo "run: https://github.com/$REPO/actions/runs/$run"
-  gh run watch "$run" -R "$REPO" --exit-status --interval 20 >/dev/null || {
-    gh run view "$run" -R "$REPO" --log-failed | tail -40
-    die "deploy workflow failed (live site unchanged unless the log says it switched)"
-  }
+  echo "==> the server deploys origin/main ($sha); about 5 minutes, longer when another deploy is running"
+  ssh_vps "python3 /opt/lenaai/deployer/deployer.py now lenaqar-website $sha"
   wait_live "$sha"
 }
 
@@ -91,7 +76,7 @@ deploy_local() {
 }
 
 case "${1:-}" in
-  ""|--ci) deploy_ci ;;
+  "") deploy_main ;;
   --local) deploy_local "${2:-HEAD}" ;;
   --status) status ;;
   -h|--help) sed -n '2,15p' "$0" ;;
