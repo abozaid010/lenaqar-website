@@ -5,7 +5,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { resolvePhoneEntry, toInternationalDigits } from "../../components/phone/phone-utils.ts";
+import { resolvePhoneEntry, toInternationalDigits } from "../../components/phone/phone-entry.js";
 import { countryFromTimeZone } from "../device-country.js";
 
 const buyForm = (defaultCountry) => ({ defaultCountry, egyptMobileOnly: true });

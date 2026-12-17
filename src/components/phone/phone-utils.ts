@@ -1,26 +1,12 @@
 import {
-  getCountryCallingCode,
   isPossiblePhoneNumber,
   parsePhoneNumberFromString,
   validatePhoneNumberLength,
 } from "libphonenumber-js/min";
 import type { CountryCode } from "libphonenumber-js/min";
+import { normalizeDigits } from "./phone-entry";
 
-/** Arabic-Indic digits (U+0660–U+0669) */
-const ARABIC_INDIC_DIGITS = "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669";
-/** Persian / Eastern-Arabic digits (U+06F0–U+06F9) */
-const EXTENDED_ARABIC_INDIC_DIGITS = "\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9";
-
-function buildDigitMap(): Record<string, string> {
-  const map: Record<string, string> = {};
-  for (let i = 0; i < 10; i += 1) {
-    map[ARABIC_INDIC_DIGITS[i]] = String(i);
-    map[EXTENDED_ARABIC_INDIC_DIGITS[i]] = String(i);
-  }
-  return map;
-}
-
-const UNICODE_DIGIT_TO_ASCII = buildDigitMap();
+export { normalizeDigits, resolvePhoneEntry, toInternationalDigits } from "./phone-entry";
 
 export type PhoneValidationCode =
   | "required"
@@ -54,19 +40,6 @@ export type PhoneFieldPublicValue = {
 };
 
 /**
- * Converts Arabic-Indic and Persian (Eastern Arabic) numerals to ASCII 0–9.
- * Other code units are left unchanged.
- */
-export function normalizeDigits(input: string): string {
-  let out = "";
-  for (let i = 0; i < input.length; i += 1) {
-    const ch = input[i];
-    out += UNICODE_DIGIT_TO_ASCII[ch] ?? ch;
-  }
-  return out;
-}
-
-/**
  * Keeps only ASCII digits and at most one leading `+`.
  * Applies {@link normalizeDigits} first. Safe for phone input pipelines.
  */
@@ -88,70 +61,6 @@ export function sanitizePhoneInput(input: string): string {
     }
   }
   return result;
-}
-
-/**
- * What the phone box holds after a keystroke, paste or autofill → "+" and digits.
- * The box always starts with the selected country's code, so people write the code a
- * second time ("+20 +49…", "+20 0049…"): the code they wrote wins. A number without any
- * code gets the selected country's.
- */
-export function toInternationalDigits(raw: string, callingCode?: string): string {
-  let text = normalizeDigits(raw).replace(/[^\d+]/g, "");
-  text = text.slice(Math.max(0, text.lastIndexOf("+")));
-  if (!text) return "";
-  if (text[0] === "+") {
-    return callingCode && text.startsWith(`+${callingCode}00`)
-      ? `+${text.slice(callingCode.length + 3)}`
-      : text;
-  }
-  if (text.startsWith("00")) return `+${text.slice(2)}`;
-  return callingCode ? `+${callingCode}${text}` : text;
-}
-
-/** National part of an Egyptian mobile: 10, 11, 12 or 15, then eight digits. */
-const EGYPT_MOBILE = /^1[0125]\d{8}$/;
-
-export type PhoneEntryOptions = {
-  /** The country the field started on. */
-  defaultCountry?: CountryCode;
-  /** Refuse a +20 number that is not a mobile: a European number typed under Egypt. */
-  egyptMobileOnly?: boolean;
-};
-
-/**
- * The number the visitor meant, in E.164, or `null` while it is empty or not usable.
- * An Egyptian mobile typed while the field started on another country stays Egyptian:
- * many buyers abroad keep their Egyptian number.
- */
-export function resolvePhoneEntry(
-  value?: string,
-  { defaultCountry = "EG", egyptMobileOnly = false }: PhoneEntryOptions = {},
-): string | null {
-  const text = value?.trim();
-  if (!text) return null;
-  const startCode = String(getCountryCallingCode(defaultCountry));
-  const national = text.startsWith(`+${startCode}`)
-    ? text.slice(startCode.length + 1).replace(/^0/, "")
-    : "";
-  // Before the length check: in some countries an Egyptian mobile is also too long.
-  if (EGYPT_MOBILE.test(national)) return `+20${national}`;
-
-  let parsed = parsePhoneNumberFromString(text, defaultCountry);
-  if (!parsed?.isValid() && national.startsWith(startCode)) {
-    // The code written twice without a plus: "+20 2010…".
-    const inner = parsePhoneNumberFromString(`+${national}`);
-    if (inner?.isValid()) parsed = inner;
-  }
-  if (!parsed?.isPossible()) return null;
-  if (
-    egyptMobileOnly &&
-    parsed.countryCallingCode === "20" &&
-    !EGYPT_MOBILE.test(String(parsed.nationalNumber))
-  ) {
-    return null;
-  }
-  return parsed.number;
 }
 
 function digitsOnlyAscii(input: string): string {
