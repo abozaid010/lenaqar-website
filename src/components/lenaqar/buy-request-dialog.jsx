@@ -32,7 +32,8 @@ import { localizedPlaceName } from "@/lib/lenaqar/place-display";
 import { placesFromForm, placesFromRequirement } from "@/lib/lenaqar/request-places";
 import { prefillFromRequestText } from "@/lib/lenaqar/request-text-prefill";
 import { cleanDraft, clearDraft, readDraft, writeDraft } from "@/lib/lenaqar/request-draft";
-import { parsePhonePayload, toPhoneFieldPublicValue } from "@/components/phone/phone-utils";
+import { resolvePhoneEntry } from "@/components/phone/phone-utils";
+import { DEFAULT_PHONE_COUNTRY, deviceCountry } from "@/lib/device-country";
 import { actionButtonClass } from "@/components/ui/action-button-class";
 import {
   getBuyRequestDeliveryOptions,
@@ -304,8 +305,10 @@ export default function BuyRequestDialog({
   // Criteria feature (Required box + payment_method): the site constant or `?criteria=`.
   // Read after mount so the server render and the first client render agree.
   const [criteriaOn, setCriteriaOn] = useState(false);
+  const [phoneCountry, setPhoneCountry] = useState(DEFAULT_PHONE_COUNTRY);
   useEffect(() => {
     setCriteriaOn(currentCriteriaEnabled());
+    setPhoneCountry(deviceCountry());
   }, []);
   const [contactName, setContactName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -378,9 +381,11 @@ export default function BuyRequestDialog({
           merged = { ...next, ...draft.form };
           setContactName(draft.contactName);
           setPhoneNumber(draft.phoneNumber);
-          setPhonePayload(
-            toPhoneFieldPublicValue(parsePhonePayload(draft.phoneNumber, "EG")),
-          );
+          const combined = resolvePhoneEntry(draft.phoneNumber, {
+            defaultCountry: deviceCountry(),
+            egyptMobileOnly: true,
+          });
+          setPhonePayload(combined ? { combined } : null);
         }
       }
       setForm(merged);
@@ -1019,7 +1024,8 @@ export default function BuyRequestDialog({
                   name="contact_phone"
                   label={tr("lenaqar.buyRequest.phone", "Phone")}
                   required
-                  defaultCountry="EG"
+                  defaultCountry={phoneCountry}
+                  egyptMobileOnly
                   value={phoneNumber}
                   error={
                     missing.contact_phone
