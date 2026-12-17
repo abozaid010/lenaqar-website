@@ -2,10 +2,9 @@
  * What the homepage does with a visit, from its hash, query and whether this browser
  * has already seen the onboarding. Pure so `node --test` can cover it.
  *
- * - "journey": an ad click to `/#buy-request` from a first-time visitor. The onboarding
- *   plays, then the buy-request dialog opens (skip opens it at once).
- * - "dialog":  `/#buy-request` otherwise (an internal link, or the visitor has seen the
- *   onboarding): the dialog opens straight away, as before.
+ * - "dialog":  `/#buy-request`, ad clicks included: the buy-request dialog opens straight
+ *   away. Ad clicks used to watch the ~30 s onboarding first ("journey", 28 Nov to
+ *   18 Dec 2026); most left before the form appeared, so they no longer do.
  * - "compose": `/#request`: straight to the inline composer.
  * - "seen":    a returning visitor: the composer, no intro.
  * - "intro":   a first visit: the onboarding plays and ends on the composer.
@@ -32,7 +31,7 @@ export function isCampaignLanding(search) {
 
 export function homeLandingMode({ hash = "", search = "", seen = false } = {}) {
   if (hash === BUY_REQUEST_HASH) {
-    return !seen && isCampaignLanding(search) ? "journey" : "dialog";
+    return "dialog";
   }
   if (hash === COMPOSE_HASH) return "compose";
   return seen ? "seen" : "intro";
