@@ -18,6 +18,7 @@ export type PhoneInputBaseProps = Omit<
   error?: boolean;
   className?: string;
   numberInputProps?: ComponentProps<typeof PhoneInput>["numberInputProps"];
+  onCountryChange?: (country?: Country) => void;
 };
 
 const containerClass = (error?: boolean, className?: string) =>
@@ -32,6 +33,7 @@ const containerClass = (error?: boolean, className?: string) =>
 
 /**
  * Presentational wrapper around `react-phone-number-input` with default country Egypt.
+ * The calling code stays editable, so a typed, pasted or autofilled "+49…" switches country.
  * No normalization or validation — use {@link PhoneField} for app logic.
  */
 export function PhoneInputBase({
@@ -48,7 +50,6 @@ export function PhoneInputBase({
   return (
     <PhoneInput
       international
-      countryCallingCodeEditable={false}
       defaultCountry={defaultCountry}
       value={value}
       onChange={onChange}
