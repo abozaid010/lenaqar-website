@@ -1,5 +1,5 @@
 /**
- * Homepage landing mode (ad journey vs dialog vs composer). Run with:
+ * Homepage landing mode (dialog vs composer vs intro). Run with:
  * node --test src/lib/lenaqar/__tests__/home-landing.test.js
  */
 import test from "node:test";
@@ -10,9 +10,9 @@ import { homeLandingMode, isCampaignLanding } from "../home-landing.js";
 const AD =
   "?utm_source=meta&utm_medium=paid_social&utm_campaign=v7_buyers_eastcairo&utm_content=ad24_lawyer_chat";
 
-test("an ad click to #buy-request plays the journey for a first-time visitor", () => {
-  assert.equal(homeLandingMode({ hash: "#buy-request", search: AD, seen: false }), "journey");
-  assert.equal(homeLandingMode({ hash: "#buy-request", search: "?fbclid=abc", seen: false }), "journey");
+test("an ad click to #buy-request opens the form at once, even on a first visit", () => {
+  assert.equal(homeLandingMode({ hash: "#buy-request", search: AD, seen: false }), "dialog");
+  assert.equal(homeLandingMode({ hash: "#buy-request", search: "?fbclid=abc", seen: false }), "dialog");
 });
 
 test("a visitor who has seen the onboarding gets the dialog at once", () => {
