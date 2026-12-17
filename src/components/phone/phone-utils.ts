@@ -1,4 +1,5 @@
 import {
+  getCountryCallingCode,
   isPossiblePhoneNumber,
   parsePhoneNumberFromString,
   validatePhoneNumberLength,
@@ -44,13 +45,6 @@ export function phoneValidationKey(code: PhoneValidationCode): string {
   return `phoneField.${code}`;
 }
 
-export type PhonePayload = {
-  e164: string;
-  countryCode: string;
-  nationalNumber: string;
-  country: string | undefined;
-};
-
 /**
  * What {@link PhoneField} exposes via `onValueChange`: one combined international
  * number (E.164) for APIs and links. Split fields remain internal to this module.
@@ -58,11 +52,6 @@ export type PhonePayload = {
 export type PhoneFieldPublicValue = {
   combined: string;
 };
-
-export function toPhoneFieldPublicValue(parsed: PhonePayload | null): PhoneFieldPublicValue | null {
-  if (!parsed?.e164) return null;
-  return { combined: parsed.e164 };
-}
 
 /**
  * Converts Arabic-Indic and Persian (Eastern Arabic) numerals to ASCII 0–9.
@@ -102,24 +91,67 @@ export function sanitizePhoneInput(input: string): string {
 }
 
 /**
- * Returns a submission-ready payload when the value is a possible phone number.
- * Uses {@link isPossiblePhoneNumber} with the given default country context.
+ * What the phone box holds after a keystroke, paste or autofill → "+" and digits.
+ * The box always starts with the selected country's code, so people write the code a
+ * second time ("+20 +49…", "+20 0049…"): the code they wrote wins. A number without any
+ * code gets the selected country's.
  */
-export function parsePhonePayload(
+export function toInternationalDigits(raw: string, callingCode?: string): string {
+  let text = normalizeDigits(raw).replace(/[^\d+]/g, "");
+  text = text.slice(Math.max(0, text.lastIndexOf("+")));
+  if (!text) return "";
+  if (text[0] === "+") {
+    return callingCode && text.startsWith(`+${callingCode}00`)
+      ? `+${text.slice(callingCode.length + 3)}`
+      : text;
+  }
+  if (text.startsWith("00")) return `+${text.slice(2)}`;
+  return callingCode ? `+${callingCode}${text}` : text;
+}
+
+/** National part of an Egyptian mobile: 10, 11, 12 or 15, then eight digits. */
+const EGYPT_MOBILE = /^1[0125]\d{8}$/;
+
+export type PhoneEntryOptions = {
+  /** The country the field started on. */
+  defaultCountry?: CountryCode;
+  /** Refuse a +20 number that is not a mobile: a European number typed under Egypt. */
+  egyptMobileOnly?: boolean;
+};
+
+/**
+ * The number the visitor meant, in E.164, or `null` while it is empty or not usable.
+ * An Egyptian mobile typed while the field started on another country stays Egyptian:
+ * many buyers abroad keep their Egyptian number.
+ */
+export function resolvePhoneEntry(
   value?: string,
-  defaultCountry: CountryCode = "EG",
-): PhonePayload | null {
-  const trimmed = value?.trim();
-  if (!trimmed) return null;
-  if (!isPossiblePhoneNumber(trimmed, defaultCountry)) return null;
-  const parsed = parsePhoneNumberFromString(trimmed, defaultCountry);
-  if (!parsed) return null;
-  return {
-    e164: parsed.number,
-    countryCode: String(parsed.countryCallingCode),
-    nationalNumber: String(parsed.nationalNumber),
-    country: parsed.country,
-  };
+  { defaultCountry = "EG", egyptMobileOnly = false }: PhoneEntryOptions = {},
+): string | null {
+  const text = value?.trim();
+  if (!text) return null;
+  const startCode = String(getCountryCallingCode(defaultCountry));
+  const national = text.startsWith(`+${startCode}`)
+    ? text.slice(startCode.length + 1).replace(/^0/, "")
+    : "";
+  // Before the length check: in some countries an Egyptian mobile is also too long.
+  if (EGYPT_MOBILE.test(national)) return `+20${national}`;
+
+  let parsed = parsePhoneNumberFromString(text, defaultCountry);
+  if (!parsed?.isValid() && national.startsWith(startCode)) {
+    // The code written twice without a plus: "+20 2010…".
+    const inner = parsePhoneNumberFromString(`+${national}`);
+    if (inner?.isValid()) parsed = inner;
+  }
+  if (!parsed?.isPossible()) return null;
+  if (
+    egyptMobileOnly &&
+    parsed.countryCallingCode === "20" &&
+    !EGYPT_MOBILE.test(String(parsed.nationalNumber))
+  ) {
+    return null;
+  }
+  return parsed.number;
 }
 
 function digitsOnlyAscii(input: string): string {

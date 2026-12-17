@@ -8,16 +8,16 @@ import {
   useRef,
   useState,
 } from "react";
-import type { Country } from "react-phone-number-input";
+import { getCountryCallingCode, type Country } from "react-phone-number-input";
 import { useI18n } from "@/hooks/useI18n";
 import { PhoneInputBase } from "./PhoneInputBase";
 import {
   getPhoneValidationError,
   PHONE_VALIDATION_FALLBACKS,
   phoneValidationKey,
-  parsePhonePayload,
+  resolvePhoneEntry,
   sanitizePhoneInput,
-  toPhoneFieldPublicValue,
+  toInternationalDigits,
   type PhoneFieldPublicValue,
 } from "./phone-utils";
 
@@ -27,28 +27,32 @@ const INPUT_VALUE_SETTER =
     ? Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set
     : undefined;
 
-/**
- * Normalizes Unicode digits and strips unsafe characters before the phone formatter runs.
- * Arabic/Persian digits are same length as ASCII replacements, so caret stays stable.
- */
-const DigitSanitizingInput = forwardRef<
-  HTMLInputElement,
-  React.InputHTMLAttributes<HTMLInputElement>
->(function DigitSanitizingInput({ onChange, ...rest }, ref) {
-  const handleChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const el = e.target;
-      const next = sanitizePhoneInput(el.value);
-      if (el.value !== next && INPUT_VALUE_SETTER) {
-        INPUT_VALUE_SETTER.call(el, next);
-      }
-      onChange?.(e);
-    },
-    [onChange],
-  );
+type DigitSanitizingInputProps = React.InputHTMLAttributes<HTMLInputElement> & {
+  /** Calling code of the selected country, for a number written without one. */
+  callingCode?: string;
+};
 
-  return <input ref={ref} {...rest} onChange={handleChange} />;
-});
+/**
+ * Normalizes Unicode digits and country codes before the phone formatter runs. The text is
+ * rewritten only when that changes something, so editing mid-number keeps the caret.
+ */
+const DigitSanitizingInput = forwardRef<HTMLInputElement, DigitSanitizingInputProps>(
+  function DigitSanitizingInput({ onChange, callingCode, ...rest }, ref) {
+    const handleChange = useCallback(
+      (e: React.ChangeEvent<HTMLInputElement>) => {
+        const el = e.target;
+        const next = toInternationalDigits(el.value, callingCode);
+        if (el.value.replace(/[^\d+]/g, "") !== next && INPUT_VALUE_SETTER) {
+          INPUT_VALUE_SETTER.call(el, next);
+        }
+        onChange?.(e);
+      },
+      [onChange, callingCode],
+    );
+
+    return <input ref={ref} {...rest} onChange={handleChange} />;
+  },
+);
 
 export type PhoneFieldProps = {
   /**
@@ -60,7 +64,10 @@ export type PhoneFieldProps = {
   onChange?: (value?: string) => void;
   /** Valid combined international number (E.164), or `null` while empty/incomplete. */
   onValueChange?: (value: PhoneFieldPublicValue | null) => void;
+  /** The country the field starts on, until the visitor picks one or types a + code. */
   defaultCountry?: Country;
+  /** Refuse a +20 number that is not a mobile (WhatsApp follow-up needs one). */
+  egyptMobileOnly?: boolean;
   required?: boolean;
   label?: string;
   name?: string;
@@ -89,6 +96,7 @@ export function PhoneField({
   onChange,
   onValueChange,
   defaultCountry = "EG",
+  egyptMobileOnly = false,
   required,
   label,
   name,
@@ -119,6 +127,12 @@ export function PhoneField({
   const [touched, setTouched] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  // Unset until the country changes; erasing the whole number keeps the last one.
+  const [pickedCountry, setPickedCountry] = useState<Country | undefined>(undefined);
+  const callingCode = getCountryCallingCode(pickedCountry ?? defaultCountry);
+  const handleCountryChange = useCallback((next?: Country) => {
+    if (next) setPickedCountry(next);
+  }, []);
 
   const handleChange = useCallback(
     (next?: string) => {
@@ -130,20 +144,21 @@ export function PhoneField({
         setInternalValue(sanitized);
       }
       onChange?.(sanitized);
-      const parsed =
-        sanitized !== undefined && sanitized !== ""
-          ? parsePhonePayload(sanitized, defaultCountry)
-          : null;
-      onValueChange?.(toPhoneFieldPublicValue(parsed));
+      const resolved = resolvePhoneEntry(sanitized, { defaultCountry, egyptMobileOnly });
+      onValueChange?.(resolved ? { combined: resolved } : null);
     },
-    [defaultCountry, isControlled, onChange, onValueChange],
+    [defaultCountry, egyptMobileOnly, isControlled, onChange, onValueChange],
   );
 
+  const resolvedValue = resolvePhoneEntry(value, { defaultCountry, egyptMobileOnly });
+
   const builtInCode = touched
-    ? getPhoneValidationError(value, {
-        defaultCountry,
-        required: Boolean(required),
-      })
+    ? resolvedValue
+      ? undefined
+      : (getPhoneValidationError(value, {
+          defaultCountry,
+          required: Boolean(required),
+        }) ?? (hasValue ? "invalid" : undefined))
     : undefined;
 
   const builtInError = builtInCode
@@ -178,6 +193,8 @@ export function PhoneField({
   const handleBlur: React.FocusEventHandler<HTMLElement> = (e) => {
     setTouched(true);
     setIsFocused(false);
+    // Show the number that will be sent, flag included.
+    if (resolvedValue && resolvedValue !== value) handleChange(resolvedValue);
     onBlur?.(e);
   };
 
@@ -247,8 +264,10 @@ export function PhoneField({
         ) : null}
 
         <PhoneInputBase
-          value={value}
+          // The library reads "" as an outside reset and puts the first country back.
+          value={value || undefined}
           onChange={handleChange}
+          onCountryChange={handleCountryChange}
           defaultCountry={defaultCountry}
           disabled={disabled}
           placeholder={resolvedPlaceholder}
@@ -270,6 +289,7 @@ export function PhoneField({
             .filter(Boolean)
             .join(" ")}
           numberInputProps={{
+            callingCode,
             id,
             name,
             "aria-label": inputAriaLabel,
