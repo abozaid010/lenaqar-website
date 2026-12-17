@@ -47,7 +47,7 @@ let inlineFormViewTracked = false;
 
 /**
  * Window event sent when a CTA opens its own dialog. The homepage onboarding listens so
- * a dialog it planned to open (ad journey) is dropped: one form at a time.
+ * a dialog it planned to open is dropped: one form at a time.
  */
 export const BUY_REQUEST_CTA_OPENED_EVENT = "lenaqar:buy-request-cta-opened";
 
@@ -173,7 +173,7 @@ export default function BuyRequestCta({
     if (isControlled || inline) return;
     if (buyRequestHashHandled) return;
     if (window.location.hash !== "#buy-request") return;
-    // The homepage onboarding owns #buy-request there (ad visitors see it first).
+    // The homepage onboarding owns #buy-request there (it opens the dialog itself).
     if (document.querySelector("[data-buy-request-hash-owner]")) return;
     buyRequestHashHandled = true;
     setOpen(true);
