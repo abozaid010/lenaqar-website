@@ -1,5 +1,5 @@
 /**
- * Homepage landing mode (ad journey vs dialog vs composer). Run with:
+ * Homepage landing mode (dialog vs composer vs intro). Run with:
  * node --test src/lib/lenaqar/__tests__/home-landing.test.js
  */
 import test from "node:test";

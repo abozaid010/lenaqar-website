@@ -13,7 +13,8 @@
 export const BUY_REQUEST_HASH = "#buy-request";
 export const COMPOSE_HASH = "#request";
 
-// Campaign landings: UTM tags we add ourselves, or the click ids ad platforms append.
+// Campaign landings (UTM tags we add, or the click ids ad platforms append): the home
+// page labels the form opened by an ad click "home_ad" in analytics.
 const CAMPAIGN_PARAM = /^(utm_[a-z]+|fbclid|gclid|ttclid)$/i;
 
 export function isCampaignLanding(search) {
