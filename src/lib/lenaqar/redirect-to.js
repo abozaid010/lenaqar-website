@@ -7,9 +7,13 @@
  *
  * The site value is the constant SITE_REDIRECT_TO below: a code change, reviewed in a
  * PR. It is never read from an environment variable (a test enforces this), so no
- * server setting can switch it silently. One visit can override it with
- * `?redirect_to=matching` or `?redirect_to=whatsapp`, so both paths can be checked on
- * production. Phase 2 (A/B) assigns the value per visitor instead.
+ * server setting can switch it silently.
+ *
+ * The `?redirect_to=` URL override is off (URL_OVERRIDE_ENABLED below, owner
+ * 2026-12-18): every buyer goes to WhatsApp to get the matched units, the channel
+ * the team talks to them on, even from ad links that still carry
+ * `redirect_to=matching`. Turn it on to let one visit pick a path again (QA of the
+ * match-page path). Phase 2 (A/B) assigns the value per visitor instead.
  */
 
 export const REDIRECT_TO = Object.freeze({
@@ -24,7 +28,13 @@ export const DEFAULT_REDIRECT_TO = REDIRECT_TO.WHATSAPP;
 /** The site value. Change it here only; never from an environment variable. */
 export const SITE_REDIRECT_TO = REDIRECT_TO.WHATSAPP;
 
-/** The query parameter that overrides the site value for one visit. */
+/**
+ * Whether `?redirect_to=` may override the site value for one visit. Off: the ad
+ * links' `redirect_to=matching` is ignored and the buyer goes to WhatsApp.
+ */
+export const URL_OVERRIDE_ENABLED = false;
+
+/** The query parameter that overrides the site value for one visit (when enabled). */
 export const REDIRECT_TO_PARAM = "redirect_to";
 
 /** A known value, or "" for anything else (empty, typo, other case is accepted). */
@@ -34,12 +44,18 @@ export function normalizeRedirectTo(value) {
 }
 
 /**
- * The value for this submit: the URL override, else the site value, else the default.
- * @param {{ siteValue?: string, search?: string }} [args] `search` is `location.search`.
+ * The value for this submit: the URL override (only when allowed), else the site
+ * value, else the default.
+ * @param {{ siteValue?: string, search?: string, allowUrlOverride?: boolean }} [args]
+ *   `search` is `location.search`.
  */
-export function resolveRedirectTo({ siteValue = SITE_REDIRECT_TO, search } = {}) {
+export function resolveRedirectTo({
+  siteValue = SITE_REDIRECT_TO,
+  search,
+  allowUrlOverride = URL_OVERRIDE_ENABLED,
+} = {}) {
   let override = "";
-  if (search) {
+  if (allowUrlOverride && search) {
     try {
       override = normalizeRedirectTo(new URLSearchParams(search).get(REDIRECT_TO_PARAM));
     } catch {
