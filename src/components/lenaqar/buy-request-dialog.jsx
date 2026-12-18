@@ -18,7 +18,17 @@ import UnifiedDialog from "@/components/ui/UnifiedDialog";
 import { PhoneField } from "@/components/phone/PhoneField";
 import RequestPlacePicker from "@/components/lenaqar/request-place-picker";
 import SubmitWhatsAppFallback from "@/components/lenaqar/submit-whatsapp-fallback";
-import { FORM_IDS } from "@/constants/analytics";
+import QuickCards from "@/components/lenaqar/quick-cards";
+import { ANALYTICS, FORM_IDS } from "@/constants/analytics";
+import { trackGa } from "@/lib/analytics";
+import {
+  applyQuickCard,
+  quickCardBySlug,
+  quickCardFromSearch,
+  quickCardRows,
+  removeQuickCard,
+  splitSourceCard,
+} from "@/lib/lenaqar/quick-cards";
 import {
   buildPublicBuyRequirement,
   buyerNoteFromLoaded,
@@ -47,6 +57,13 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronDown } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
+
+// `?card=` is reported once per page view, however often the dialog opens.
+let deepLinkCardTracked = false;
+
+function trackQuickCard(slug, method) {
+  trackGa(ANALYTICS.EVENTS.QUICK_CARD_SELECTED, { card_slug: slug, method });
+}
 
 function sessionStore() {
   if (typeof window === "undefined") return null;
@@ -167,6 +184,8 @@ function mapLoadedRequirement(loaded) {
         : normalizeBuyRequestDelivery(raw.deliveryDate),
     // The buyer's own words (additionalFeatures) before the public notes text.
     notes: buyerNoteFromLoaded(raw),
+    // The quick-pick card the request came from: sent again on an edit, so the CRM keeps it.
+    source_card: splitSourceCard(raw?.additionalFeatures ?? raw?.additional_features).slug,
     precise_location: loaded?.precise_location === true,
     // The stored required/preferred overrides: the tick comes back, and a later
     // submit sends only what changed.
@@ -297,6 +316,11 @@ export default function BuyRequestDialog({
   // The server asked for a name and phone after all (it no longer accepts the saved proof).
   const [forceContact, setForceContact] = useState(false);
   const [form, setForm] = useState(() => createEmptyForm(initialValues));
+  // Dialog only: the quick-pick card picked now and what it filled ({ slug, values, places }),
+  // and the `?card=` slug read when the dialog opens (that card is shown first).
+  const [quickCard, setQuickCard] = useState(null);
+  const [linkedCard, setLinkedCard] = useState("");
+  const quickRows = useMemo(() => quickCardRows(linkedCard), [linkedCard]);
   const [placesError, setPlacesError] = useState("");
   // The optional block starts expanded; the buyer can still fold it away.
   const [detailsOpen, setDetailsOpen] = useState(true);
@@ -370,9 +394,24 @@ export default function BuyRequestDialog({
       skipReloadRef.current = "";
       return undefined;
     }
+    // `?card=<slug>` (dialog only): that card starts selected and fills the form.
+    const linked = inline ? "" : quickCardFromSearch(window.location.search);
+    setLinkedCard(linked);
     const seed = (next) => {
       baselineRef.current = JSON.stringify(cleanDraft({ form: next }));
       let merged = next;
+      const card = quickCardBySlug(linked);
+      if (card) {
+        const applied = applyQuickCard(next, card);
+        merged = applied.form;
+        setQuickCard(applied.filled);
+        if (!deepLinkCardTracked) {
+          deepLinkCardTracked = true;
+          trackQuickCard(card.slug, "link");
+        }
+      } else {
+        setQuickCard(null);
+      }
       if (inline) {
         // What the buyer typed before moving away from the form comes back.
         const draft = readDraft(sessionStore());
@@ -493,6 +532,27 @@ export default function BuyRequestDialog({
   const handlePlacesChange = (places) => {
     setForm((prev) => ({ ...prev, places }));
     setPlacesError("");
+  };
+
+  // A quick-pick card: fills the form; the same card again takes back only what it filled.
+  const handleQuickCard = (card) => {
+    const base = removeQuickCard(form, quickCard);
+    if (quickCard?.slug === card.slug) {
+      setForm(base);
+      setQuickCard(null);
+      return;
+    }
+    const applied = applyQuickCard(base, card);
+    setForm(applied.form);
+    setQuickCard(applied.filled);
+    setPlacesError("");
+    setFieldErrors((prev) => {
+      if (!prev || Object.keys(prev).length === 0) return prev;
+      const next = { ...prev };
+      for (const key of Object.keys(applied.filled.values)) delete next[key];
+      return next;
+    });
+    trackQuickCard(card.slug, "tap");
   };
 
   const handlePaymentModeChange = (nextMode) => {
@@ -764,6 +824,14 @@ export default function BuyRequestDialog({
         </div>
       ) : (
         <>
+          {inline ? null : (
+            <QuickCards
+              rows={quickRows}
+              selected={quickCard?.slug || ""}
+              onSelect={handleQuickCard}
+            />
+          )}
+
           {intro ? <p className="text-sm text-gray-600 -mt-1">{intro}</p> : null}
 
           {whatsappFallbackHrefState ? (

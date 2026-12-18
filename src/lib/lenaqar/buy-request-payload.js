@@ -12,6 +12,7 @@ import {
   placesFromForm,
   primaryPlace,
 } from "./request-places.js";
+import { sourceCardLine, splitSourceCard } from "./quick-cards.js";
 
 const BUILDING_TYPE_SET = new Set(
   BUILDING_TYPE_VALUES.map((value) => String(value).trim().toLowerCase()),
@@ -166,7 +167,8 @@ export function buyerNoteFromLoaded(raw) {
   if (!raw || typeof raw !== "object") return "";
   const features = raw.additionalFeatures ?? raw.additional_features;
   if (Array.isArray(features)) {
-    const own = features.map((item) => String(item || "").trim()).filter(Boolean).join("\n");
+    // The quick-card line is ours, not the buyer's words.
+    const own = splitSourceCard(features).own.join("\n");
     if (own) return own;
   } else if (typeof features === "string" && features.trim()) {
     return features.trim();
@@ -185,16 +187,19 @@ export function buyerNoteFromLoaded(raw) {
 export function formFromBuiltRequirement(payload) {
   if (!payload || typeof payload !== "object") return {};
   const features = payload.additionalFeatures;
+  // The quick-card line goes back to `source_card`, never into the buyer's note.
+  const split = splitSourceCard(features);
   const notes =
     typeof payload.notes === "string"
       ? payload.notes
       : Array.isArray(features)
-        ? features.map((item) => String(item || "").trim()).filter(Boolean).join("\n")
+        ? split.own.join("\n")
         : "";
   const form = {
     ...payload,
     paymentMode: inferBuyRequestPaymentMode(payload),
     notes,
+    source_card: split.slug,
   };
   // A request built from the place picker carries every place here.
   if (Array.isArray(payload.preferred_locations)) {
@@ -338,7 +343,11 @@ export function buildPublicBuyRequirement(form) {
   }
   if (deliveryDate) requirement.deliveryDate = deliveryDate;
   // Public API stores free-text notes as additionalFeatures (string[]).
-  if (notes) requirement.additionalFeatures = [notes];
+  // A quick-pick card adds its own line (`source_card=<slug>`, known slugs only), private
+  // like the note, so the CRM shows the request came from an ad card.
+  const cardLine = sourceCardLine(form?.source_card);
+  const features = [notes, cardLine].filter(Boolean);
+  if (features.length) requirement.additionalFeatures = features;
   // The floors the buyer accepts (ground / typical / top). A saved choice the buyer
   // un-picked is sent as [] so the backend clears it.
   const floorTypes = floorTypeValues(form?.floor_types);

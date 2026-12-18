@@ -32,6 +32,11 @@
 
   --chat-hover: #f5f6f6;
   --chat-active: #f0f2f5;
+
+  /* Quick-pick home cards (buy-request dialog): the AD-33 ad's own colours, only these. */
+  --quick-accent: #6f44ff;
+  --quick-ready: #16a34a;
+  --quick-alert: #e5383b;
 }
 
 :root[data-brand="lenaqar"] {
@@ -58,6 +63,9 @@
   --color-chat-input-bg: var(--chat-input-bg);
   --color-chat-hover: var(--chat-hover);
   --color-chat-active: var(--chat-active);
+  --color-quick-accent: var(--quick-accent);
+  --color-quick-ready: var(--quick-ready);
+  --color-quick-alert: var(--quick-alert);
   /* --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono); */
 }
