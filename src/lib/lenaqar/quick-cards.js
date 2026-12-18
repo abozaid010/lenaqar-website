@@ -16,8 +16,9 @@ import { addPlace, placeKey, removePlace } from "./request-places.js";
 export const QUICK_CARD_GROUPS = [
   // Ready to move (جاهز للاستلام).
   { id: "ready", labelKey: "lenaqar.quickCards.groups.ready", deliveryDate: "ready" },
-  // Delivery in about 4 years (استلام خلال ~4 سنين): the form's "within 5 years" pill.
-  { id: "four_years", labelKey: "lenaqar.quickCards.groups.fourYears", deliveryDate: "less_than_5_years" },
+  // Delivery in about 4 years (استلام خلال ~4 سنين): the form's "within 4 years" pill
+  // (its card's unit is delivered 30 Jun 2030, inside that window).
+  { id: "four_years", labelKey: "lenaqar.quickCards.groups.fourYears", deliveryDate: "less_than_4_years" },
 ];
 
 /**

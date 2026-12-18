@@ -149,9 +149,9 @@ test("a card without a down payment leaves that field to the buyer", () => {
   ]);
 });
 
-test("the 4-year card: the form's within-5-years pill, its district only", () => {
+test("the 4-year card: the form's within-4-years pill, its district only", () => {
   const { form } = applyQuickCard(emptyForm(), quickCardBySlug("sodic-east-vale"));
-  assert.equal(form.deliveryDate, "less_than_5_years");
+  assert.equal(form.deliveryDate, "less_than_4_years");
   assert.equal(form.roomsCount, "1");
   assert.equal(form.max_price, "9736000");
   assert.equal(form.downPayment, "486800");
