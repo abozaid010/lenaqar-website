@@ -547,6 +547,18 @@ export default {
     newRequest: "Write a new request",
     updated: "Units updated for your request.",
   },
+  // Quick-pick home cards at the top of the buy-request dialog (lib/lenaqar/quick-cards.js).
+  quickCards: {
+    title: "Pick a home and we fill the request for you",
+    groups: {
+      ready: "Ready to move",
+      fourYears: "Delivery in about 4 years",
+    },
+    downPayment: "Down {amount} EGP",
+    price: "Price {amount} EGP",
+    noPrice: "Type your down payment and instalment",
+    selectedHint: "Filled from the card. You can change anything.",
+  },
   buyRequest: {
     cta: "Write your property request",
     title: "What are you looking for?",
@@ -584,12 +596,25 @@ export default {
     locationPlaceholder:
       "Where do you want to buy? New Cairo, 6th of October, Sheikh Zayed...",
     budgetSection: "Budget",
+    plan: {
+      downPayment: "How much down payment do you have?",
+      monthly: "How much can you pay a month?",
+      years: "Over how many years?",
+      yearsOption: "{n}",
+      totalEstimate: "So you can buy a unit up to about {amount} EGP",
+      totalSet: "Unit price up to {amount} EGP",
+      totalPending: "Type the down payment and monthly amount and pick the years; we work out the unit price.",
+      totalMissing: "Type the monthly amount and pick the years so we can work out the price, or type the price yourself.",
+      editTotal: "Edit",
+      typeTotal: "Type the price",
+      totalLabel: "Unit price up to",
+    },
     paymentModeLabel: "Payment method",
     paymentModeCash: "Cash",
     paymentModeInstallment: "Installments",
     paymentModeCashHint: "Enter your maximum cash budget. Delivery will be set to a completed / ready unit.",
     paymentModeInstallmentHint:
-      "Total price budget and down payment are required. Monthly installment and delivery are optional.",
+      "Tell us the down payment and monthly amount that suit you; we work out the unit price.",
     selectType: "Select type",
     budgetLabel: "Budget",
     maxPrice: "Total price budget",
@@ -608,7 +633,7 @@ export default {
     deliveryWithinMonths: "Within {n} months",
     deliveryBy: "By {date}",
     deliveryOptions: {
-      ready: "Completed / ready",
+      ready: "Ready",
       less_than_1_year: "Within a year",
       less_than_2_years: "Within two years",
       less_than_3_years: "Within 3 years",

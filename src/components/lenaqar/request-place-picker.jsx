@@ -7,10 +7,12 @@ import { useLocationsGeo } from "@/hooks/use-locations-geo";
 import LenaTextField from "@/components/ui/inputs/lena-text-field";
 import { placeAr } from "@/lib/lenaqar/listing-seo";
 import { localizedPlaceName } from "@/lib/lenaqar/place-display";
+import { quickCardProjectAr } from "@/lib/lenaqar/quick-cards";
 import {
   DEFAULT_REQUEST_PLACES,
   MAX_REQUEST_PLACES,
   addPlace,
+  hasDistrictInCity,
   isChipSelected,
   isCoveredByCity,
   isSelected,
@@ -76,7 +78,9 @@ export default function RequestPlacePicker({
   const placeLabel = (place) => {
     if (place.project) {
       const known = projects.find((row) => row.en_name === place.project);
-      return known ? localizedPlaceName(known.en_name, known.ar_name, locale) : place.project;
+      if (known) return localizedPlaceName(known.en_name, known.ar_name, locale);
+      // A quick-pick card's project, before the project list has loaded.
+      return localizedPlaceName(place.project, quickCardProjectAr(place.project), locale);
     }
     const en = place.sub_district || place.district || place.city;
     return localizedPlaceName(en, catalogRow(place)?.ar_name || placeAr(en), locale);
@@ -103,22 +107,25 @@ export default function RequestPlacePicker({
       <legend className="text-sm font-medium text-gray-800">
         {t("label")} <span className="text-red-600">*</span>
       </legend>
-      <p className="text-xs text-gray-600">{t("hint")}</p>
 
       <div className="flex flex-wrap gap-2">
         {DEFAULT_REQUEST_PLACES.map((place) => {
           const selected = isChipSelected(value, place);
           const covered = !selected && isCoveredByCity(value, place);
+          // Part of this city picked: a light check; a tap still adds the whole city.
+          const partly = !selected && !covered && hasDistrictInCity(value, place);
           return (
             <button
               key={place.labelKey}
               type="button"
-              aria-pressed={selected || covered}
+              aria-pressed={selected || covered ? true : partly ? "mixed" : false}
               disabled={covered}
               onClick={() => apply(toggleChip(value, place))}
-              className={`${chipBase} ${selected ? chipOn : covered ? chipCovered : chipOff}`}
+              className={`${chipBase} ${
+                selected ? chipOn : covered || partly ? chipCovered : chipOff
+              }`}
             >
-              {selected || covered ? (
+              {selected || covered || partly ? (
                 <Check aria-hidden="true" className="size-4 shrink-0" />
               ) : null}
               {translate(`lenaqar.buyRequest.placeChips.${place.labelKey}`)}

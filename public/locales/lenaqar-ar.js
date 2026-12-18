@@ -548,6 +548,20 @@ export default {
     newRequest: "اكتب طلب جديد",
     updated: "حدّثنا الوحدات حسب طلبك.",
   },
+  // Quick-pick home cards at the top of the buy-request dialog (lib/lenaqar/quick-cards.js).
+  quickCards: {
+    title: "اختار بيت من دول وإحنا نملالك الطلب",
+    groups: {
+      ready: "جاهز للاستلام",
+      fourYears: "استلام خلال ~4 سنين",
+    },
+    // {amount}: the card's down payment, formatted.
+    downPayment: "المقدم {amount} ج",
+    // {amount}: the price, when the down payment is not known.
+    price: "السعر {amount} ج",
+    noPrice: "اكتب مقدمك وقسطك",
+    selectedHint: "ملّينا الطلب من الكارت. تقدر تعدّل أي حاجة.",
+  },
   buyRequest: {
     cta: "اكتب طلبك العقاري",
     title: "بتدور على إيه؟",
@@ -586,12 +600,26 @@ export default {
     locationPlaceholder:
       "العنوان.. عايز تشتري فين؟ القاهرة الجديدة، أكتوبر، الشيخ زايد...",
     budgetSection: "الميزانية",
+    plan: {
+      downPayment: "معاك مقدم كام؟",
+      monthly: "تقدر تدفع كام في الشهر؟",
+      years: "على كام سنة؟",
+      yearsOption: "{n}",
+      // {amount}: the unit price, formatted.
+      totalEstimate: "يعني تقدر تشتري وحدة لحد حوالي {amount} ج",
+      totalSet: "سعر الوحدة لحد {amount} ج",
+      totalPending: "اكتب المقدم والقسط واختار السنين، وإحنا نحسبلك سعر الوحدة.",
+      totalMissing: "اكتب القسط واختار السنين عشان نحسب سعر الوحدة، أو اكتب السعر بنفسك.",
+      editTotal: "عدّل",
+      typeTotal: "اكتب السعر",
+      totalLabel: "سعر الوحدة لحد",
+    },
     paymentModeLabel: "طريقة الدفع",
     paymentModeCash: "كاش",
     paymentModeInstallment: "تقسيط",
     paymentModeCashHint: "اكتب أقصى ميزانية كاش — التسليم هيتحدد وحدة مسلّمة / جاهزة.",
     paymentModeInstallmentHint:
-      "الميزانية الإجمالية والمقدم مطلوبين. القسط وموعد التسليم اختياريين.",
+      "قولنا المقدم والقسط اللي يريحوك، وإحنا نحسب سعر الوحدة.",
     selectType: "اختار النوع",
     budgetLabel: "الميزانية",
     maxPrice: "الميزانية الإجمالية (سعر الوحدة)",
@@ -610,7 +638,7 @@ export default {
     deliveryWithinMonths: "خلال {n} شهور",
     deliveryBy: "قبل {date}",
     deliveryOptions: {
-      ready: "مسلّمة / جاهزة",
+      ready: "جاهزة",
       less_than_1_year: "خلال سنة",
       less_than_2_years: "خلال سنتين",
       less_than_3_years: "خلال 3 سنين",

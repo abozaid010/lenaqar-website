@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { compressedJson } from "@/lib/compressed-json.server";
 import {
   clearLocationsCatalogCache,
   getLocationsCatalog,
@@ -7,8 +8,9 @@ import {
 
 export const dynamic = "force-dynamic";
 
-function catalogResponse(catalog, maxAge = 3600) {
-  return NextResponse.json(catalog, {
+function catalogResponse(request, catalog, maxAge = 3600) {
+  return compressedJson(request, catalog, {
+    cacheKey: catalog,
     headers: {
       "Cache-Control": `private, max-age=${maxAge}, stale-while-revalidate=86400`,
     },
@@ -20,10 +22,10 @@ function catalogResponse(catalog, maxAge = 3600) {
  * Public LenaQar site: anonymous market-index via X-API-Key (no login).
  * Falls back to warm server cache when the upstream API is temporarily down.
  */
-export async function GET() {
+export async function GET(request) {
   try {
     const catalog = await getLocationsCatalog({ usePublicEndpoint: true });
-    return catalogResponse(catalog);
+    return catalogResponse(request, catalog);
   } catch (error) {
     console.error(
       "[locations/catalog] public catalog failed:",
@@ -32,7 +34,7 @@ export async function GET() {
 
     const warm = peekLocationsCatalogCache();
     if (warm) {
-      return catalogResponse(warm, 60);
+      return catalogResponse(request, warm, 60);
     }
 
     return NextResponse.json(
