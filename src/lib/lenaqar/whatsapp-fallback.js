@@ -34,6 +34,7 @@ export function composeBuyRequestWhatsAppMessage({
   pushLine(lines, labels.maxPrice, form.max_price);
   pushLine(lines, labels.downPayment, form.downPayment);
   pushLine(lines, labels.monthlyInstallment, form.monthlyInstallment);
+  pushLine(lines, labels.installmentYears, form.installmentYears);
   pushLine(lines, labels.deliveryDate, form.deliveryDate);
   pushLine(lines, labels.notes, form.notes);
   lines.push("", "من lenaqar.com");

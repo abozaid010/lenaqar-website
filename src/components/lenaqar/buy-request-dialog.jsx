@@ -678,6 +678,10 @@ export default function BuyRequestDialog({
         max_price: formatPrice(form.max_price),
         downPayment: formatPrice(form.downPayment),
         monthlyInstallment: formatPrice(form.monthlyInstallment),
+        // "10 سنين": with the down payment and monthly amount, the whole instalment plan.
+        installmentYears: form.installmentYears
+          ? `${form.installmentYears} ${tr("lenaqar.unit.years")}`
+          : "",
         deliveryDate: deliveryLabel,
       },
       contact,
@@ -697,6 +701,7 @@ export default function BuyRequestDialog({
         maxPrice: tr("lenaqar.buyRequest.maxPrice"),
         downPayment: tr("lenaqar.buyRequest.downPayment"),
         monthlyInstallment: tr("lenaqar.buyRequest.monthlyInstallment"),
+        installmentYears: tr("lenaqar.unit.duration"),
         notes: tr("lenaqar.buyRequest.notes"),
         deliveryDate: tr("lenaqar.buyRequest.deliveryDate"),
       },
