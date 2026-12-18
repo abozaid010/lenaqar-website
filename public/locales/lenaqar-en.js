@@ -555,6 +555,7 @@ export default {
       fourYears: "Delivery in about 4 years",
     },
     downPayment: "Down {amount} EGP",
+    price: "Price {amount} EGP",
     noPrice: "Type your down payment and instalment",
     selectedHint: "Filled from the card. You can change anything.",
   },

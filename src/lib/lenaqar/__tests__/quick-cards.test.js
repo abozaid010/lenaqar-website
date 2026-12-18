@@ -23,6 +23,11 @@ import {
   buyerNoteFromLoaded,
   formFromBuiltRequirement,
 } from "../buy-request-payload.js";
+import {
+  DEFAULT_REQUEST_PLACES,
+  hasDistrictInCity,
+  isChipSelected,
+} from "../request-places.js";
 import { homeLandingMode, isCampaignLanding } from "../home-landing.js";
 import { BUILDING_TYPE_VALUES } from "../../../data/constants.js";
 import { BUY_REQUEST_DELIVERY_VALUES } from "../buy-request-delivery.js";
@@ -45,14 +50,18 @@ test("six cards in two groups, unique slugs, every field the config promises", (
   assert.equal(QUICK_CARDS.length, 6);
   assert.deepEqual(
     QUICK_CARD_GROUPS.map((group) => QUICK_CARDS.filter((card) => card.group === group.id).length),
-    [4, 2],
+    [5, 1],
   );
   assert.equal(new Set(QUICK_CARDS.map((card) => card.slug)).size, 6);
   for (const card of QUICK_CARDS) {
     assert.match(card.slug, /^[a-z0-9-]+$/);
     assert.ok(card.name_ar && card.area && card.source, card.slug);
     assert.ok(BUILDING_TYPE_VALUES.includes(card.unit_type), card.slug);
-    assert.ok(card.place.city, card.slug);
+    assert.ok(card.places.length && card.places.every((place) => place.city), card.slug);
+    // The district comes first, so its chip lights up.
+    assert.ok(card.places[0].district && !card.places[0].project, card.slug);
+    assert.ok(Number.isInteger(card.bedrooms) && card.bedrooms > 0, card.slug);
+    assert.ok(card.image?.startsWith("/images/quick-cards/"), card.slug);
     // A number is a positive whole number with a source date, or null — never a guess.
     for (const key of ["max_price", "down_payment"]) {
       const value = card[key];
@@ -60,7 +69,7 @@ test("six cards in two groups, unique slugs, every field the config promises", (
     }
     if (card.max_price != null) {
       assert.match(card.date, /^\d{4}-\d{2}-\d{2}$/);
-      assert.ok(card.down_payment < card.max_price, card.slug);
+      assert.ok(card.down_payment == null || card.down_payment < card.max_price, card.slug);
     }
   }
   for (const group of QUICK_CARD_GROUPS) {
@@ -96,19 +105,23 @@ test("rows: the default order, and a linked card first", () => {
 
   const linked = quickCardRows("el-patio-oro");
   assert.equal(linked[0].cards[0].slug, "el-patio-oro");
-  assert.equal(linked[0].cards.length, 4);
+  assert.equal(linked[0].cards.length, 5);
 
-  const later = quickCardRows("tatweer-misr-mostakbal");
+  const later = quickCardRows("sodic-east-vale");
   assert.deepEqual(later.map((group) => group.id), ["four_years", "ready"]);
-  assert.equal(later[0].cards[0].slug, "tatweer-misr-mostakbal");
+  assert.equal(later[0].cards[0].slug, "sodic-east-vale");
   assert.equal(quickCardRows("unknown")[0].id, "ready");
 });
 
-test("a card fills place, type, payment, delivery, price and down payment", () => {
+test("a card fills district, compound, type, bedrooms, payment, delivery, price and down payment", () => {
   const card = quickCardBySlug("sodic-east");
   const { form, filled } = applyQuickCard(emptyForm(), card);
-  assert.deepEqual(form.places, [{ city: "cairo", district: "new heliopolis", project: "sodic east" }]);
+  assert.deepEqual(form.places, [
+    { city: "cairo", district: "new heliopolis" },
+    { city: "cairo", district: "new heliopolis", project: "sodic east" },
+  ]);
   assert.equal(form.buildingType, "apartment");
+  assert.equal(form.roomsCount, "2");
   assert.equal(form.paymentMode, "installment");
   assert.equal(form.deliveryDate, "ready");
   assert.equal(form.max_price, "15782000");
@@ -120,17 +133,30 @@ test("a card fills place, type, payment, delivery, price and down payment", () =
   assert.equal(built.ok, true);
   assert.equal(built.requirement.max_price, 15782000);
   assert.equal(built.requirement.downPayment, 789100);
+  assert.equal(built.requirement.roomsCount, 2);
 });
 
-test("a card without numbers fills the place and the type only (money stays to type)", () => {
-  const card = quickCardBySlug("tatweer-misr-mostakbal");
-  assert.equal(quickCardValues(card).max_price, undefined);
+test("a card without a down payment leaves that field to the buyer", () => {
+  const card = quickCardBySlug("bloomfields");
+  assert.equal(quickCardValues(card).downPayment, undefined);
   const { form } = applyQuickCard(emptyForm(), card);
-  assert.equal(form.max_price, "");
+  assert.equal(form.max_price, "11760000");
   assert.equal(form.downPayment, "");
-  assert.equal(form.buildingType, "apartment");
-  assert.equal(form.deliveryDate, "less_than_4_years");
+  assert.equal(form.deliveryDate, "ready");
+  assert.deepEqual(form.places, [
+    { city: "new cairo", district: "mostaqbal city" },
+    { city: "cairo", project: "bloomfields" },
+  ]);
+});
+
+test("the 4-year card: the form's within-5-years pill, its district only", () => {
+  const { form } = applyQuickCard(emptyForm(), quickCardBySlug("sodic-east-vale"));
+  assert.equal(form.deliveryDate, "less_than_5_years");
+  assert.equal(form.roomsCount, "1");
+  assert.equal(form.max_price, "9736000");
+  assert.equal(form.downPayment, "486800");
   assert.deepEqual(form.places, [{ city: "new cairo", district: "mostaqbal city" }]);
+  assert.equal(buildPublicBuyRequirement(form).ok, true);
 });
 
 test("tapping the card again takes back only what it filled", () => {
@@ -141,6 +167,7 @@ test("tapping the card again takes back only what it filled", () => {
   const back = removeQuickCard(edited, filled);
   assert.equal(back.max_price, 18000000);
   assert.equal(back.buildingType, "");
+  assert.equal(back.roomsCount, "");
   assert.equal(back.paymentMode, "");
   assert.equal(back.downPayment, "");
   assert.equal(back.deliveryDate, "");
@@ -158,15 +185,33 @@ test("a place already covered by a picked city is not added, and not removed lat
   const start = { ...emptyForm(), places: [{ city: "new cairo" }] };
   const { form, filled } = applyQuickCard(start, quickCardBySlug("district-5"));
   assert.deepEqual(form.places, [{ city: "new cairo" }]);
-  assert.equal(filled.place, null);
+  assert.deepEqual(filled.places, []);
   assert.deepEqual(removeQuickCard(form, filled).places, [{ city: "new cairo" }]);
+});
+
+test("a district the buyer already picked stays when the card goes", () => {
+  const start = { ...emptyForm(), places: [{ city: "new cairo", district: "fifth settlement" }] };
+  const { form, filled } = applyQuickCard(start, quickCardBySlug("district-5"));
+  assert.equal(form.places.length, 2);
+  assert.deepEqual(removeQuickCard(form, filled).places, start.places);
+});
+
+test("the city chip shows a district of its city is picked", () => {
+  const { form } = applyQuickCard(emptyForm(), quickCardBySlug("district-5"));
+  const chip = (key) => DEFAULT_REQUEST_PLACES.find((place) => place.labelKey === key);
+  assert.equal(hasDistrictInCity(form.places, chip("newCairo")), true);
+  assert.equal(isChipSelected(form.places, chip("fifthSettlement")), true);
+  assert.equal(hasDistrictInCity(form.places, chip("cairo")), false);
+  assert.equal(hasDistrictInCity(form.places, chip("fifthSettlement")), false);
+  // A compound alone does not light its city.
+  assert.equal(hasDistrictInCity([{ city: "cairo", project: "bloomfields" }], chip("cairo")), false);
 });
 
 test("switching cards: the first card's values go, the second card's come", () => {
   const first = applyQuickCard(emptyForm(), quickCardBySlug("district-5"));
   const second = applyQuickCard(removeQuickCard(first.form, first.filled), quickCardBySlug("new-garden-city"));
-  assert.equal(second.form.places.length, 1);
-  assert.equal(second.form.places[0].project, "new garden city");
+  assert.equal(second.form.places.length, 2);
+  assert.equal(second.form.places[1].project, "new garden city");
   assert.equal(second.form.max_price, "10278000");
   assert.equal(second.form.source_card, "new-garden-city");
 });

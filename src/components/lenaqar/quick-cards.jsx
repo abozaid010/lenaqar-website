@@ -61,7 +61,9 @@ export default function QuickCards({ rows, selected = "", onSelect }) {
                         <span className="block truncate text-xs text-gray-600">{card.area}</span>
                         <span
                           className={`mt-0.5 block truncate text-xs font-semibold ${
-                            card.down_payment != null ? "text-quick-accent" : "text-gray-600"
+                            card.down_payment != null || card.max_price != null
+                              ? "text-quick-accent"
+                              : "text-gray-600"
                           }`}
                         >
                           {card.down_payment != null
@@ -69,7 +71,12 @@ export default function QuickCards({ rows, selected = "", onSelect }) {
                                 "{amount}",
                                 formatPrice(card.down_payment),
                               )
-                            : tr("lenaqar.quickCards.noPrice")}
+                            : card.max_price != null
+                              ? tr("lenaqar.quickCards.price").replace(
+                                  "{amount}",
+                                  formatPrice(card.max_price),
+                                )
+                              : tr("lenaqar.quickCards.noPrice")}
                         </span>
                       </span>
                       {active ? (

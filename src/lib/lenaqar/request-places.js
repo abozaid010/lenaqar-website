@@ -105,6 +105,17 @@ export function isCoveredByCity(selected, place) {
   );
 }
 
+/**
+ * A whole-city chip with a district of its city picked (by the buyer or a quick-pick card):
+ * the chip shows it holds part of the city. Compound-only places do not count.
+ */
+export function hasDistrictInCity(selected, chip) {
+  if (!isWholeCity(chip)) return false;
+  return (selected || []).some(
+    (other) => other?.city === chip.city && Boolean(other.district),
+  );
+}
+
 export function isSelected(selected, place) {
   const key = placeKey(place);
   return (selected || []).some((other) => placeKey(other) === key);

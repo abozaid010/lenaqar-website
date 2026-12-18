@@ -557,6 +557,8 @@ export default {
     },
     // {amount}: the card's down payment, formatted.
     downPayment: "المقدم {amount} ج",
+    // {amount}: the price, when the down payment is not known.
+    price: "السعر {amount} ج",
     noPrice: "اكتب مقدمك وقسطك",
     selectedHint: "ملّينا الطلب من الكارت. تقدر تعدّل أي حاجة.",
   },

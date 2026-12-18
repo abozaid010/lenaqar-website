@@ -12,6 +12,7 @@ import {
   DEFAULT_REQUEST_PLACES,
   MAX_REQUEST_PLACES,
   addPlace,
+  hasDistrictInCity,
   isChipSelected,
   isCoveredByCity,
   isSelected,
@@ -111,16 +112,20 @@ export default function RequestPlacePicker({
         {DEFAULT_REQUEST_PLACES.map((place) => {
           const selected = isChipSelected(value, place);
           const covered = !selected && isCoveredByCity(value, place);
+          // Part of this city picked: a light check; a tap still adds the whole city.
+          const partly = !selected && !covered && hasDistrictInCity(value, place);
           return (
             <button
               key={place.labelKey}
               type="button"
-              aria-pressed={selected || covered}
+              aria-pressed={selected || covered ? true : partly ? "mixed" : false}
               disabled={covered}
               onClick={() => apply(toggleChip(value, place))}
-              className={`${chipBase} ${selected ? chipOn : covered ? chipCovered : chipOff}`}
+              className={`${chipBase} ${
+                selected ? chipOn : covered || partly ? chipCovered : chipOff
+              }`}
             >
-              {selected || covered ? (
+              {selected || covered || partly ? (
                 <Check aria-hidden="true" className="size-4 shrink-0" />
               ) : null}
               {translate(`lenaqar.buyRequest.placeChips.${place.labelKey}`)}

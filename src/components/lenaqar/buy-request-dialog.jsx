@@ -316,7 +316,7 @@ export default function BuyRequestDialog({
   // The server asked for a name and phone after all (it no longer accepts the saved proof).
   const [forceContact, setForceContact] = useState(false);
   const [form, setForm] = useState(() => createEmptyForm(initialValues));
-  // Dialog only: the quick-pick card picked now and what it filled ({ slug, values, place }),
+  // Dialog only: the quick-pick card picked now and what it filled ({ slug, values, places }),
   // and the `?card=` slug read when the dialog opens (that card is shown first).
   const [quickCard, setQuickCard] = useState(null);
   const [linkedCard, setLinkedCard] = useState("");
