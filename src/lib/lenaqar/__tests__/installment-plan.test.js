@@ -46,7 +46,7 @@ test("the price fills in once the plan is complete, and the request is valid", (
   form = applyPlanEdit(form, "monthlyInstallment", 100000);
   assert.equal(form.max_price, "");
   form = applyPlanEdit(form, "installmentYears", "6");
-  assert.equal(form.max_price, 8000000);
+  assert.equal(form.max_price, "8000000");
   assert.equal(form.priceFromPlan, true);
 
   const built = buildPublicBuyRequirement(form);
@@ -70,7 +70,7 @@ test("the last thing the buyer wrote wins", () => {
   assert.equal(form.priceFromPlan, false);
   // A plan edit afterwards works it out again.
   form = applyPlanEdit(form, "installmentYears", "8");
-  assert.equal(form.max_price, 10400000);
+  assert.equal(form.max_price, "10400000");
   assert.equal(form.priceFromPlan, true);
   // An incomplete plan clears the price it worked out...
   form = applyPlanEdit(form, "monthlyInstallment", "");
@@ -109,5 +109,5 @@ test("a card's plan matches its price (AD-33 numbers) and keeps the developer's 
   const edited = applyPlanEdit(form, "installmentYears", "8");
   assert.equal(edited.priceFromPlan, true);
   // 2,060,700 + 220,800 × 96 = 23,257,500 → 23,258,000.
-  assert.equal(edited.max_price, 23258000);
+  assert.equal(edited.max_price, "23258000");
 });

@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+// LazyMotion + `m` ship the animation engine without the full `motion` bundle
+// (about half the size on the home page).
+import { AnimatePresence, LazyMotion, domAnimation, m, useReducedMotion } from "framer-motion";
 import { Check, Pause, Play, RotateCcw } from "lucide-react";
 import { useI18n } from "@/hooks/useI18n";
 import { ANALYTICS } from "@/constants/analytics";
@@ -86,7 +88,7 @@ function RevealWords({ text, elapsed, start = 0, step = 120, reduced }) {
     return (
       <span key={`${index}-${word}`}>
         {index > 0 ? " " : null}
-        <motion.span
+        <m.span
           className="inline-block"
           initial={false}
           animate={
@@ -97,7 +99,7 @@ function RevealWords({ text, elapsed, start = 0, step = 120, reduced }) {
           transition={{ duration: reduced ? 0 : 0.7, ease: EASE }}
         >
           {word}
-        </motion.span>
+        </m.span>
       </span>
     );
   });
@@ -186,14 +188,14 @@ function ExampleScene({ label, text, sendLabel, elapsed, reduced }) {
           </p>
         </div>
         <div className="mt-4 flex justify-end">
-          <motion.span
+          <m.span
             initial={false}
             animate={done ? { opacity: 1, scale: [1, 1.06, 1] } : { opacity: 0.35, scale: 1 }}
             transition={{ duration: reduced ? 0 : 0.6, ease: EASE }}
             className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-white shadow-lg shadow-primary/25"
           >
             {sendLabel}
-          </motion.span>
+          </m.span>
         </div>
       </div>
     </div>
@@ -208,7 +210,7 @@ function WhyScene({ label, lines, elapsed, reduced }) {
         {lines.map((line, index) => {
           const shown = reduced || elapsed >= WHY_START + index * WHY_STEP;
           return (
-            <motion.li
+            <m.li
               key={line}
               initial={false}
               animate={shown ? { opacity: 1, y: 0, filter: "blur(0px)" } : { opacity: 0, y: 14, filter: "blur(6px)" }}
@@ -219,7 +221,7 @@ function WhyScene({ label, lines, elapsed, reduced }) {
                 <Check aria-hidden="true" className="size-4 sm:size-5" strokeWidth={3} />
               </span>
               <span>{line}</span>
-            </motion.li>
+            </m.li>
           );
         })}
       </ul>
@@ -251,7 +253,7 @@ function HowScene({ label, steps, elapsed, reduced, formatNumber }) {
         {steps.map((step, index) => {
           const shown = reduced || elapsed >= HOW_START + index * HOW_STEP;
           return (
-            <motion.li
+            <m.li
               key={step}
               initial={false}
               animate={shown ? { opacity: 1, y: 0 } : { opacity: 0.25, y: 8 }}
@@ -268,7 +270,7 @@ function HowScene({ label, steps, elapsed, reduced, formatNumber }) {
               <span className="lq-display text-[clamp(1.02rem,2vw,1.3rem)] font-bold leading-snug text-primary">
                 {step}
               </span>
-            </motion.li>
+            </m.li>
           );
         })}
       </ol>
@@ -510,127 +512,129 @@ export default function HomeOnboarding() {
   };
 
   return (
-    <section
-      id="request"
-      aria-labelledby="lq-home-title"
-      // Server-rendered flag: CSS hides the mobile sticky bar during the intro (no flash).
-      data-lq-stage={intro ? "intro" : "compose"}
-      // Tells the header's buy button that this page handles #buy-request itself.
-      data-buy-request-hash-owner=""
-      className={`relative flex scroll-mt-20 flex-col bg-white ${
-        intro ? "min-h-[calc(100svh-4rem)]" : ""
-      }`}
-    >
-      <h1 id="lq-home-title" className="sr-only">
-        {t("tagline")}
-      </h1>
-
-      {/* Static narrative: screen readers and crawlers get the whole story at once. */}
-      <div className="sr-only">
-        <p>{t("whoLine1")}</p>
-        <p>{t("whoLine2")}</p>
-        <h2>{t("whyLabel")}</h2>
-        <ul>
-          {whyLines.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
-        <h2>{t("howLabel")}</h2>
-        <ol>
-          {howSteps.map((step) => (
-            <li key={step}>{step}</li>
-          ))}
-        </ol>
-      </div>
-
-      {intro && mounted ? (
-        <div className="container flex items-center gap-3 pt-4 sm:gap-4 sm:pt-6">
-          <button
-            type="button"
-            onClick={() => setPaused((value) => !value)}
-            aria-label={paused ? t("play") : t("pause")}
-            aria-pressed={paused}
-            className="compact-btn grid size-9 shrink-0 place-items-center rounded-full text-primary/70 transition-colors hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-          >
-            {paused ? <Play aria-hidden="true" className="size-4" /> : <Pause aria-hidden="true" className="size-4" />}
-          </button>
-          <div role="group" aria-label={t("progressLabel")} className="flex flex-1 items-center gap-1.5">
-            {SCENES.map((name, index) => {
-              const fill =
-                index < scene ? 1 : index === scene && duration ? Math.min(1, elapsed / duration) : 0;
-              return (
-                <button
-                  key={name}
-                  type="button"
-                  onClick={() => goTo(index)}
-                  aria-label={t("goToStep").replace("{n}", formatNumber(index + 1))}
-                  aria-current={index === scene ? "step" : undefined}
-                  className="compact-btn flex h-6 flex-1 items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded"
-                >
-                  <span className="block h-1 w-full overflow-hidden rounded-full bg-primary/10">
-                    <span
-                      className="block h-full w-full bg-primary ltr:origin-left rtl:origin-right"
-                      style={{ transform: `scaleX(${fill})` }}
-                    />
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          <button
-            type="button"
-            onClick={skip}
-            className="compact-btn inline-flex min-h-9 shrink-0 items-center rounded-full border border-primary/15 px-3.5 text-sm font-semibold text-primary transition-colors hover:border-primary hover:bg-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-          >
-            <span className="sm:hidden">{t("skip")}</span>
-            <span className="hidden sm:inline">{t("skipLong")}</span>
-          </button>
-        </div>
-      ) : null}
-
-      <div
-        ref={stageRef}
-        tabIndex={intro ? -1 : undefined}
-        aria-hidden={intro ? true : undefined}
-        onClick={intro ? () => goTo(scene + 1) : undefined}
-        className={`flex flex-1 items-center justify-center px-4 outline-none ${
-          intro ? "cursor-pointer select-none py-10" : "pt-4 pb-4 sm:pt-5 sm:pb-5"
+    <LazyMotion features={domAnimation}>
+      <section
+        id="request"
+        aria-labelledby="lq-home-title"
+        // Server-rendered flag: CSS hides the mobile sticky bar during the intro (no flash).
+        data-lq-stage={intro ? "intro" : "compose"}
+        // Tells the header's buy button that this page handles #buy-request itself.
+        data-buy-request-hash-owner=""
+        className={`relative flex scroll-mt-20 flex-col bg-white ${
+          intro ? "min-h-[calc(100svh-4rem)]" : ""
         }`}
       >
-        {intro ? (
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={sceneName}
-              initial={{ opacity: 0, y: 18, filter: "blur(8px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -18, filter: "blur(8px)" }}
-              transition={{ duration: reduced ? 0.15 : 0.5, ease: EASE }}
-              className="w-full"
+        <h1 id="lq-home-title" className="sr-only">
+          {t("tagline")}
+        </h1>
+
+        {/* Static narrative: screen readers and crawlers get the whole story at once. */}
+        <div className="sr-only">
+          <p>{t("whoLine1")}</p>
+          <p>{t("whoLine2")}</p>
+          <h2>{t("whyLabel")}</h2>
+          <ul>
+            {whyLines.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+          <h2>{t("howLabel")}</h2>
+          <ol>
+            {howSteps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+        </div>
+
+        {intro && mounted ? (
+          <div className="container flex items-center gap-3 pt-4 sm:gap-4 sm:pt-6">
+            <button
+              type="button"
+              onClick={() => setPaused((value) => !value)}
+              aria-label={paused ? t("play") : t("pause")}
+              aria-pressed={paused}
+              className="compact-btn grid size-9 shrink-0 place-items-center rounded-full text-primary/70 transition-colors hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
             >
-              {renderScene()}
-            </motion.div>
-          </AnimatePresence>
-        ) : (
-          // Outside the scene transition on purpose: the composer must never wait
-          // on an exit animation (returning visitors, skip). CSS fade only.
-          <div className="lq-fade-up w-full">{renderScene()}</div>
-        )}
-      </div>
+              {paused ? <Play aria-hidden="true" className="size-4" /> : <Pause aria-hidden="true" className="size-4" />}
+            </button>
+            <div role="group" aria-label={t("progressLabel")} className="flex flex-1 items-center gap-1.5">
+              {SCENES.map((name, index) => {
+                const fill =
+                  index < scene ? 1 : index === scene && duration ? Math.min(1, elapsed / duration) : 0;
+                return (
+                  <button
+                    key={name}
+                    type="button"
+                    onClick={() => goTo(index)}
+                    aria-label={t("goToStep").replace("{n}", formatNumber(index + 1))}
+                    aria-current={index === scene ? "step" : undefined}
+                    className="compact-btn flex h-6 flex-1 items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded"
+                  >
+                    <span className="block h-1 w-full overflow-hidden rounded-full bg-primary/10">
+                      <span
+                        className="block h-full w-full bg-primary ltr:origin-left rtl:origin-right"
+                        style={{ transform: `scaleX(${fill})` }}
+                      />
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              onClick={skip}
+              className="compact-btn inline-flex min-h-9 shrink-0 items-center rounded-full border border-primary/15 px-3.5 text-sm font-semibold text-primary transition-colors hover:border-primary hover:bg-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            >
+              <span className="sm:hidden">{t("skip")}</span>
+              <span className="hidden sm:inline">{t("skipLong")}</span>
+            </button>
+          </div>
+        ) : null}
 
-      {intro && mounted ? (
-        <p aria-hidden="true" className="pb-6 text-center text-xs text-black/35 sm:pb-8 sm:text-sm">
-          {t("tapHint")}
-        </p>
-      ) : null}
+        <div
+          ref={stageRef}
+          tabIndex={intro ? -1 : undefined}
+          aria-hidden={intro ? true : undefined}
+          onClick={intro ? () => goTo(scene + 1) : undefined}
+          className={`flex flex-1 items-center justify-center px-4 outline-none ${
+            intro ? "cursor-pointer select-none py-10" : "pt-4 pb-4 sm:pt-5 sm:pb-5"
+          }`}
+        >
+          {intro ? (
+            <AnimatePresence mode="wait" initial={false}>
+              <m.div
+                key={sceneName}
+                initial={{ opacity: 0, y: 18, filter: "blur(8px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -18, filter: "blur(8px)" }}
+                transition={{ duration: reduced ? 0.15 : 0.5, ease: EASE }}
+                className="w-full"
+              >
+                {renderScene()}
+              </m.div>
+            </AnimatePresence>
+          ) : (
+            // Outside the scene transition on purpose: the composer must never wait
+            // on an exit animation (returning visitors, skip). CSS fade only.
+            <div className="lq-fade-up w-full">{renderScene()}</div>
+          )}
+        </div>
 
-      {buyDialog ? (
-        <BuyRequestCta
-          hideTrigger
-          open={buyDialog.open}
-          onOpenChange={onBuyDialogOpenChange}
-          trackingLocation={buyDialog.location}
-        />
-      ) : null}
-    </section>
+        {intro && mounted ? (
+          <p aria-hidden="true" className="pb-6 text-center text-xs text-black/35 sm:pb-8 sm:text-sm">
+            {t("tapHint")}
+          </p>
+        ) : null}
+
+        {buyDialog ? (
+          <BuyRequestCta
+            hideTrigger
+            open={buyDialog.open}
+            onOpenChange={onBuyDialogOpenChange}
+            trackingLocation={buyDialog.location}
+          />
+        ) : null}
+      </section>
+    </LazyMotion>
   );
 }

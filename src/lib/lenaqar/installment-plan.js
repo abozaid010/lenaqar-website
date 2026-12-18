@@ -50,7 +50,8 @@ export function applyPlanEdit(form, name, value) {
     years: next.installmentYears,
   });
   if (total != null) {
-    next.max_price = total;
+    // A string, like every other form field (and like a typed price).
+    next.max_price = String(total);
     next.priceFromPlan = true;
   } else if (next.priceFromPlan) {
     // A price worked out from a plan that is no longer complete would be stale.
