@@ -159,8 +159,9 @@ export default function BuyRequestCta({
   );
   const [userId, setUserId] = useState("");
   const [submitted, setSubmitted] = useState(null);
-  // `redirect_to=whatsapp`: the wa.me link the "request received" screen opens.
-  const [whatsappRedirectHref, setWhatsappRedirectHref] = useState("");
+  // `redirect_to=whatsapp`: the wa.me link the "request received" screen opens, and the
+  // request's match reference (closing that screen shows the matched units instead).
+  const [whatsappRedirect, setWhatsappRedirect] = useState(null);
   // Saving (set by the dialog) and the navigation to the match page (a transition) are
   // one "matching" state for the buyer: the loading screen covers both, and goes away
   // when the save fails or the match page has rendered.
@@ -350,9 +351,10 @@ export default function BuyRequestCta({
           if (redirectTo === REDIRECT_TO.WHATSAPP && whatsappMessage) {
             // WhatsApp opens with the request written out (countdown screen below), plus
             // its reference so the chat joins this request's lead, never a second one.
-            setWhatsappRedirectHref(
-              whatsappFallbackHref(formRequestOpener(whatsappMessage, saveResult?.matchRef)),
-            );
+            setWhatsappRedirect({
+              href: whatsappFallbackHref(formRequestOpener(whatsappMessage, saveResult?.matchRef)),
+              matchRef: saveResult?.matchRef || "",
+            });
             return;
           }
           const qs = opportunityQueryFromRequirement({
@@ -409,8 +411,19 @@ export default function BuyRequestCta({
         ) : null}
       </UnifiedDialog>
       <UnifiedDialog
-        isOpen={Boolean(whatsappRedirectHref)}
-        onClose={() => setWhatsappRedirectHref("")}
+        isOpen={Boolean(whatsappRedirect)}
+        onClose={() => {
+          // Closed (before or after WhatsApp opened): the request is saved, so the buyer
+          // sees its matched units here rather than an empty page.
+          const ref = whatsappRedirect?.matchRef || "";
+          setWhatsappRedirect(null);
+          if (!ref) return;
+          const target = `/requests/match/${ref}`;
+          startNavigation(() => {
+            if (pathname === target) router.refresh();
+            else router.push(target);
+          });
+        }}
         title={translate("lenaqar.buyRequest.whatsappRedirectTitle")}
         cancelLabel={translate("lenaqar.onboarding.successClose")}
         closeOnEscape
@@ -418,9 +431,9 @@ export default function BuyRequestCta({
         overlayClassName="!z-[70]"
         dialogClassName="max-w-lg"
       >
-        {whatsappRedirectHref ? (
+        {whatsappRedirect ? (
           <BuyRequestWhatsAppRedirect
-            href={whatsappRedirectHref}
+            href={whatsappRedirect.href}
             trackingLocation={`${trackingLocation}_whatsapp_redirect`}
           />
         ) : null}

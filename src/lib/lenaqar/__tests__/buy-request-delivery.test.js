@@ -36,12 +36,15 @@ test("a saved value outside the list is offered so opening the form keeps it", (
   assert.equal(values.at(-1), "2027-12-31");
   assert.deepEqual(
     getBuyRequestDeliveryOptions(tr, "ready").map((option) => option.value),
-    ["ready", "less_than_1_year", "less_than_3_years", "less_than_5_years"],
+    ["ready", "less_than_1_year", "less_than_2_years", "less_than_3_years", "less_than_4_years"],
   );
 });
 
-test("the form offers four delivery choices; an older saved window stays as a fifth", () => {
-  const values = getBuyRequestDeliveryOptions(tr, "less_than_2_years").map((option) => option.value);
-  assert.deepEqual(values, ["ready", "less_than_1_year", "less_than_3_years", "less_than_5_years", "less_than_2_years"]);
-  assert.equal(getBuyRequestDeliveryOptions(tr, "").length, 4);
+test("the form offers five delivery choices: ready, then within 1 to 4 years", () => {
+  assert.deepEqual(getBuyRequestDeliveryOptions(tr, "").map((option) => option.value), ["ready", "less_than_1_year", "less_than_2_years", "less_than_3_years", "less_than_4_years"]);
+});
+
+test("an older saved 5-year window stays as a sixth choice", () => {
+  const values = getBuyRequestDeliveryOptions(tr, "less_than_5_years").map((option) => option.value);
+  assert.deepEqual(values, [...["ready", "less_than_1_year", "less_than_2_years", "less_than_3_years", "less_than_4_years"], "less_than_5_years"]);
 });

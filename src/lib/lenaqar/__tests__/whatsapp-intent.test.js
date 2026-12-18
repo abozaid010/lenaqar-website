@@ -149,9 +149,10 @@ test("form opener carries the request reference so a hidden-number sender joins 
   const message = formRequestOpener(written, " k7q2m9xd ");
   // The buyer's written request is kept as is; the codes follow as standalone page codes.
   assert.ok(message.startsWith(written));
-  // `— AGENT` keeps the agent answering (no match link); `— MATCH-<ref>` names the form's request.
-  assert.ok(message.endsWith("من lenaqar.com — AGENT — MATCH-K7Q2M9XD"));
-  assert.match(message, /[—–-]\s*AGENT(?![\w-])/);
+  // `— MATCH-<ref>` names the form's request; no `— AGENT`, so the backend sends the
+  // matched units (link + PDF) instead of handing the chat to the agent.
+  assert.ok(message.endsWith("من lenaqar.com — MATCH-K7Q2M9XD"));
+  assert.doesNotMatch(message, /[—–-]\s*AGENT(?![\w-])/);
   assert.match(message, /[—–-]\s*MATCH-K7Q2M9XD(?![\w-])/);
 });
 

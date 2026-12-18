@@ -8,8 +8,17 @@ export const BUY_REQUEST_DELIVERY_VALUES = [
   "less_than_5_years",
 ];
 
-/** The four pills the form shows: ready, then short, mid and long off-plan windows. */
-export const BUY_REQUEST_DELIVERY_CHOICES = ["ready", "less_than_1_year", "less_than_3_years", "less_than_5_years"];
+/**
+ * The five pills the form shows (owner 2026-12-18): ready, then within 1, 2, 3 and 4 years
+ * (جاهزة · خلال سنة · خلال سنتين · خلال 3 سنين · خلال 4 سنين).
+ */
+export const BUY_REQUEST_DELIVERY_CHOICES = [
+  "ready",
+  "less_than_1_year",
+  "less_than_2_years",
+  "less_than_3_years",
+  "less_than_4_years",
+];
 
 const DELIVERY_SET = new Set(BUY_REQUEST_DELIVERY_VALUES);
 const CHOICE_SET = new Set(BUY_REQUEST_DELIVERY_CHOICES);
@@ -49,7 +58,7 @@ export function buyRequestDeliveryLabel(value, translate) {
 }
 
 /**
- * The form's four pills, plus the buyer's saved value when it is not one of them (an older form or chat) —
+ * The form's five pills, plus the buyer's saved value when it is not one of them (an older form or chat) —
  * so opening the form never drops it.
  * @param {(key: string, fallback?: string) => string} translate
  * @param {unknown} [current]

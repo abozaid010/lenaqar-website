@@ -11,6 +11,7 @@ import {
   REDIRECT_TO,
   REDIRECT_TO_VALUES,
   SITE_REDIRECT_TO,
+  URL_OVERRIDE_ENABLED,
   normalizeRedirectTo,
   postSubmitRedirect,
   resolveRedirectTo,
@@ -43,20 +44,29 @@ test("an unknown site value falls back to the default", () => {
   assert.equal(resolveRedirectTo({ siteValue: "sms" }), "whatsapp");
 });
 
-test("the URL override wins over the site value", () => {
+test("the URL override is off: an ad link's redirect_to=matching still goes to WhatsApp", () => {
+  assert.equal(URL_OVERRIDE_ENABLED, false);
+  const adSearch =
+    "?utm_source=meta&utm_medium=paid_social&utm_content=ad32&redirect_to=matching&card=district-5";
+  assert.equal(resolveRedirectTo({ search: adSearch }), "whatsapp");
+  assert.equal(resolveRedirectTo({ siteValue: "whatsapp", search: "?redirect_to=matching" }), "whatsapp");
+});
+
+test("when enabled, the URL override wins over the site value", () => {
+  const on = { allowUrlOverride: true };
   assert.equal(
-    resolveRedirectTo({ siteValue: "whatsapp", search: "?redirect_to=matching" }),
+    resolveRedirectTo({ ...on, siteValue: "whatsapp", search: "?redirect_to=matching" }),
     "matching",
   );
   assert.equal(
-    resolveRedirectTo({ siteValue: "matching", search: "?utm_source=fb&redirect_to=whatsapp" }),
+    resolveRedirectTo({ ...on, siteValue: "matching", search: "?utm_source=fb&redirect_to=whatsapp" }),
     "whatsapp",
   );
 });
 
-test("an unknown override is ignored", () => {
+test("when enabled, an unknown override is ignored", () => {
   assert.equal(
-    resolveRedirectTo({ siteValue: "matching", search: "?redirect_to=nope" }),
+    resolveRedirectTo({ allowUrlOverride: true, siteValue: "matching", search: "?redirect_to=nope" }),
     "matching",
   );
 });
