@@ -106,7 +106,6 @@ export default function RequestPlacePicker({
       <legend className="text-sm font-medium text-gray-800">
         {t("label")} <span className="text-red-600">*</span>
       </legend>
-      <p className="text-xs text-gray-600">{t("hint")}</p>
 
       <div className="flex flex-wrap gap-2">
         {DEFAULT_REQUEST_PLACES.map((place) => {

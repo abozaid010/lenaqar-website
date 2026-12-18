@@ -22,10 +22,14 @@ const chipOn = "border-primary bg-primary text-white";
  *   hint?: string,
  *   error?: string,
  *   endSlot?: import("react").ReactNode,
+ *   grid?: boolean,
  * }} props
  *
  * `endSlot` (e.g. a "Required" checkbox) joins the chip row: one shared border, the
  * chips on the start side and the slot on the end side. Without it, nothing changes.
+ *
+ * `grid` shows every chip with no sideways scroll: two equal columns on a phone, one row of
+ * four from `sm` up (made for four short choices, e.g. delivery).
  */
 export default function ChoiceChips({
   label,
@@ -37,9 +41,16 @@ export default function ChoiceChips({
   hint,
   error,
   endSlot = null,
+  grid = false,
 }) {
   const chips = (
-    <div className="-mx-1 flex flex-nowrap gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div
+      className={
+        grid
+          ? "grid grid-cols-2 gap-2 sm:grid-cols-4"
+          : "-mx-1 flex flex-nowrap gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      }
+    >
       {options.map((option) => {
         const selected = isSelected(option, value);
         return (
@@ -48,7 +59,7 @@ export default function ChoiceChips({
             type="button"
             aria-pressed={selected}
             onClick={() => onChange(selected ? "" : option.value, option)}
-            className={`${chipBase} ${selected ? chipOn : chipOff}`}
+            className={`${chipBase} ${grid ? "justify-center" : ""} ${selected ? chipOn : chipOff}`}
           >
             {selected ? <Check aria-hidden="true" className="size-4 shrink-0" /> : null}
             {option.label}

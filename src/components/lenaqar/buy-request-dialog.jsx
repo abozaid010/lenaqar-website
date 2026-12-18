@@ -5,7 +5,6 @@ import { getBuildingTypeOptions } from "@/lib/enums/buildingTypes";
 import { useI18n } from "@/hooks/useI18n";
 import LenaTextField from "@/components/ui/inputs/lena-text-field";
 import LenaTextarea from "@/components/ui/inputs/lena-textarea";
-import SearchableDropdownSelect from "@/components/ui/inputs/searchable-dropdown-select";
 import ChoiceChips from "@/components/lenaqar/choice-chips";
 import { FLOOR_TYPES, floorTypeValues, toggleFloorType } from "@/lib/lenaqar/floor-types";
 import RequiredCheckbox from "@/components/lenaqar/required-checkbox";
@@ -807,8 +806,6 @@ export default function BuyRequestDialog({
     }
   };
 
-  const dropdownClassName = "w-full";
-
   const submitDisabled = loading || saving || (!userId && !showContactFields);
   const submitText = saving
     ? tr("lenaqar.buyRequest.sending", "بنبعت الطلب...")
@@ -1041,16 +1038,13 @@ export default function BuyRequestDialog({
                 />
               </div>
               <div data-field="deliveryDate">
-                <SearchableDropdownSelect
-                  name="deliveryDate"
+                <ChoiceChips
                   label={tr("lenaqar.buyRequest.deliveryDate")}
-                  value={form.deliveryDate}
-                  onChange={handleFieldChange}
                   options={deliveryOptions}
-                  placeholder={tr("lenaqar.buyRequest.selectDelivery")}
-                  error={Boolean(compactError("deliveryDate"))}
-                  errorMessage={compactError("deliveryDate")}
-                  className={dropdownClassName}
+                  value={form.deliveryDate}
+                  onChange={setFieldValue("deliveryDate")}
+                  error={compactError("deliveryDate")}
+                  grid
                 />
               </div>
             </>
@@ -1065,9 +1059,6 @@ export default function BuyRequestDialog({
 
           {askContact ? (
             <section className="space-y-3">
-              <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                {tr("lenaqar.buyRequest.contactSection", "Contact")}
-              </h4>
               <div data-field="contact_name">
                 <LenaTextField
                   name="contact_name"
@@ -1197,7 +1188,7 @@ export default function BuyRequestDialog({
         onSubmit={handleSubmit}
         noValidate
         aria-busy={saving}
-        className={`space-y-5 text-sm ${className}`}
+        className={`space-y-4 text-sm ${className}`}
       >
         {content}
         <button
@@ -1229,7 +1220,7 @@ export default function BuyRequestDialog({
       closeOnEscape
       overlayClassName={overlayClassName}
       dialogClassName="w-full sm:max-w-xl"
-      bodyClassName="space-y-5 text-sm !p-4 pb-8"
+      bodyClassName="space-y-4 text-sm !p-4 pb-8"
     >
       {content}
     </UnifiedDialog>
