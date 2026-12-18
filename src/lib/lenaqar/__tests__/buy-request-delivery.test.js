@@ -34,5 +34,14 @@ test("chat-saved windows and deadlines get a label instead of a hidden row", () 
 test("a saved value outside the list is offered so opening the form keeps it", () => {
   const values = getBuyRequestDeliveryOptions(tr, "2027-12-31").map((option) => option.value);
   assert.equal(values.at(-1), "2027-12-31");
-  assert.equal(getBuyRequestDeliveryOptions(tr, "ready").length, 6);
+  assert.deepEqual(
+    getBuyRequestDeliveryOptions(tr, "ready").map((option) => option.value),
+    ["ready", "less_than_1_year", "less_than_3_years", "less_than_5_years"],
+  );
+});
+
+test("the form offers four delivery choices; an older saved window stays as a fifth", () => {
+  const values = getBuyRequestDeliveryOptions(tr, "less_than_2_years").map((option) => option.value);
+  assert.deepEqual(values, ["ready", "less_than_1_year", "less_than_3_years", "less_than_5_years", "less_than_2_years"]);
+  assert.equal(getBuyRequestDeliveryOptions(tr, "").length, 4);
 });

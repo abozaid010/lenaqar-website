@@ -8,7 +8,11 @@ export const BUY_REQUEST_DELIVERY_VALUES = [
   "less_than_5_years",
 ];
 
+/** The four pills the form shows: ready, then short, mid and long off-plan windows. */
+export const BUY_REQUEST_DELIVERY_CHOICES = ["ready", "less_than_1_year", "less_than_3_years", "less_than_5_years"];
+
 const DELIVERY_SET = new Set(BUY_REQUEST_DELIVERY_VALUES);
+const CHOICE_SET = new Set(BUY_REQUEST_DELIVERY_CHOICES);
 // Every shape the backend stores (LENAAI-Agent tool_collect_req._delivery_requirement and
 // requirement_match_eligibility): a window of any length, or a YYYY-MM-DD deadline from chat.
 const WINDOW = /^less_than_(\d+)_(year|month)s?$/;
@@ -45,17 +49,17 @@ export function buyRequestDeliveryLabel(value, translate) {
 }
 
 /**
- * The form's options, plus the buyer's saved value when chat stored one the list does not have —
+ * The form's four pills, plus the buyer's saved value when it is not one of them (an older form or chat) —
  * so opening the form never drops it.
  * @param {(key: string, fallback?: string) => string} translate
  * @param {unknown} [current]
  */
 export function getBuyRequestDeliveryOptions(translate, current) {
-  const options = BUY_REQUEST_DELIVERY_VALUES.map((value) => ({
+  const options = BUY_REQUEST_DELIVERY_CHOICES.map((value) => ({
     value,
     label: buyRequestDeliveryLabel(value, translate),
   }));
   const saved = normalizeBuyRequestDelivery(current);
-  if (saved && !DELIVERY_SET.has(saved)) options.push({ value: saved, label: buyRequestDeliveryLabel(saved, translate) });
+  if (saved && !CHOICE_SET.has(saved)) options.push({ value: saved, label: buyRequestDeliveryLabel(saved, translate) });
   return options;
 }

@@ -608,7 +608,7 @@ export default {
     deliveryWithinMonths: "Within {n} months",
     deliveryBy: "By {date}",
     deliveryOptions: {
-      ready: "Completed / ready",
+      ready: "Ready",
       less_than_1_year: "Within a year",
       less_than_2_years: "Within two years",
       less_than_3_years: "Within 3 years",

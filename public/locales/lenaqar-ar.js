@@ -610,7 +610,7 @@ export default {
     deliveryWithinMonths: "خلال {n} شهور",
     deliveryBy: "قبل {date}",
     deliveryOptions: {
-      ready: "مسلّمة / جاهزة",
+      ready: "جاهزة",
       less_than_1_year: "خلال سنة",
       less_than_2_years: "خلال سنتين",
       less_than_3_years: "خلال 3 سنين",
