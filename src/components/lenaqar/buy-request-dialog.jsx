@@ -19,6 +19,10 @@ import { PhoneField } from "@/components/phone/PhoneField";
 import RequestPlacePicker from "@/components/lenaqar/request-place-picker";
 import SubmitWhatsAppFallback from "@/components/lenaqar/submit-whatsapp-fallback";
 import QuickCards from "@/components/lenaqar/quick-cards";
+import {
+  INSTALLMENT_YEARS,
+  applyPlanEdit,
+} from "@/lib/lenaqar/installment-plan";
 import { ANALYTICS, FORM_IDS } from "@/constants/analytics";
 import { trackGa } from "@/lib/analytics";
 import {
@@ -150,6 +154,9 @@ function createEmptyForm(initialValues = {}) {
     max_price: numberToFieldValue(initial.max_price ?? initial.totalPrice),
     downPayment: numberToFieldValue(initial.downPayment),
     monthlyInstallment: numberToFieldValue(initial.monthlyInstallment),
+    // Browser only: the years of the plan, and whether the price was worked out from it.
+    installmentYears: "",
+    priceFromPlan: false,
     deliveryDate:
       paymentMode === "cash"
         ? "ready"
@@ -178,6 +185,8 @@ function mapLoadedRequirement(loaded) {
     max_price: numberToFieldValue(raw.max_price ?? raw.totalPrice),
     downPayment: numberToFieldValue(raw.downPayment),
     monthlyInstallment: numberToFieldValue(raw.monthlyInstallment),
+    installmentYears: "",
+    priceFromPlan: false,
     deliveryDate:
       paymentMode === "cash"
         ? "ready"
@@ -324,6 +333,8 @@ export default function BuyRequestDialog({
   const [placesError, setPlacesError] = useState("");
   // The optional block starts expanded; the buyer can still fold it away.
   const [detailsOpen, setDetailsOpen] = useState(true);
+  // Instalment: the price field shows on "edit" (it is usually worked out from the plan).
+  const [priceOpen, setPriceOpen] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   // Criteria feature (Required box + payment_method): the site constant or `?criteria=`.
   // Read after mount so the server render and the first client render agree.
@@ -378,6 +389,7 @@ export default function BuyRequestDialog({
   useEffect(() => {
     if (open) return;
     setPlacesError("");
+    setPriceOpen(false);
     setDetailsOpen(true);
     setNotBrokerConfirmed(false);
     setMissing({});
@@ -511,8 +523,8 @@ export default function BuyRequestDialog({
     const { name, value } = e.target;
     const nextValue = normalizeNumericField(name, value);
     setForm((prev) => ({
-      ...prev,
-      [name]: nextValue,
+      // A plan field (down payment, monthly, years) recomputes the instalment price.
+      ...applyPlanEdit(prev, name, nextValue),
       // Bedrooms without a value cannot be required.
       ...(name === "roomsCount" && !nextValue ? { roomsRequired: false } : {}),
     }));
@@ -566,6 +578,7 @@ export default function BuyRequestDialog({
           paymentMode: "",
           downPayment: "",
           monthlyInstallment: "",
+          installmentYears: "",
           deliveryDate: "",
         };
       }
@@ -575,6 +588,8 @@ export default function BuyRequestDialog({
           paymentMode: mode,
           downPayment: "",
           monthlyInstallment: "",
+          installmentYears: "",
+          priceFromPlan: false,
           deliveryDate: "ready",
         };
       }
@@ -992,29 +1007,14 @@ export default function BuyRequestDialog({
             ) : null}
           </div>
 
-          <div data-field="max_price">
-            <LenaTextField
-              name="max_price"
-              type="money"
-              label={tr("lenaqar.buyRequest.maxPrice", "Total price budget")}
-              value={form.max_price}
-              onChange={handleFieldChange}
-              placeholder={tr("lenaqar.buyRequest.maxPricePlaceholder")}
-              adornment={tr("lenaqar.unit.egp")}
-              required
-              error={Boolean(compactError("max_price"))}
-              errorMessage={compactError("max_price")}
-            />
-          </div>
-
-          {/* Installment: the fields that belong to the price, right under it. */}
           {isInstallment ? (
             <>
+              {/* Instalment: what the buyer can pay, then the price it buys (layout B, owner 18 Dec 2026). */}
               <div data-field="downPayment">
                 <LenaTextField
                   name="downPayment"
                   type="money"
-                  label={tr("lenaqar.buyRequest.downPayment", "Down payment")}
+                  label={tr("lenaqar.buyRequest.plan.downPayment", "How much down payment do you have?")}
                   value={form.downPayment}
                   onChange={handleFieldChange}
                   placeholder={tr("lenaqar.buyRequest.downPaymentPlaceholder")}
@@ -1028,7 +1028,7 @@ export default function BuyRequestDialog({
                 <LenaTextField
                   name="monthlyInstallment"
                   type="money"
-                  label={tr("lenaqar.buyRequest.monthlyInstallment", "Monthly installment")}
+                  label={tr("lenaqar.buyRequest.plan.monthly", "How much can you pay a month?")}
                   value={form.monthlyInstallment}
                   onChange={handleFieldChange}
                   placeholder={tr("lenaqar.buyRequest.monthlyInstallmentPlaceholder")}
@@ -1036,6 +1036,74 @@ export default function BuyRequestDialog({
                   error={Boolean(compactError("monthlyInstallment"))}
                   errorMessage={compactError("monthlyInstallment")}
                 />
+              </div>
+              <div data-field="installmentYears">
+                <ChoiceChips
+                  label={tr("lenaqar.buyRequest.plan.years", "Over how many years?")}
+                  options={INSTALLMENT_YEARS.map((years) => ({
+                    value: String(years),
+                    label: tr("lenaqar.buyRequest.plan.yearsOption").replace("{n}", String(years)),
+                  }))}
+                  value={String(form.installmentYears ?? "")}
+                  onChange={setFieldValue("installmentYears")}
+                />
+              </div>
+              <div data-field="max_price" className="space-y-2">
+                <div
+                  className={`flex items-start justify-between gap-3 rounded-lg px-3 py-2.5 text-sm ${
+                    compactError("max_price") ? "bg-red-50 text-red-700" : "bg-primary/5 text-gray-800"
+                  }`}
+                >
+                  <p aria-live="polite" className="min-w-0 flex-1">
+                    {form.max_price !== "" && form.max_price != null ? (
+                      tr(
+                        form.priceFromPlan
+                          ? "lenaqar.buyRequest.plan.totalEstimate"
+                          : "lenaqar.buyRequest.plan.totalSet",
+                      )
+                        .split("{amount}")
+                        .map((part, index) =>
+                          index === 0 ? (
+                            <span key="text">{part}</span>
+                          ) : (
+                            <span key={`amount-${index}`} className="whitespace-nowrap">
+                              <bdi className="font-semibold text-primary">{formatPrice(form.max_price)}</bdi>
+                              {part}
+                            </span>
+                          ),
+                        )
+                    ) : compactError("max_price") ? (
+                      tr("lenaqar.buyRequest.plan.totalMissing")
+                    ) : (
+                      tr("lenaqar.buyRequest.plan.totalPending")
+                    )}
+                  </p>
+                  {!priceOpen ? (
+                    <button
+                      type="button"
+                      onClick={() => setPriceOpen(true)}
+                      className="shrink-0 text-sm font-medium text-primary underline underline-offset-2"
+                    >
+                      {tr(
+                        form.max_price !== "" && form.max_price != null
+                          ? "lenaqar.buyRequest.plan.editTotal"
+                          : "lenaqar.buyRequest.plan.typeTotal",
+                      )}
+                    </button>
+                  ) : null}
+                </div>
+                {priceOpen ? (
+                  <LenaTextField
+                    name="max_price"
+                    type="money"
+                    label={tr("lenaqar.buyRequest.plan.totalLabel", "Unit price up to")}
+                    value={form.max_price}
+                    onChange={handleFieldChange}
+                    placeholder={tr("lenaqar.buyRequest.maxPricePlaceholder")}
+                    adornment={tr("lenaqar.unit.egp")}
+                    error={Boolean(compactError("max_price"))}
+                  />
+                ) : null}
               </div>
               <div data-field="deliveryDate">
                 <ChoiceChips
@@ -1048,8 +1116,22 @@ export default function BuyRequestDialog({
                 />
               </div>
             </>
-          ) : null}
-
+          ) : (
+            <div data-field="max_price">
+              <LenaTextField
+                name="max_price"
+                type="money"
+                label={tr("lenaqar.buyRequest.maxPrice", "Total price budget")}
+                value={form.max_price}
+                onChange={handleFieldChange}
+                placeholder={tr("lenaqar.buyRequest.maxPricePlaceholder")}
+                adornment={tr("lenaqar.unit.egp")}
+                required
+                error={Boolean(compactError("max_price"))}
+                errorMessage={compactError("max_price")}
+              />
+            </div>
+          )}
           {knownContact && hintParts.length ? (
             <p className="rounded-lg bg-primary/5 px-3 py-2.5 text-sm text-gray-700">
               {tr("lenaqar.buyRequest.contactKnown")}{" "}

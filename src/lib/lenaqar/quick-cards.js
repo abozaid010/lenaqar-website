@@ -23,7 +23,7 @@ export const QUICK_CARD_GROUPS = [
 /**
  * `places`: the district first (its chip lights up in the place picker), then the compound
  * when the catalogue has it.
- * @typedef {{slug: string, name_ar: string, area: string, group: string, image: string | null, unit_type: string, bedrooms: number | null, max_price: number | null, down_payment: number | null, places: object[], source: string, date: string | null}} QuickCard
+ * @typedef {{slug: string, name_ar: string, area: string, group: string, image: string | null, unit_type: string, bedrooms: number | null, max_price: number | null, down_payment: number | null, monthly: number | null, years: number | null, places: object[], source: string, date: string | null}} QuickCard
  */
 
 /** @type {QuickCard[]} */
@@ -39,6 +39,9 @@ export const QUICK_CARDS = [
     bedrooms: 2,
     max_price: 15782000,
     down_payment: 789100,
+    // AD-33 card 3: average monthly over 8 years.
+    monthly: 156200,
+    years: 8,
     places: [
       { city: "cairo", district: "new heliopolis" },
       { city: "cairo", district: "new heliopolis", project: "sodic east" },
@@ -56,6 +59,9 @@ export const QUICK_CARDS = [
     bedrooms: 2,
     max_price: 20607000,
     down_payment: 2060700,
+    // AD-33 card 1: average monthly over 7 years.
+    monthly: 220800,
+    years: 7,
     places: [
       { city: "new cairo", district: "fifth settlement" },
       { city: "new cairo", district: "fifth settlement", project: "district 5" },
@@ -73,6 +79,9 @@ export const QUICK_CARDS = [
     bedrooms: 3,
     max_price: 14580000,
     down_payment: 2916000,
+    // AD-33 card 2: 20% down, the rest over 4 years.
+    monthly: 243000,
+    years: 4,
     places: [
       { city: "new cairo", district: "fifth settlement" },
       { city: "new cairo", district: "fifth settlement", project: "al patio oro" },
@@ -91,6 +100,9 @@ export const QUICK_CARDS = [
     max_price: 10278000,
     // Both 5% parts together, as AD-33 card 4 shows it.
     down_payment: 1027800,
+    // AD-33 card 4: the 7-year price.
+    monthly: 110100,
+    years: 7,
     places: [
       { city: "new administrative capital", district: "downtown" },
       { city: "new administrative capital", district: "downtown", project: "new garden city" },
@@ -111,6 +123,8 @@ export const QUICK_CARDS = [
     max_price: 11760000,
     // The sheet has payment plans for off-plan units only: needs the owner's number.
     down_payment: null,
+    monthly: null,
+    years: null,
     places: [
       { city: "new cairo", district: "mostaqbal city" },
       // The catalogue files Bloomfields under Cairo with no district.
@@ -132,6 +146,9 @@ export const QUICK_CARDS = [
     max_price: 9736000,
     // 5% down (research: SODIC East Vale 5% over 8 to 9 years).
     down_payment: 486800,
+    // SODIC quotes 8 to 9 years; no monthly amount in the sheet.
+    monthly: null,
+    years: null,
     // Not in the catalogue yet: the district only.
     places: [{ city: "new cairo", district: "mostaqbal city" }],
     source: "SODIC availability sheet (EASTVALE) + research 02-new-cairo-AUDITED row 143 (5% down)",
@@ -200,6 +217,8 @@ export function quickCardValues(card) {
   if (card.bedrooms != null) values.roomsCount = String(card.bedrooms);
   if (card.max_price != null) values.max_price = String(card.max_price);
   if (card.down_payment != null) values.downPayment = String(card.down_payment);
+  if (card.monthly != null) values.monthlyInstallment = String(card.monthly);
+  if (card.years != null) values.installmentYears = String(card.years);
   return values;
 }
 
@@ -222,8 +241,10 @@ export function applyQuickCard(form, card) {
       addedPlaces.push(place);
     }
   }
+  // The card's price is the developer's, not an estimate from the plan.
+  const price = card.max_price != null ? { priceFromPlan: false } : {};
   return {
-    form: { ...form, ...values, places, source_card: card.slug },
+    form: { ...form, ...values, ...price, places, source_card: card.slug },
     filled: { slug: card.slug, values, places: addedPlaces },
   };
 }
@@ -243,6 +264,7 @@ export function removeQuickCard(form, filled) {
   if (!next.paymentMode) {
     next.downPayment = "";
     next.monthlyInstallment = "";
+    next.installmentYears = "";
     next.deliveryDate = "";
   }
   if (Array.isArray(next.places)) {

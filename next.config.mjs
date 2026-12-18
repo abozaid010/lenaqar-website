@@ -89,9 +89,11 @@ const nextConfig = {
         source: "/(.*)",
         headers: securityHeaders,
       },
-      // API routes: no caching, no CORS from unknown origins.
+      // API routes: no caching, no CORS from unknown origins. The buy-request form's
+      // public catalogs are left out: their routes set a short private cache, so a
+      // buyer who reopens the form does not download ~60 KB again.
       {
-        source: "/api/:path*",
+        source: "/api/:path((?!locations/catalog$|lenaqar/catalog-projects$|lenaqar/project-names$).*)",
         headers: [
           { key: "Cache-Control", value: "no-store, no-cache, must-revalidate" },
           { key: "Pragma", value: "no-cache" },

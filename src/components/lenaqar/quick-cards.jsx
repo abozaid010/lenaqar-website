@@ -37,35 +37,30 @@ export default function QuickCards({ rows, selected = "", onSelect }) {
                       type="button"
                       aria-pressed={active}
                       onClick={() => onSelect?.(card)}
-                      className={`relative flex w-32 flex-col overflow-hidden rounded-xl border-2 bg-white text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quick-accent/40 ${
+                      className={`relative block h-40 w-36 overflow-hidden rounded-xl border-2 bg-gray-200 text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quick-accent/40 ${
                         active ? "border-quick-accent" : "border-black/10 hover:border-quick-accent/50"
                       }`}
                     >
                       {card.image ? (
                         // Pre-sized local webp (~15 KB): a plain img loads faster than the optimizer.
+                        // The photo fills the whole card; the text sits on a light dark strip over it.
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={card.image}
                           alt=""
-                          width={400}
-                          height={200}
+                          width={288}
+                          height={320}
                           loading={index < 3 ? "eager" : "lazy"}
                           decoding="async"
-                          className="h-16 w-full object-cover"
+                          className="absolute inset-0 size-full object-cover"
                         />
                       ) : (
-                        <span aria-hidden="true" className="block h-16 w-full bg-quick-accent" />
+                        <span aria-hidden="true" className="absolute inset-0 bg-quick-accent" />
                       )}
-                      <span className="block px-2 pb-2 pt-1.5">
-                        <span className="block truncate text-sm font-bold text-gray-900">{card.name_ar}</span>
-                        <span className="block truncate text-xs text-gray-600">{card.area}</span>
-                        <span
-                          className={`mt-0.5 block truncate text-xs font-semibold ${
-                            card.down_payment != null || card.max_price != null
-                              ? "text-quick-accent"
-                              : "text-gray-600"
-                          }`}
-                        >
+                      <span className="absolute inset-x-0 bottom-0 block bg-black/50 px-2 pb-1.5 pt-1 text-white">
+                        <span className="block truncate text-sm font-bold">{card.name_ar}</span>
+                        <span className="block truncate text-xs text-white/85">{card.area}</span>
+                        <span className="mt-0.5 block truncate text-xs font-semibold">
                           {card.down_payment != null
                             ? tr("lenaqar.quickCards.downPayment").replace(
                                 "{amount}",
@@ -80,7 +75,7 @@ export default function QuickCards({ rows, selected = "", onSelect }) {
                         </span>
                       </span>
                       {active ? (
-                        <span className="absolute end-1.5 top-1.5 grid size-5 place-items-center rounded-full bg-quick-accent text-white">
+                        <span className="absolute end-1.5 top-1.5 grid size-5 place-items-center rounded-full bg-quick-accent text-white shadow">
                           <Check aria-hidden="true" className="size-3.5" strokeWidth={3} />
                         </span>
                       ) : null}
