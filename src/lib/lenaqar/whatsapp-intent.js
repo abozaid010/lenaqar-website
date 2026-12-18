@@ -74,14 +74,15 @@ export function withMatchRef(message, matchRef) {
 
 /**
  * The WhatsApp opener after a buy-request form is saved (`redirect_to=whatsapp`): the
- * request the buyer wrote, then `— AGENT — MATCH-<ref>`. The reference ties the sender to
- * the form's lead even when WhatsApp hides their number, so the form and the chat stay one
- * lead (LENAAI-Agent `resolve_inbound_user_id`). `— AGENT` keeps the agent answering the
- * written request instead of sending the match link (`asks_the_agent`).
+ * request the buyer wrote, then `— MATCH-<ref>`. The reference ties the sender to the
+ * form's lead even when WhatsApp hides their number, so the form and the chat stay one
+ * lead (LENAAI-Agent `buyer_match_share_for_request` adopts the referenced request).
+ * No `— AGENT` (owner 2026-12-18): the buyer has not seen the match page, so the backend
+ * answers with the matched units (link + PDF), not the agent (`asks_the_agent`).
  * Without a valid reference the written request goes alone.
  */
 export function formRequestOpener(message, matchRef) {
-  return normalizeMatchRef(matchRef) ? withMatchRef(`${message} — AGENT`, matchRef) : message;
+  return normalizeMatchRef(matchRef) ? withMatchRef(message, matchRef) : message;
 }
 
 const UNIT_NOUN_BY_TYPE = { apartment: "الشقة", villa: "الفيلا" };
