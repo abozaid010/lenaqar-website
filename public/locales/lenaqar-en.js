@@ -547,6 +547,17 @@ export default {
     newRequest: "Write a new request",
     updated: "Units updated for your request.",
   },
+  // Quick-pick home cards at the top of the buy-request dialog (lib/lenaqar/quick-cards.js).
+  quickCards: {
+    title: "Pick a home and we fill the request for you",
+    groups: {
+      ready: "Ready to move",
+      fourYears: "Delivery in about 4 years",
+    },
+    downPayment: "Down {amount} EGP",
+    noPrice: "Type your down payment and instalment",
+    selectedHint: "Filled from the card. You can change anything.",
+  },
   buyRequest: {
     cta: "Write your property request",
     title: "What are you looking for?",

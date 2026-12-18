@@ -548,6 +548,18 @@ export default {
     newRequest: "اكتب طلب جديد",
     updated: "حدّثنا الوحدات حسب طلبك.",
   },
+  // Quick-pick home cards at the top of the buy-request dialog (lib/lenaqar/quick-cards.js).
+  quickCards: {
+    title: "اختار بيت من دول وإحنا نملالك الطلب",
+    groups: {
+      ready: "جاهز للاستلام",
+      fourYears: "استلام خلال ~4 سنين",
+    },
+    // {amount}: the card's down payment, formatted.
+    downPayment: "المقدم {amount} ج",
+    noPrice: "اكتب مقدمك وقسطك",
+    selectedHint: "ملّينا الطلب من الكارت. تقدر تعدّل أي حاجة.",
+  },
   buyRequest: {
     cta: "اكتب طلبك العقاري",
     title: "بتدور على إيه؟",

@@ -13,6 +13,8 @@ export const ANALYTICS = {
     // The buyer-request form shown inline in the page (no dialog opened).
     BUY_REQUEST_FORM_VIEWED: 'buy_request_form_viewed',
     BUY_REQUEST_SUBMITTED: 'buy_request_submitted',
+    // A quick-pick home card on the buy-request form: tapped, or preselected by ?card=.
+    QUICK_CARD_SELECTED: 'quick_card_selected',
     NETWORK_SIGNUP_SUBMITTED: 'network_signup_submitted',
     NETWORK_LOGIN_SUBMITTED: 'network_login_submitted',
     WHATSAPP_CLICK: 'whatsapp_click',
