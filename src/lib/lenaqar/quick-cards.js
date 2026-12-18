@@ -116,6 +116,13 @@ export function quickCardBySlug(slug) {
   return BY_SLUG.get(key) || null;
 }
 
+/** Arabic name of a card's catalogue project ("" when no card names it). */
+export function quickCardProjectAr(project) {
+  const key = String(project ?? "").trim().toLowerCase();
+  if (!key) return "";
+  return QUICK_CARDS.find((card) => card.place.project === key)?.name_ar || "";
+}
+
 /** `?card=<slug>` of a query string → a known slug, or "". */
 export function quickCardFromSearch(search) {
   let params;

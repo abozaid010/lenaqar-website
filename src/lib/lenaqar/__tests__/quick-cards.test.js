@@ -11,6 +11,7 @@ import {
   applyQuickCard,
   quickCardBySlug,
   quickCardFromSearch,
+  quickCardProjectAr,
   quickCardRows,
   quickCardValues,
   removeQuickCard,
@@ -214,4 +215,11 @@ test("the card travels as a private note line, never as the buyer's words", () =
   assert.equal(buyerNoteFromLoaded({ additionalFeatures: ["عايز فيو", "source_card=sodic-east"] }), "عايز فيو");
   assert.deepEqual(splitSourceCard(["source_card=sodic-east"]), { own: [], slug: "sodic-east" });
   assert.deepEqual(splitSourceCard(null), { own: [], slug: "" });
+});
+
+test("a card's project has an Arabic label before the project list loads", () => {
+  assert.equal(quickCardProjectAr("district 5"), "ديستركت 5");
+  assert.equal(quickCardProjectAr("Al Patio Oro"), "الباتيو أورو");
+  assert.equal(quickCardProjectAr("madinaty"), "");
+  assert.equal(quickCardProjectAr(undefined), "");
 });

@@ -7,6 +7,7 @@ import { useLocationsGeo } from "@/hooks/use-locations-geo";
 import LenaTextField from "@/components/ui/inputs/lena-text-field";
 import { placeAr } from "@/lib/lenaqar/listing-seo";
 import { localizedPlaceName } from "@/lib/lenaqar/place-display";
+import { quickCardProjectAr } from "@/lib/lenaqar/quick-cards";
 import {
   DEFAULT_REQUEST_PLACES,
   MAX_REQUEST_PLACES,
@@ -76,7 +77,9 @@ export default function RequestPlacePicker({
   const placeLabel = (place) => {
     if (place.project) {
       const known = projects.find((row) => row.en_name === place.project);
-      return known ? localizedPlaceName(known.en_name, known.ar_name, locale) : place.project;
+      if (known) return localizedPlaceName(known.en_name, known.ar_name, locale);
+      // A quick-pick card's project, before the project list has loaded.
+      return localizedPlaceName(place.project, quickCardProjectAr(place.project), locale);
     }
     const en = place.sub_district || place.district || place.city;
     return localizedPlaceName(en, catalogRow(place)?.ar_name || placeAr(en), locale);
