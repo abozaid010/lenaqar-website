@@ -86,8 +86,9 @@ export function trackMetaContact(params = {}) {
   send('track', META_PIXEL.EVENTS.CONTACT, params);
 }
 
-export function trackMetaLead(params = {}) {
-  send('track', META_PIXEL.EVENTS.LEAD, params);
+/** `options.eventID`: shared with the server copy (src/lib/meta-capi.js) for dedup. */
+export function trackMetaLead(params = {}, options) {
+  send('track', META_PIXEL.EVENTS.LEAD, params, ...(options?.eventID ? [{ eventID: options.eventID }] : []));
 }
 
 export function trackMetaCustom(name, params = {}) {
