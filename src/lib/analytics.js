@@ -9,7 +9,9 @@ import {
   trackMetaLead,
 } from "@/lib/meta-pixel";
 import { getPageType, sanitizeParams } from "@/lib/analytics-utils";
-import { whenTrackingAllowed } from "@/lib/consent";
+import { getConsentState, whenTrackingAllowed } from "@/lib/consent";
+import { CONSENT_MODE_DEFAULT, consentModeFor } from "@/lib/consent-mode";
+import { sendBuyRequestLead } from "@/app/(lenaqar)/_actions/track-lead";
 
 const digits = (value) => String(value || "").replace(/\D/g, "");
 
@@ -33,6 +35,9 @@ export function initGoogleAnalytics() {
   window.gtag = function gtag() {
     window.dataLayer.push(arguments);
   };
+  // Consent Mode v2: say "denied" first, then what this visitor allowed, before config.
+  window.gtag("consent", "default", CONSENT_MODE_DEFAULT);
+  window.gtag("consent", "update", consentModeFor(getConsentState()));
   window.gtag("js", new Date());
   window.gtag("config", getGAConfig(), { page_location: window.location.href });
 }
@@ -40,6 +45,18 @@ export function initGoogleAnalytics() {
 /** Google's own off switch, for a gtag.js that is already on the page. */
 export function setGoogleAnalyticsConsent(allowed) {
   window[`ga-disable-${getGAConfig()}`] = !allowed;
+  if (typeof window.gtag === "function") {
+    window.gtag("consent", "update", consentModeFor(allowed ? getConsentState() : ""));
+  }
+}
+
+/** One id for the browser Lead and its server copy, so Meta counts the lead once. */
+function newEventId() {
+  try {
+    return window.crypto.randomUUID();
+  } catch {
+    return `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+  }
 }
 
 /** Send one GA4 event. Adds page_type + page_location, strips PII keys. */
@@ -88,7 +105,12 @@ export function trackBuyRequestSubmitted({ location = "unknown", city, redirectT
     city,
     redirect_to: redirectTo,
   });
-  trackMetaLead({ content_name: "buyer_request", content_category: "buy" });
+  const eventId = newEventId();
+  trackMetaLead({ content_name: "buyer_request", content_category: "buy" }, { eventID: eventId });
+  // Server copy (Meta Conversions API), inside the same consent gate as the pixel.
+  whenTrackingAllowed(() => {
+    sendBuyRequestLead({ eventId, pageUrl: window.location.href }).catch(() => {});
+  });
 }
 
 export function trackSellRequestSubmitted({ location = "unknown", city } = {}) {
