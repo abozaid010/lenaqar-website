@@ -6,6 +6,7 @@ import {
   OWN_WHATSAPP,
   trackContactLink,
   trackGa,
+  trackAdLanding,
   trackShare,
   trackWhatsAppClick,
 } from "@/lib/analytics";
@@ -21,6 +22,8 @@ export default function ClickTracker() {
   // Site-wide mount = the landing page: keep its UTM / lead_code for the visit.
   useEffect(() => {
     captureAttribution();
+    // Anonymous funnel count for every ad visitor (src/lib/funnel.js); not gated, approved.
+    trackAdLanding();
   }, []);
 
   useEffect(() => {
