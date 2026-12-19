@@ -124,7 +124,7 @@ test("store: a broken file is skipped, not fatal", async (t) => {
 
 test("browser: the funnel is sent outside the consent gate, only from trackGa and the landing", () => {
   const source = readFileSync(new URL("../analytics.js", import.meta.url), "utf8");
-  assert.match(source, /if \(typeof window === "undefined" \|\| !name\) return;\n {2}if \(FUNNEL_STEP_FOR_EVENT\[name\]\) sendFunnelStep/);
+  assert.match(source, /if \(typeof window === "undefined" \|\| !name\) return;\n(.*\n)?  if \(FUNNEL_STEP_FOR_EVENT\[name\] && params\.cta_intent !== "network"\) \{\n {4}sendFunnelStep/);
   // No cookie and no storage write in the sender.
   const sender = source.slice(source.indexOf("export function sendFunnelStep"), source.indexOf("/** The landing page"));
   assert.doesNotMatch(sender, /document\.cookie|localStorage|sessionStorage\.setItem/);

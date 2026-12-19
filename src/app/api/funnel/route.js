@@ -22,6 +22,8 @@ const done = () => new Response(null, { status: 204, headers: { "Cache-Control":
 export async function POST(request) {
   const { allowed } = rateLimit(`lenaqar-funnel:${clientIp(request.headers)}`, 60, 60 * 60 * 1000);
   if (!allowed) return done();
+  // Refuse a big body before reading it.
+  if (Number(request.headers.get("content-length")) > MAX_BODY_BYTES) return done();
   try {
     const text = await request.text();
     if (text.length > MAX_BODY_BYTES) return done();

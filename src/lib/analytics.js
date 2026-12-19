@@ -93,7 +93,10 @@ export function trackAdLanding() {
 /** Send one GA4 event. Adds page_type + page_location, strips PII keys. */
 export function trackGa(name, params = {}) {
   if (typeof window === "undefined" || !name) return;
-  if (FUNNEL_STEP_FOR_EVENT[name]) sendFunnelStep(FUNNEL_STEP_FOR_EVENT[name]);
+  // Broker-network WhatsApp (sign-up) is not a buyer step.
+  if (FUNNEL_STEP_FOR_EVENT[name] && params.cta_intent !== "network") {
+    sendFunnelStep(FUNNEL_STEP_FOR_EVENT[name]);
+  }
   const payload = {
     ...sanitizeParams(params),
     page_type: getPageType(window.location.pathname),
