@@ -131,3 +131,12 @@ test("browser: the funnel is sent outside the consent gate, only from trackGa an
   const route = readFileSync(new URL("../../app/api/funnel/route.js", import.meta.url), "utf8");
   assert.doesNotMatch(route, /console\.(log|info)|writeFile/);
 });
+
+test("funnel route and CAPI lead key the rate limit on nginx's address, not the client-written first XFF entry", async () => {
+  const { readFileSync } = await import("node:fs");
+  for (const path of ["src/app/api/funnel/route.js", "src/app/(lenaqar)/_actions/track-lead.js"]) {
+    const src = readFileSync(new URL(`../../../${path}`, import.meta.url), "utf8");
+    assert.doesNotMatch(src, /split\(","\)\[0\]/, `${path} trusts the first X-Forwarded-For entry`);
+    assert.match(src, /import \{ clientIp \} from "@\/lib\/egypt-ip"/, `${path} must use clientIp()`);
+  }
+});
