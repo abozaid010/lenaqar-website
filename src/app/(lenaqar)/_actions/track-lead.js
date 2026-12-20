@@ -3,12 +3,7 @@
 import { cookies, headers } from "next/headers";
 import { rateLimit } from "@/lib/rateLimit";
 import { buildMetaLeadEvent, metaCapiConfig, sendMetaEvent } from "@/lib/meta-capi";
-
-function clientIpFromHeaders(headerStore) {
-  const xff = headerStore.get("x-forwarded-for");
-  if (xff) return xff.split(",")[0].trim();
-  return headerStore.get("x-real-ip") || "unknown";
-}
+import { clientIp } from "@/lib/egypt-ip";
 
 /**
  * Server copy of the browser pixel's buyer Lead (Meta Conversions API).
@@ -21,7 +16,8 @@ export async function sendBuyRequestLead({ eventId, pageUrl } = {}) {
   if (!config.enabled) return { ok: false };
 
   const headerStore = await headers();
-  const ip = clientIpFromHeaders(headerStore);
+  // nginx's address (x-real-ip / last XFF entry): earlier XFF entries are client-written
+  const ip = clientIp(headerStore) || "unknown";
   // A buyer sends one request; a few edits or repeats at most.
   const { allowed } = rateLimit(`lenaqar-capi-lead:${ip}`, 5, 60 * 60 * 1000);
   if (!allowed) return { ok: false };
